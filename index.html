@@ -2769,9 +2769,12 @@ function tourSteps() {
   var n = savedName();
   return [
     { t: n ? L('Welcome aboard, ' + n + '!', 'Welcome aboard, ' + n + '!') : L('Welcome aboard!', 'Welcome aboard!'),
-      x: L('This site helps you practice Amadeus flight commands by typing them. It is practice only: nothing here books a real flight. A quick one-minute tour shows how it works.', 'Tutulungan ka ng site na ito na magsanay ng mga Amadeus flight command sa pamamagitan ng pagta-type. Practice lang ito: walang totoong flight na ibu-book. Ipapakita ng mabilis na one-minute tour kung paano ito gumagana.') },
+      x: L('This site helps you practice Amadeus flight commands by typing them, and review your lectures with quizzes. It is practice only: nothing here books a real flight. A quick one-minute tour shows how it works.', 'Tutulungan ka ng site na ito na magsanay ng mga Amadeus flight command sa pamamagitan ng pagta-type, at mag-review ng mga lecture gamit ang quiz. Practice lang ito: walang totoong flight na ibu-book. Ipapakita ng mabilis na one-minute tour kung paano ito gumagana.') },
+    { t: L('Lab or Lecture', 'Lab o Lecture'),
+      x: L('Use the Lab | Lecture switch under the title. Lab is for typing Amadeus commands (Topics 1 to 3). Lecture is for quizzes, flashcards and cheat sheets from your slides (Lectures 1 to 4), plus the Midterm Review.', 'Gamitin ang Lab | Lecture switch sa ilalim ng title. Ang Lab ay para sa pagta-type ng mga Amadeus command (Topic 1 hanggang 3). Ang Lecture ay para sa quiz, flashcards at cheat sheet mula sa mga slide mo (Lecture 1 hanggang 4), kasama ang Midterm Review.'),
+      m: '<div class="mk"><div class="mkrow"><span class="tab on">Lab</span><span class="tab">Lecture</span></div></div>' },
     { t: L('Pick a topic', 'Pumili ng topic'),
-      x: L('Start on the home screen. Tap a topic card to open it. Topic 1 (Help Page), Topic 2 (Encode and Decode) and Topic 3 (Flight Availability) are open now, and more topics are coming.', 'Magsimula sa home screen. Pindutin ang topic card para buksan. Bukas na ang Topic 1 (Help Page), Topic 2 (Encode and Decode) at Topic 3 (Flight Availability), at may mga paparating pang topic.'),
+      x: L('In Lab, tap a topic card on the home screen to open it. Topic 1 (Help Page), Topic 2 (Encode and Decode) and Topic 3 (Flight Availability) are open now, and more topics are coming.', 'Sa Lab, pindutin ang topic card sa home screen para buksan. Bukas na ang Topic 1 (Help Page), Topic 2 (Encode and Decode) at Topic 3 (Flight Availability), at may mga paparating pang topic.'),
       m: '<div class="mk"><span class="mktag">' + L('TOPIC 3', 'TOPIC 3') + '</span><span class="mkt">Flight Availability</span><span>AN, TN, DO ' + L('and', 'at') + ' DM ' + L('commands: typing drills, flashcards and a cheat sheet.', 'commands: typing drills, flashcards at cheat sheet.') + '</span></div>' },
     { t: L('Type the command', 'I-type ang command'),
       x: L('Read the question, type the command in the blue box, then press Enter or Check. Spaces and capital letters do not matter. Stuck? Hint gives a clue, and Show answer reveals the command.', 'Basahin ang tanong, i-type ang command sa asul na box, tapos pindutin ang Enter o Check. Hindi mahalaga ang mga space at malalaking letra. Nahihirapan? Clue ang Hint, at ipinapakita ng Show answer ang command.'),
@@ -2783,11 +2786,17 @@ function tourSteps() {
     { t: L('Mistakes are fine', 'Okay lang magkamali'),
       x: L('A wrong answer is not a problem. You get a plain explanation of what went wrong and a check or cross for each part. Missed questions are saved in "Practice my misses" so you can try them again.', 'Hindi problema ang maling sagot. Makakakuha ka ng simpleng paliwanag kung ano ang mali at tsek o ekis sa bawat bahagi. Nase-save ang mga namiss na tanong sa "Practice my misses" para mauulit mo.'),
       m: '<div class="mk bad"><b>' + L('What went wrong', 'Ano ang mali') + '</b><ul><li>' + L('The date should be 5JAN (day, then 3-letter month).', 'Dapat 5JAN ang petsa (araw, tapos 3-letter na buwan).') + '</li></ul><div class="mkrow"><span class="mkbtn">AN ✓</span><span class="mkbtn">5JAN ✗</span><span class="mkbtn">MNLCEB ✓</span></div></div>' },
+    { t: L('Lecture quizzes', 'Mga Lecture quiz'),
+      x: L('In Lecture mode, open a lecture and tap the answer you think is right (or press 1 to 4). Each answer comes with a short reason. Your missed questions are saved to practice again.', 'Sa Lecture mode, buksan ang isang lecture at i-tap ang sagot na sa tingin mo ay tama (o pindutin ang 1 hanggang 4). May maikling dahilan ang bawat sagot. Nase-save ang mga namiss mong tanong para maulit mo.'),
+      m: '<div class="mk"><span class="mkq">' + L('Which is one benefit of Information Technology (IT) for hotels?', 'Alin ang isang benepisyo ng Information Technology (IT) para sa mga hotel?') + '</span><div class="mkrow" style="flex-direction:column;align-items:stretch;gap:6px"><span class="mkbtn">A&nbsp; ' + L('It replaces hotel managers', 'Pinapalitan nito ang hotel managers') + '</span><span class="mkbtn" style="border-color:var(--good);background:var(--good-bg)">B&nbsp; ' + L('It makes the hotel reachable', 'Nagiging abot ng customer ang hotel') + ' ✓</span></div></div>' },
+    { t: L('Midterm Review and Question Bot', 'Midterm Review at Question Bot'),
+      x: L('In Lecture mode, the blue Midterm Review card has 100 questions from all 4 lectures. Practice shows the answer after each question, and Exam waits until the end. The Question Bot makes 20 brand-new questions every time. In a lecture, turn on the Question Bot chip for fresh questions there too. The midterm is in English only.', 'Sa Lecture mode, ang asul na Midterm Review card ay may 100 tanong mula sa 4 na lecture. Ipinapakita ng Practice ang sagot pagkatapos ng bawat tanong, at hinihintay ng Exam ang dulo. Ang Question Bot ay gumagawa ng 20 bagong tanong sa bawat pagkakataon. Sa loob ng lecture, i-on ang Question Bot chip para sa bagong tanong din doon. English lang ang midterm.'),
+      m: '<div class="mk"><span class="mkt" style="font-weight:700">Midterm Review</span><span>' + L('100 questions · Practice or Exam', '100 tanong · Practice o Exam') + '</span><div class="mkrow"><span class="mkbtn p">Start new quiz</span><span class="mkbtn">Question Bot</span></div></div>' },
     { t: L('More ways to study', 'Iba pang paraan ng pag-aaral'),
       x: L('Flashcards teach what each part of a command means. The Cheat sheet shows every command on one page. Switch between them with the tabs at the top of a topic.', 'Itinuturo ng Flashcards ang kahulugan ng bawat bahagi ng command. Ipinapakita ng Cheat sheet ang lahat ng command sa iisang page. Magpalipat-lipat gamit ang mga tab sa itaas ng topic.'),
       m: '<div class="mk"><div class="mkrow"><span class="tab on">Drill</span><span class="tab">Flashcards</span><span class="tab">Cheat sheet</span></div></div>' },
     { t: L('Make it yours', 'Gawing sa iyo'),
-      x: L('Top right: the note turns lofi music on or off, EN/TL switches between English and Tagalog, the sun or moon changes light and dark, and the gear opens Settings (sound packs, seasons, text size, offline). Tap Pip any time for a tip.', 'Sa kanang itaas: ang note ay nag-o-on/off ng lofi music, ang EN/TL ay lumilipat sa English at Tagalog, ang araw o buwan ay nagpapalit ng light at dark, at ang gear ay nagbubukas ng Settings (sound packs, seasons, laki ng text, offline). Pindutin si Pip anumang oras para sa tip.'),
+      x: L('Top right: the note turns lofi music on or off, EN/TL switches between English and Tagalog, the sun or moon changes light and dark, and the gear opens Settings (sound packs, seasons, text size, offline). Install it as an app from the bar at the bottom or from Settings to use it with no signal. Tap Pip any time for a tip.', 'Sa kanang itaas: ang note ay nag-o-on/off ng lofi music, ang EN/TL ay lumilipat sa English at Tagalog, ang araw o buwan ay nagpapalit ng light at dark, at ang gear ay nagbubukas ng Settings (sound packs, seasons, laki ng text, offline). I-install ito bilang app mula sa bar sa ibaba o sa Settings para magamit kahit walang signal. Pindutin si Pip anumang oras para sa tip.'),
       m: '<div class="mk"><div class="mkrow" style="justify-content:center;gap:12px"><span class="ico">' + ICO_NOTE + '</span><span class="ico">EN</span><span class="ico">' + ICO_SUN + '</span><span class="ico">' + ICO_GEAR + '</span></div></div>' },
     { t: L("You're ready!", 'Handa ka na!'), cheer: true,
       x: L('Practice a little every day and the commands will stick. You can replay this tour any time in Settings, under Tutorial.', 'Mag-practice nang kaunti araw-araw at tatatak ang mga command. Maaari mong ulitin ang tour na ito anumang oras sa Settings, sa ilalim ng Tutorial.') }
@@ -2814,9 +2823,9 @@ function tourTry() {
 function renderTour(anim2) {
   var st = tourSteps(), s = st[TOUR.i], last = TOUR.i === st.length - 1;
   $('tourStep').textContent = (TOUR.i + 1) + ' / ' + st.length;
-  $('btnTourSkip').textContent = L('Skip tour', 'I-skip ang tour'); $('btnTourSkip').hidden = last;
+  $('btnTourSkip').textContent = L('Skip all', 'I-skip lahat'); $('btnTourSkip').setAttribute('aria-label', L('Skip the whole tutorial', 'I-skip ang buong tutorial')); $('btnTourSkip').hidden = last;
   $('btnTourLang').textContent = CFG.lang === 'tl' ? 'English' : 'Tagalog';
-  $('btnTourBack').textContent = L('Back', 'Bumalik'); $('btnTourBack').style.visibility = TOUR.i === 0 ? 'hidden' : 'visible';
+  $('btnTourBack').textContent = TOUR.i === 0 ? L('No thanks', 'Huwag na') : L('Back', 'Bumalik'); $('btnTourBack').style.visibility = 'visible';
   $('btnTourNext').textContent = last ? L('Start practicing', 'Simulan ang practice') : TOUR.i === 0 ? L("Let's go", 'Tara na') : L('Next', 'Susunod');
   var b = $('tourBody');
   b.innerHTML = '<div class="tpiprow">' + tourPip(s.cheer) + '<h2 id="tourTitle">' + esc(s.t) + '</h2></div><p class="tx">' + esc(s.x) + '</p>' + (s.m || '');
@@ -2850,7 +2859,7 @@ function maybeTour(n) {
   if (!openTour(false) && (n || 0) < 8) setTimeout(function () { maybeTour((n || 0) + 1); }, 2500);
 }
 $('btnTourNext').addEventListener('click', function () { if (TOUR.i >= tourSteps().length - 1) closeTour(true); else { TOUR.i++; renderTour(); } });
-$('btnTourBack').addEventListener('click', function () { if (TOUR.i > 0) { TOUR.i--; renderTour(); } });
+$('btnTourBack').addEventListener('click', function () { if (TOUR.i > 0) { TOUR.i--; renderTour(); } else closeTour(false); });
 $('btnTourSkip').addEventListener('click', function () { closeTour(false); });
 $('btnTourLang').addEventListener('click', function () { CFG.lang = CFG.lang === 'tl' ? 'en' : 'tl'; saveCfg(); applyLang(); });
 document.addEventListener('keydown', function (e) {
