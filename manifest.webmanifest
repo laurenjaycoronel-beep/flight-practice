@@ -1,15 +1,59 @@
 {
   "name": "Flight Command Practice",
   "short_name": "Flight Practice",
-  "description": "Practice flight availability commands, even offline.",
+  "description": "Practice Amadeus flight commands and review your lectures, even offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#313338",
   "theme_color": "#3a4f7a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "lang": "en",
+  "categories": [
+    "education"
+  ],
+  "shortcuts": [
+    {
+      "name": "Midterm Review",
+      "short_name": "Midterm",
+      "url": "./?go=mid",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Lab practice",
+      "short_name": "Lab",
+      "url": "./?go=lab",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

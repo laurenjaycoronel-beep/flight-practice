@@ -1,8 +1,8 @@
 /* Flight Command Practice: offline support.
    Pages: try the network first (so updates always arrive), fall back to the saved copy when offline.
    Other files from this site and the fonts: saved on first use. */
-var CACHE = 'fc-offline-v1';
-var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+var CACHE = 'fc-offline-v2';
+var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(CORE.map(function (u) { return c.add(u).catch(function () {}); }));
