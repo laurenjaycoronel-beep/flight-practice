@@ -1334,7 +1334,18 @@ var LEC_RX = null;
 var LEC_OVR = {};
 LEC_OVR['Business-to-Consumer (B2C): a deal between a business and a customer; the sale of products or services by a company to target individual customers or guests for a profit; the usual service and product availments in tourism and hospitality fall under this type'] = ['business and a customer', 'company to target individual customers or guests for a profit'];
 LEC_OVR['Business-to-Consumer (B2C): kasunduan ng negosyo at customer; pagbebenta ng produkto o serbisyo ng kumpanya sa mga individual na customer o guest para kumita; nasa ganitong uri ang karaniwang availment ng serbisyo at produkto sa tourism at hospitality'] = ['negosyo at customer', 'kumpanya sa mga individual na customer o guest para kumita'];
-function lecBold(t) {
+var LEG_RX = new RegExp('(' + ['Presidential Decree No\\. \\d+(?: \\(PD \\d+\\))?','Republic Act No\\. \\d+(?: \\(RA \\d+\\))?','Executive Order No\\. \\d+','Article \\d+','RA \\d+','just compensation','power to destroy','sin taxes','extraordinary diligence','utmost diligence','presumed to have been at fault or negligent','cannot be dispensed with or lessened','required \\(mandatory\\)','accreditation is voluntary','only accredited enterprises','strictly prohibited','six \\(6\\) years and below','prohibits the importation of used motor vehicles','must wear seatbelts','public utility','for compensation','breach of the contract of carriage','reckless imprudence','24 members','6-year terms','3-year terms','15 Justices','1 Chief Justice and 14 Associate Justices','Aerial \\(air\\)','Terrestrial \\(land\\)','Fluvial \\(water\\)','supreme and basic paramount law','welfare of the people','appreciable time','independent nations','grave abuse of discretion','Tourism Infrastructure and Enterprise Zone Authority \\(TIEZA\\)','Tourism Promotions Board \\(TPB\\)','three Undersecretaries'].join('|') + ')', 'gi');
+function legBold(t) {
+  var c = t.indexOf(':'), head = '', rest = t;
+  if (c > 0 && c <= 120 && t.charAt(c + 1) === ' ' && !/^[a-z]/.test(t)) { head = '<b>' + esc(t.slice(0, c + 1)) + '</b>'; rest = t.slice(c + 1); }
+  else if (t.length < 70 && c < 0) return '<b>' + esc(t) + '</b>';
+  var out = '', last = 0, m; LEG_RX.lastIndex = 0;
+  while ((m = LEG_RX.exec(rest))) { out += esc(rest.slice(last, m.index)) + '<b>' + esc(m[0]) + '</b>'; last = m.index + m[0].length; if (m[0].length === 0) LEG_RX.lastIndex++; }
+  out += esc(rest.slice(last));
+  return head + out.replace(/<\/b>(\s*)<b>/g, '$1');
+}
+function lecBold(t, lg) {
+  if (lg) return legBold(t);
   if (LEC_OVR.hasOwnProperty(t)) { var o = esc(t); LEC_OVR[t].forEach(function (ph) { var e = esc(ph); o = o.replace(e, '<b>' + e + '</b>'); }); return o; }
   if (!LEC_RX) LEC_RX = new RegExp('(' + LEC_KEYS.slice().sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }).join('|') + ')', 'gi');
   if (t.length < 50 && t.indexOf(':') < 0) return '<b>' + esc(t) + '</b>';
@@ -1347,7 +1358,7 @@ function lecBold(t) {
 }
 function lecSheet(lid) {
   var d = LECT[lid], h = '<div class="sheetblock" data-topic="' + lid + '" hidden><h2 class="topichead">' + esc(d.tag + ': ' + d.name) + '</h2>';
-  d.notes.forEach(function (n) { h += '<h2>' + esc(n[0]) + '</h2><ul class="notes">' + n[1].map(function (x) { return '<li class="lecli" data-en="' + esc(x[0]).replace(/"/g, '&quot;') + '" data-tl="' + esc(x[1] || x[0]).replace(/"/g, '&quot;') + '">' + lecBold(x[0]) + '</li>'; }).join('') + '</ul>'; });
+  d.notes.forEach(function (n) { h += '<h2>' + esc(n[0]) + '</h2><ul class="notes">' + n[1].map(function (x) { return '<li class="lecli"' + (d.legal ? ' data-lg="1"' : '') + ' data-en="' + esc(x[0]).replace(/"/g, '&quot;') + '" data-tl="' + esc(x[1] || x[0]).replace(/"/g, '&quot;') + '">' + lecBold(x[0], d.legal) + '</li>'; }).join('') + '</ul>'; });
   return h + '</div>';
 }
 
@@ -3291,7 +3302,7 @@ function refreshDrill() {
   if (!$('summary').hidden) fillSummary();
 }
 function renderLecSheets() {
-  Array.prototype.forEach.call(document.querySelectorAll('li.lecli'), function (li) { li.innerHTML = lecBold(CFG.lang === 'tl' ? li.getAttribute('data-tl') : li.getAttribute('data-en')); });
+  Array.prototype.forEach.call(document.querySelectorAll('li.lecli'), function (li) { li.innerHTML = lecBold(CFG.lang === 'tl' ? li.getAttribute('data-tl') : li.getAttribute('data-en'), li.getAttribute('data-lg') === '1'); });
 }
 function applyLang() {
   renderLecSheets(); if (EX.open) exRender();
