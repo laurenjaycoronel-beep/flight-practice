@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex">
 <title>Admin</title>
 <script>
 /* ===== SETTINGS ===== */
@@ -17,62 +17,79 @@ window.FC_FIREBASE = {
   appId: "1:719207974272:web:f68e1365d7563d9224ad65"
 };
 window.FC_ADMIN_EMAIL = "laurenjaycoronel@gmail.com"; // the only Google account allowed to open this page
-window.FC_TOPICS = { t3: "Topic 3: Flight Availability" };
+window.FC_SUBJECTS = [
+  { id: 'amadeus', name: 'Amadeus Commands', ids: { t1: 'Topic 1: Help Page', t2: 'Topic 2: Encode and Decode', t3: 'Topic 3: Flight Availability' } },
+  { id: 'lecture', name: 'Lecture', ids: { l1: 'Lecture 1: Tourism and Hospitality Industry', l2: 'Lecture 2: Business Tools and Technologies', l3: 'Lecture 3: General Application of IT', l4: 'Lecture 4: IT in the Hotel Industry' } },
+  { id: 'legal', name: 'Tourism and Hospitality Laws', ids: { g1: 'Legal 1: Fundamentals of Law', g2: 'Legal 2: Sources of Law', g3: 'Legal 3: Government Powers and Structure', g4: 'Legal 4: DOT and RA 9593', g5: 'Legal 5: National and Local Governments', g6: 'Legal 6: Common Carriers', g7: 'Legal 7: Transportation, Traffic and Shipping' } },
+  { id: 'tour', name: 'Tour and Travel Management', ids: { r1: 'Tour 1: Tour and Travel Business', r2: 'Tour 2: Operation of Travel Agency', r3: 'Tour 3: Tour Packaging and Itinerary' } },
+  { id: 'it', name: 'Living in the IT Era', ids: { i1: 'IT 1: Technology Basics', i2: 'IT 2: Digital Citizenship', i3: 'IT 3: Information Management', i4: 'IT 4: Content Creation' } }
+];
 </script>
 <style>
-:root { --bg:#f3f5f9; --surface:#fff; --ink:#141b2b; --muted:#5d6b83; --line:#dbe1ec; --accent:#1d4ed8; --accent-ink:#fff; --good:#15803d; --warn:#b45309; --bad:#b91c1c; --chip:#eef2f8; }
-@media (prefers-color-scheme: dark) { :root { --bg:#0f1520; --surface:#172030; --ink:#e6ecf5; --muted:#98a5ba; --line:#2a3750; --accent:#6c93ff; --accent-ink:#0b1220; --good:#4ade80; --warn:#fbbf24; --bad:#f87171; --chip:#1d2940; } }
+:root { --bg:#eef0f4; --surface:#fff; --ink:#15192a; --muted:#5b667d; --line:#d9dee9; --chip:#eef1f7; --accent:#2f5fe3; --accent-ink:#fff; --good:#15803d; --warn:#b45309; --bad:#b91c1c; --r:14px; }
+@media (prefers-color-scheme: dark) { :root { --bg:#25272b; --surface:#313338; --ink:#e8eaee; --muted:#a3a9b6; --line:#43464d; --chip:#3a3d44; --accent:#7d9bff; --accent-ink:#10162a; --good:#4ade80; --warn:#fbbf24; --bad:#f87171; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; display: flex; flex-direction: column; gap: 16px; }
-h1 { font-size: 1.4rem; margin: 0; }
-.sub { color: var(--muted); font-size: .88rem; margin: 2px 0 0; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-.btn { font: inherit; font-weight: 500; font-size: .9rem; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .12s ease, background-color .2s ease, border-color .2s ease; }
-.btn:hover { border-color: var(--accent); }
-.btn:active { transform: scale(.96); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 64px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 1.35rem; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 1rem; margin: 0 0 10px; }
+.sub { color: var(--muted); font-size: .86rem; margin: 2px 0 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.btn { font: inherit; font-weight: 500; font-size: .88rem; padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .12s, border-color .15s; }
+.btn:hover { border-color: var(--accent); } .btn:active { transform: scale(.96); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.danger { color: var(--bad); }
+.btn.danger { color: var(--bad); } .btn.sm { padding: 4px 10px; font-size: .8rem; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lbl { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
-.msg { color: var(--muted); margin: 0; }
-.err { color: var(--bad); }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-.stat b { display: block; font-size: 1.9rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.msg { color: var(--muted); margin: 0; } .err { color: var(--bad); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.stat b { display: block; font-size: 1.8rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .stat.on b { color: var(--good); } .stat.away b { color: var(--warn); }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
-.tab { font: inherit; font-weight: 500; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding: 10px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { font: inherit; font-weight: 500; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding: 10px 14px; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .badge { background: var(--accent); color: var(--accent-ink); border-radius: 99px; font-size: .72rem; padding: 1px 8px; font-weight: 600; }
-.tool { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.tool input[type=search], .tool select { font: inherit; font-size: .9rem; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-.tool input[type=search] { flex: 1 1 180px; min-width: 0; }
+.tool { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.tool input[type=search], .tool select { font: inherit; font-size: .88rem; padding: 7px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.tool input[type=search] { flex: 1 1 170px; min-width: 0; }
 .spacer { flex: 1; }
 ul { list-style: none; margin: 0; padding: 0; }
-.person { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); animation: in .3s cubic-bezier(.2,.7,.2,1); }
+.person { padding: 12px 0; border-bottom: 1px solid var(--line); animation: in .3s cubic-bezier(.2,.7,.2,1); }
 .person:last-child { border-bottom: 0; }
+.ph { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 10px; align-items: center; cursor: pointer; }
 @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
 .s-on .dot { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 22%, transparent); }
 .s-away .dot { background: var(--warn); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 22%, transparent); }
 .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pill { font-size: .72rem; padding: 2px 9px; border-radius: 99px; background: var(--chip); color: var(--muted); font-weight: 500; }
-.s-on .pill { color: var(--good); } .s-away .pill { color: var(--warn); }
-.meta { grid-column: 2 / 4; color: var(--muted); font-size: .82rem; display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.prog { grid-column: 2 / 4; display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
-.pr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: .84rem; }
+.pill { font-size: .72rem; padding: 2px 9px; border-radius: 99px; background: var(--chip); color: var(--muted); font-weight: 500; white-space: nowrap; }
+.s-on .pill.st { color: var(--good); } .s-away .pill.st { color: var(--warn); }
+.pill.acc-g { color: var(--good); } .pill.acc-w { color: var(--warn); } .pill.acc-b { color: var(--bad); }
+.meta { margin-top: 4px; padding-left: 20px; color: var(--muted); font-size: .8rem; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.det { margin: 8px 0 0 20px; display: none; flex-direction: column; gap: 12px; }
+.person.open .det { display: flex; }
+.subj .sn { font-size: .78rem; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+.pr { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: .84rem; margin-bottom: 6px; }
 .pr .t { color: var(--muted); }
 .bar { grid-column: 1 / 3; height: 6px; background: var(--chip); border-radius: 99px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s cubic-bezier(.2,.7,.2,1); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.scard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.scard h3 { margin: 0 0 6px; font-size: .95rem; }
+.kv { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: .8rem; margin-bottom: 8px; }
+.kv b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.rank { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.rank:last-child { border-bottom: 0; } .rank .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rank small { color: var(--muted); }
 .fb { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; animation: in .3s cubic-bezier(.2,.7,.2,1); }
-.fb:last-child { border-bottom: 0; }
-.fb.unread { border-left: 3px solid var(--accent); padding-left: 12px; }
+.fb:last-child { border-bottom: 0; } .fb.unread { border-left: 3px solid var(--accent); padding-left: 12px; }
 .fb .head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .stars { color: #f59e0b; letter-spacing: 2px; }
 .fb p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fb .acts { display: flex; gap: 8px; }
-.empty { color: var(--muted); padding: 14px 0; }
+.empty { color: var(--muted); padding: 10px 0; margin: 0; }
+.chev { color: var(--muted); transition: transform .2s; } .person.open .chev { transform: rotate(90deg); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -82,58 +99,63 @@ ul { list-style: none; margin: 0; padding: 0; }
     <div><h1>Admin</h1><p class="sub" id="who">Only visible to the owner. Updates live.</p></div>
     <button class="btn" id="btnOut" hidden>Sign out</button>
   </div>
-
   <div class="card" id="signin">
     <p class="msg" id="status">Sign in with your Google account to continue.</p>
     <button class="btn primary" id="btnIn" style="margin-top:10px">Sign in with Google</button>
   </div>
-
   <div id="board" hidden style="display:flex;flex-direction:column;gap:16px">
     <div class="stats">
       <div class="stat on"><b id="nOnline">0</b><span class="lbl">Online now</span></div>
       <div class="stat away"><b id="nAway">0</b><span class="lbl">Away</span></div>
       <div class="stat"><b id="nToday">0</b><span class="lbl">Seen today</span></div>
+      <div class="stat"><b id="nWeek">0</b><span class="lbl">Active 7 days</span></div>
       <div class="stat"><b id="nTotal">0</b><span class="lbl">Total people</span></div>
+      <div class="stat"><b id="nAcc">-</b><span class="lbl">Avg accuracy</span></div>
     </div>
-
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tabLive" aria-selected="true" data-tab="live">Live</button>
-      <button class="tab" role="tab" id="tabAll" aria-selected="false" data-tab="all">Everyone</button>
+      <button class="tab" role="tab" id="tabOv" aria-selected="true" data-tab="ov">Overview</button>
+      <button class="tab" role="tab" id="tabLive" aria-selected="false" data-tab="live">Live</button>
+      <button class="tab" role="tab" id="tabAll" aria-selected="false" data-tab="all">People</button>
       <button class="tab" role="tab" id="tabFb" aria-selected="false" data-tab="fb">Feedback <span class="badge" id="fbBadge" hidden>0</span></button>
     </div>
-
-    <section class="card" id="paneLive" role="tabpanel">
+    <section id="paneOv" role="tabpanel" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card"><h2>Subjects</h2><div class="grid2" id="subjGrid"></div><p class="empty" id="emptySubj">No one has answered a question yet.</p></div>
+      <div class="grid2">
+        <div class="card"><h2>Top learners</h2><div id="topList"></div><p class="empty" id="emptyTop">No activity yet.</p></div>
+        <div class="card"><h2>Needs attention</h2><p class="sub" style="margin:-6px 0 8px">Accuracy under 60% after 20+ answers, or no visit in 7+ days.</p><div id="attList"></div><p class="empty" id="emptyAtt">Everyone is doing fine.</p></div>
+      </div>
+      <div class="card"><h2>Weakest topics</h2><p class="sub" style="margin:-6px 0 8px">Lowest average accuracy, at least 20 answers across all people.</p><div id="weakList"></div><p class="empty" id="emptyWeak">Not enough answers yet.</p></div>
+    </section>
+    <section class="card" id="paneLive" role="tabpanel" hidden>
       <div class="lbl">Online now</div><ul id="listOn"></ul><p class="empty" id="emptyOn">Nobody is online right now.</p>
       <div class="lbl" style="margin-top:14px">Away (tab in the background)</div><ul id="listAway"></ul><p class="empty" id="emptyAway">Nobody is away.</p>
     </section>
-
     <section class="card" id="paneAll" role="tabpanel" hidden>
       <div class="tool">
         <input type="search" id="q" placeholder="Search by name" aria-label="Search by name">
-        <select id="sort" aria-label="Sort by">
-          <option value="seen">Last seen</option><option value="name">Name</option><option value="acc">Accuracy</option><option value="streak">Best streak</option><option value="done">Most answered</option>
-        </select>
-        <button class="btn" id="btnCsv">Export CSV</button>
+        <select id="subjF" aria-label="Filter by subject"><option value="">All subjects</option></select>
+        <select id="statF" aria-label="Filter by status"><option value="">Any status</option><option value="on">Online</option><option value="away">Away</option><option value="off">Offline</option><option value="idle">Inactive 7+ days</option></select>
+        <select id="sort" aria-label="Sort by"><option value="last">Recent</option><option value="name">Name</option><option value="acc">Accuracy</option><option value="done">Most answered</option><option value="streak">Best streak</option></select>
+        <span class="spacer"></span><button class="btn" id="btnCsv">Export CSV</button>
       </div>
-      <ul id="listAll"></ul><p class="empty" id="emptyAll">Nobody yet.</p>
-      <div class="row" style="margin-top:10px"><span class="lbl" id="countAll"></span><button class="btn danger" id="btnClear">Clear offline list</button></div>
+      <ul id="listAll"></ul><p class="empty" id="emptyAll">Nobody matches.</p>
+      <div class="row" style="margin-top:10px"><span class="lbl" id="countAll"></span><button class="btn danger" id="btnClear">Clear offline people</button></div>
     </section>
-
     <section class="card" id="paneFb" role="tabpanel" hidden>
       <div class="tool">
         <select id="fbFilter" aria-label="Filter feedback"><option value="all">All feedback</option><option value="unread">Unread only</option></select>
-        <span class="spacer"></span>
-        <button class="btn" id="btnFbCsv">Export CSV</button>
+        <span class="lbl" id="fbAvg"></span><span class="spacer"></span>
+        <button class="btn" id="btnFbRead">Mark all read</button><button class="btn" id="btnFbCsv">Export CSV</button>
       </div>
       <div id="listFb"></div><p class="empty" id="emptyFb">No feedback yet.</p>
     </section>
   </div>
 </div>
-
 <script type="module">
 var $ = function (id) { return document.getElementById(id); };
-var cfg = window.FC_FIREBASE, ADMIN = String(window.FC_ADMIN_EMAIL || '').toLowerCase(), TOPICS = window.FC_TOPICS || {};
-var FRESH = 180000;
+var cfg = window.FC_FIREBASE, ADMIN = String(window.FC_ADMIN_EMAIL || '').toLowerCase(), SUBJ = window.FC_SUBJECTS || [];
+var FRESH = 180000, DAY = 86400000, TNAME = {}, TSUBJ = {};
+SUBJ.forEach(function (s) { Object.keys(s.ids).forEach(function (t) { TNAME[t] = s.ids[t]; TSUBJ[t] = s; }); });
 function say(t, bad) { $('status').textContent = t; $('status').className = bad ? 'err' : 'msg'; }
 function ago(ms) {
   var s = Math.max(0, Math.round(ms / 1000)); if (s < 60) return 'just now';
@@ -143,35 +165,33 @@ function ago(ms) {
 }
 function dt(ms) { if (!ms) return ''; try { return new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(ms); } }
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function pct(r, d) { return d ? Math.round(100 * r / d) : 0; }
+function accCls(a) { return a < 0 ? '' : a >= .8 ? 'acc-g' : a >= .6 ? 'acc-w' : 'acc-b'; }
 function csvCell(v) { var t = String(v === undefined || v === null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }
 function download(name, rows) {
   var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-var state = { presence: {}, feedback: {}, tab: 'live' };
+var state = { presence: {}, feedback: {}, tab: 'ov', open: {} };
 window.__admin = state;
 
 function people() {
-  var now = Date.now(), out = [];
+  var now = Date.now(), rows = [];
   Object.keys(state.presence).forEach(function (k) {
     var r = state.presence[k]; if (!r || typeof r.name !== 'string') return;
     var last = typeof r.last === 'number' ? r.last : 0, live = r.online === true && now - last < FRESH;
-    var tot = { d: 0, r: 0, b: 0 }, prog = r.prog && typeof r.prog === 'object' ? r.prog : {};
-    Object.keys(prog).forEach(function (t) { var g = prog[t] || {}; tot.d += g.d | 0; tot.r += g.r | 0; if ((g.b | 0) > tot.b) tot.b = g.b | 0; });
-    out.push({ k: k, name: r.name, where: r.where || '', last: last, first: r.first || 0, visits: r.visits | 0, prog: prog, tot: tot, acc: tot.d ? tot.r / tot.d : -1, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
+    rows.push({ k: k, name: r.name, where: r.where || '', last: last, first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
   });
-  return mergeByName(out);
+  return mergeByName(rows, now);
 }
-
-/* The same person can show up more than once (browser tab + installed app, cleared data, a second phone).
-   Each device has its own sign-in, so devices are merged here by name (not case sensitive). */
-function mergeByName(rows) {
+/* The same person can show up more than once (browser + installed app, cleared data, a second phone). Devices are merged by name. */
+function mergeByName(rows, now) {
   var map = {}, order = [], rank = { on: 3, away: 2, off: 1 };
   rows.forEach(function (p) {
     var key = p.name.trim().toLowerCase(), m = map[key];
-    if (!m) { map[key] = m = { k: p.k, name: p.name.trim(), where: '', last: 0, first: 0, visits: 0, prog: {}, tot: { d: 0, r: 0, b: 0 }, acc: -1, status: 'off', devices: 0 }; order.push(key); }
-    m.devices++;
+    if (!m) { map[key] = m = { keys: [], name: p.name.trim(), where: '', last: 0, first: 0, visits: 0, prog: {}, status: 'off', devices: 0 }; order.push(key); }
+    m.devices++; m.keys.push(p.k);
     if (p.last >= m.last) { m.last = p.last; if (rank[p.status] >= rank[m.status] || !m.where) m.where = p.where; }
     if (rank[p.status] > rank[m.status]) { m.status = p.status; m.where = p.where; }
     if (p.first && (!m.first || p.first < m.first)) m.first = p.first;
@@ -184,96 +204,155 @@ function mergeByName(rows) {
   return order.map(function (key) {
     var m = map[key], tot = { d: 0, r: 0, b: 0 };
     Object.keys(m.prog).forEach(function (t) { var g = m.prog[t]; tot.d += g.d; tot.r += g.r; if (g.b > tot.b) tot.b = g.b; });
-    m.tot = tot; m.acc = tot.d ? tot.r / tot.d : -1; return m;
+    m.tot = tot; m.acc = tot.d ? tot.r / tot.d : -1; m.idle = m.status === 'off' && m.last && now - m.last > 7 * DAY; return m;
   });
 }
-function progBlock(p) {
-  var keys = Object.keys(p.prog); if (!keys.length) return null;
-  var box = el('div', 'prog');
-  keys.forEach(function (t) {
-    var g = p.prog[t] || {}, d = g.d | 0, r = g.r | 0, pct = d ? Math.round(100 * r / d) : 0, row = el('div', 'pr');
-    row.appendChild(el('span', 't', TOPICS[t] || t.toUpperCase()));
-    row.appendChild(el('span', '', d + ' answered · ' + pct + '% · best streak ' + (g.b | 0)));
-    var bar = el('div', 'bar'), fill = document.createElement('i'); fill.style.width = pct + '%'; bar.appendChild(fill); row.appendChild(bar); box.appendChild(row);
+function groupProg(p) {
+  var by = {}, order = [];
+  Object.keys(p.prog).forEach(function (t) {
+    var s = TSUBJ[t] || { id: 'other', name: 'Other' };
+    if (!by[s.id]) { by[s.id] = { name: s.name, items: [], d: 0, r: 0 }; order.push(s.id); }
+    var g = p.prog[t]; by[s.id].items.push({ t: t, g: g }); by[s.id].d += g.d; by[s.id].r += g.r;
   });
-  return box;
+  SUBJ.forEach(function () {}); 
+  return order.map(function (id) { return by[id]; });
 }
-function personRow(p, now, showAgo) {
-  var li = el('li', 'person s-' + p.status);
-  li.appendChild(el('i', 'dot')); li.appendChild(el('span', 'nm', p.name));
-  li.appendChild(el('span', 'pill', p.status === 'on' ? 'Online' : p.status === 'away' ? 'Away' : ago(now - p.last)));
+function subjectOf(p, id) { return Object.keys(p.prog).some(function (t) { return (TSUBJ[t] ? TSUBJ[t].id : 'other') === id; }); }
+
+function personRow(p, now) {
+  var li = el('li', 'person s-' + p.status + (state.open[p.name.toLowerCase()] ? ' open' : '')); li.setAttribute('data-n', p.name.toLowerCase());
+  var h = el('div', 'ph'); h.appendChild(el('i', 'dot')); h.appendChild(el('span', 'nm', p.name));
+  var st = el('span', 'pill st', p.status === 'on' ? 'Online' : p.status === 'away' ? 'Away' : ago(now - p.last)); h.appendChild(st);
+  h.appendChild(el('span', 'chev', '›')); li.appendChild(h);
   var meta = el('div', 'meta');
   if (p.where && p.status !== 'off') meta.appendChild(el('span', '', p.where));
-  if (p.status === 'off' && p.last) meta.appendChild(el('span', '', 'Last seen ' + dt(p.last)));
-  if (p.devices > 1) meta.appendChild(el('span', '', p.devices + ' devices'));
-  if (p.visits) meta.appendChild(el('span', '', p.visits + (p.visits === 1 ? ' visit' : ' visits')));
-  if (p.first) meta.appendChild(el('span', '', 'First seen ' + dt(p.first)));
+  if (p.tot.d) { var a = el('span', 'pill ' + accCls(p.acc), pct(p.tot.r, p.tot.d) + '% accuracy'); meta.appendChild(a); meta.appendChild(el('span', '', p.tot.d + ' answered')); if (p.tot.b) meta.appendChild(el('span', '', 'best streak ' + p.tot.b)); }
+  else meta.appendChild(el('span', '', 'No answers yet'));
+  if (p.idle) meta.appendChild(el('span', '', 'inactive'));
   li.appendChild(meta);
-  var pb = progBlock(p); if (pb) li.appendChild(pb);
-  return li;
+  var det = el('div', 'det');
+  var gs = groupProg(p);
+  gs.forEach(function (g) {
+    var box = el('div', 'subj'); box.appendChild(el('div', 'sn', g.name + ' · ' + pct(g.r, g.d) + '% · ' + g.d + ' answered'));
+    g.items.forEach(function (it) {
+      var d = it.g.d | 0, r = it.g.r | 0, row = el('div', 'pr');
+      row.appendChild(el('span', 't', TNAME[it.t] || it.t.toUpperCase())); row.appendChild(el('span', '', d + ' answered · ' + pct(r, d) + '% · streak ' + (it.g.b | 0)));
+      var bar = el('div', 'bar'), f = document.createElement('i'); f.style.width = pct(r, d) + '%'; bar.appendChild(f); row.appendChild(bar); box.appendChild(row);
+    });
+    det.appendChild(box);
+  });
+  var info = el('div', 'meta'); info.style.paddingLeft = '0';
+  if (p.first) info.appendChild(el('span', '', 'First seen ' + dt(p.first)));
+  if (p.last) info.appendChild(el('span', '', 'Last seen ' + dt(p.last)));
+  info.appendChild(el('span', '', p.visits + (p.visits === 1 ? ' visit' : ' visits')));
+  if (p.devices > 1) info.appendChild(el('span', '', p.devices + ' devices'));
+  det.appendChild(info);
+  var acts = el('div', 'acts'), rm = el('button', 'btn sm danger', 'Remove person'); rm.setAttribute('data-act', 'rm'); rm.setAttribute('data-n', p.name.toLowerCase()); acts.appendChild(rm); det.appendChild(acts);
+  li.appendChild(det); return li;
 }
 function fill(ul, arr, now) { ul.innerHTML = ''; arr.forEach(function (p) { ul.appendChild(personRow(p, now)); }); }
+
+function renderOverview(all) {
+  var grid = $('subjGrid'); grid.innerHTML = '';
+  var any = false;
+  SUBJ.forEach(function (s) {
+    var d = 0, r = 0, who = {}, tp = {};
+    all.forEach(function (p) { Object.keys(p.prog).forEach(function (t) { if (!s.ids[t]) return; var g = p.prog[t]; if (!(g.d > 0)) return; d += g.d; r += g.r; who[p.name] = 1; var c = tp[t] || (tp[t] = { d: 0, r: 0 }); c.d += g.d; c.r += g.r; }); });
+    var n = Object.keys(who).length; if (!n) return; any = true;
+    var c = el('div', 'scard'); c.appendChild(el('h3', '', s.name));
+    var kv = el('div', 'kv');
+    [[n === 1 ? 'learner' : 'learners', n], ['answered', d], ['accuracy', pct(r, d) + '%']].forEach(function (x) { var sp = el('span'); sp.appendChild(el('b', '', x[1])); sp.appendChild(document.createTextNode(' ' + x[0])); kv.appendChild(sp); });
+    c.appendChild(kv);
+    Object.keys(s.ids).forEach(function (t) {
+      var g = tp[t] || { d: 0, r: 0 }, row = el('div', 'pr'); row.appendChild(el('span', 't', s.ids[t])); row.appendChild(el('span', '', g.d ? pct(g.r, g.d) + '% · ' + g.d : 'no data'));
+      var bar = el('div', 'bar'), f = document.createElement('i'); f.style.width = pct(g.r, g.d) + '%'; bar.appendChild(f); row.appendChild(bar); c.appendChild(row);
+    });
+    grid.appendChild(c);
+  });
+  $('emptySubj').hidden = any;
+  // top learners
+  var top = all.filter(function (p) { return p.tot.d > 0; }).sort(function (a, b) { return b.tot.d - a.tot.d; }).slice(0, 5), tl = $('topList'); tl.innerHTML = '';
+  top.forEach(function (p, i) { var r = el('div', 'rank'); r.appendChild(el('span', 'n', i + 1)); r.appendChild(el('span', '', p.name)); r.appendChild(el('small', '', p.tot.d + ' answered · ' + pct(p.tot.r, p.tot.d) + '%')); tl.appendChild(r); });
+  $('emptyTop').hidden = top.length > 0;
+  // needs attention
+  var att = all.filter(function (p) { return (p.tot.d >= 20 && p.acc < .6) || p.idle; }).sort(function (a, b) { return a.last - b.last; }).slice(0, 8), al = $('attList'); al.innerHTML = '';
+  att.forEach(function (p) { var r = el('div', 'rank'); r.appendChild(el('span', 'n', '•')); r.appendChild(el('span', '', p.name)); r.appendChild(el('small', '', (p.tot.d >= 20 && p.acc < .6 ? pct(p.tot.r, p.tot.d) + '% accuracy' : '') + (p.idle ? (p.tot.d >= 20 && p.acc < .6 ? ' · ' : '') + 'last seen ' + ago(Date.now() - p.last) : ''))); al.appendChild(r); });
+  $('emptyAtt').hidden = att.length > 0;
+  // weakest topics
+  var agg = {}; all.forEach(function (p) { Object.keys(p.prog).forEach(function (t) { var g = p.prog[t], c = agg[t] || (agg[t] = { d: 0, r: 0 }); c.d += g.d; c.r += g.r; }); });
+  var weak = Object.keys(agg).filter(function (t) { return agg[t].d >= 20; }).sort(function (a, b) { return agg[a].r / agg[a].d - agg[b].r / agg[b].d; }).slice(0, 5), wl = $('weakList'); wl.innerHTML = '';
+  weak.forEach(function (t, i) { var r = el('div', 'rank'); r.appendChild(el('span', 'n', i + 1)); r.appendChild(el('span', '', TNAME[t] || t)); r.appendChild(el('small', '', pct(agg[t].r, agg[t].d) + '% · ' + agg[t].d + ' answers')); wl.appendChild(r); });
+  $('emptyWeak').hidden = weak.length > 0;
+}
+function feedbackList() {
+  return Object.keys(state.feedback).map(function (k) { var f = state.feedback[k] || {}; f.k = k; return f; }).filter(function (f) { return typeof f.msg === 'string'; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+}
 function render() {
   var now = Date.now(), all = people(), sod = new Date(); sod.setHours(0, 0, 0, 0);
   var on = all.filter(function (p) { return p.status === 'on'; }), away = all.filter(function (p) { return p.status === 'away'; });
   $('nOnline').textContent = on.length; $('nAway').textContent = away.length; $('nTotal').textContent = all.length;
   $('nToday').textContent = all.filter(function (p) { return p.last >= sod.getTime() || p.status !== 'off'; }).length;
+  $('nWeek').textContent = all.filter(function (p) { return p.status !== 'off' || now - p.last < 7 * DAY; }).length;
+  var D = 0, R = 0; all.forEach(function (p) { D += p.tot.d; R += p.tot.r; }); $('nAcc').textContent = D ? pct(R, D) + '%' : '-';
   var byName = function (a, b) { return a.name.localeCompare(b.name); };
   fill($('listOn'), on.sort(byName), now); fill($('listAway'), away.sort(byName), now);
   $('emptyOn').hidden = on.length > 0; $('emptyAway').hidden = away.length > 0;
-  // everyone
-  var q = $('q').value.trim().toLowerCase(), sort = $('sort').value;
-  var list = all.filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; });
+  renderOverview(all);
+  var q = $('q').value.trim().toLowerCase(), sort = $('sort').value, sf = $('subjF').value, stf = $('statF').value;
+  var list = all.filter(function (p) {
+    if (q && p.name.toLowerCase().indexOf(q) < 0) return false;
+    if (sf && !subjectOf(p, sf)) return false;
+    if (stf === 'idle') return p.idle; if (stf && p.status !== stf) return false; return true;
+  });
   list.sort(function (a, b) {
     if (sort === 'name') return a.name.localeCompare(b.name);
-    if (sort === 'acc') return b.acc - a.acc;
-    if (sort === 'streak') return b.tot.b - a.tot.b;
-    if (sort === 'done') return b.tot.d - a.tot.d;
+    if (sort === 'acc') return b.acc - a.acc; if (sort === 'streak') return b.tot.b - a.tot.b; if (sort === 'done') return b.tot.d - a.tot.d;
     return b.last - a.last;
   });
   fill($('listAll'), list, now); $('emptyAll').hidden = list.length > 0; $('countAll').textContent = list.length + (list.length === 1 ? ' person' : ' people');
-  // feedback
-  var fbs = Object.keys(state.feedback).map(function (k) { var f = state.feedback[k] || {}; f.k = k; return f; }).filter(function (f) { return typeof f.msg === 'string'; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
-  var unread = fbs.filter(function (f) { return !f.read; }).length;
+  var fbs = feedbackList(), unread = fbs.filter(function (f) { return !f.read; }).length;
   $('fbBadge').hidden = unread === 0; $('fbBadge').textContent = unread;
+  var rated = fbs.filter(function (f) { return f.rating >= 1 && f.rating <= 5; });
+  $('fbAvg').textContent = rated.length ? 'Average ' + (rated.reduce(function (s, f) { return s + f.rating; }, 0) / rated.length).toFixed(1) + ' / 5 from ' + rated.length : '';
   var shown = $('fbFilter').value === 'unread' ? fbs.filter(function (f) { return !f.read; }) : fbs, box = $('listFb'); box.innerHTML = '';
   shown.forEach(function (f) {
     var d = el('div', 'fb' + (f.read ? '' : ' unread')), h = el('div', 'head');
     h.appendChild(el('b', '', f.name || 'Anonymous'));
     if (f.rating >= 1 && f.rating <= 5) { var st = el('span', 'stars', '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating)); st.setAttribute('aria-label', f.rating + ' out of 5'); h.appendChild(st); }
-    h.appendChild(el('span', 'pill', f.at ? dt(f.at) : ''));
-    if (f.where) h.appendChild(el('span', 'pill', f.where));
+    h.appendChild(el('span', 'pill', f.at ? dt(f.at) : '')); if (f.where) h.appendChild(el('span', 'pill', f.where));
     d.appendChild(h); d.appendChild(el('p', '', f.msg));
-    var a = el('div', 'acts'), rb = el('button', 'btn', f.read ? 'Mark unread' : 'Mark read'), db = el('button', 'btn danger', 'Delete');
+    var a = el('div', 'acts'), rb = el('button', 'btn sm', f.read ? 'Mark unread' : 'Mark read'), db = el('button', 'btn sm danger', 'Delete');
     rb.setAttribute('data-act', 'read'); rb.setAttribute('data-k', f.k); db.setAttribute('data-act', 'del'); db.setAttribute('data-k', f.k);
     a.appendChild(rb); a.appendChild(db); d.appendChild(a); box.appendChild(d);
   });
-  $('emptyFb').hidden = shown.length > 0;
-  $('emptyFb').textContent = $('fbFilter').value === 'unread' ? 'No unread feedback.' : 'No feedback yet.';
+  $('emptyFb').hidden = shown.length > 0; $('emptyFb').textContent = $('fbFilter').value === 'unread' ? 'No unread feedback.' : 'No feedback yet.';
 }
 function setTab(t) {
   state.tab = t;
-  ['live', 'all', 'fb'].forEach(function (x) {
-    var id = x === 'live' ? 'Live' : x === 'all' ? 'All' : 'Fb';
-    $('pane' + id).hidden = x !== t; $('tab' + id).setAttribute('aria-selected', x === t ? 'true' : 'false');
-  });
+  [['ov', 'Ov'], ['live', 'Live'], ['all', 'All'], ['fb', 'Fb']].forEach(function (x) { $('pane' + x[1]).hidden = x[0] !== t; $('tab' + x[1]).setAttribute('aria-selected', x[0] === t ? 'true' : 'false'); });
 }
+SUBJ.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('subjF').appendChild(o); });
 document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab'); if (b) setTab(b.getAttribute('data-tab')); });
-$('q').addEventListener('input', render); $('sort').addEventListener('change', render); $('fbFilter').addEventListener('change', render);
+['q'].forEach(function (i) { $(i).addEventListener('input', render); });
+['sort', 'subjF', 'statF', 'fbFilter'].forEach(function (i) { $(i).addEventListener('change', render); });
+function toggleOpen(e) {
+  if (e.target.closest && e.target.closest('button')) return;
+  var h = e.target.closest && e.target.closest('.ph'); if (!h) return;
+  var li = h.parentNode, n = li.getAttribute('data-n'); state.open[n] = !state.open[n]; li.classList.toggle('open', !!state.open[n]);
+}
+$('listOn').addEventListener('click', toggleOpen); $('listAway').addEventListener('click', toggleOpen); $('listAll').addEventListener('click', toggleOpen);
 $('btnCsv').addEventListener('click', function () {
-  var rows = [['Name', 'Status', 'Last seen', 'First seen', 'Visits', 'Topic', 'Answered', 'Correct', 'Accuracy %', 'Best streak']];
+  var rows = [['Name', 'Status', 'Last seen', 'First seen', 'Visits', 'Subject', 'Topic', 'Answered', 'Correct', 'Accuracy %', 'Best streak']];
   people().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (p) {
-    var ks = Object.keys(p.prog);
-    var base = [p.name, p.status === 'on' ? 'Online' : p.status === 'away' ? 'Away' : 'Offline', p.last ? new Date(p.last).toISOString() : '', p.first ? new Date(p.first).toISOString() : '', p.visits];
-    if (!ks.length) rows.push(base.concat(['', '', '', '', '']));
-    ks.forEach(function (t) { var g = p.prog[t] || {}; rows.push(base.concat([TOPICS[t] || t, g.d | 0, g.r | 0, g.d ? Math.round(100 * (g.r | 0) / g.d) : '', g.b | 0])); });
+    var ks = Object.keys(p.prog), base = [p.name, p.status === 'on' ? 'Online' : p.status === 'away' ? 'Away' : 'Offline', p.last ? new Date(p.last).toISOString() : '', p.first ? new Date(p.first).toISOString() : '', p.visits];
+    if (!ks.length) rows.push(base.concat(['', '', '', '', '', '']));
+    ks.forEach(function (t) { var g = p.prog[t] || {}; rows.push(base.concat([TSUBJ[t] ? TSUBJ[t].name : '', TNAME[t] || t, g.d | 0, g.r | 0, g.d ? pct(g.r | 0, g.d) : '', g.b | 0])); });
   });
   download('people.csv', rows);
 });
 $('btnFbCsv').addEventListener('click', function () {
   var rows = [['When', 'Name', 'Rating', 'Page', 'Message', 'Read']];
-  Object.keys(state.feedback).map(function (k) { return state.feedback[k]; }).filter(function (f) { return f && typeof f.msg === 'string'; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); })
-    .forEach(function (f) { rows.push([f.at ? new Date(f.at).toISOString() : '', f.name || '', f.rating || '', f.where || '', f.msg, f.read ? 'yes' : 'no']); });
+  feedbackList().forEach(function (f) { rows.push([f.at ? new Date(f.at).toISOString() : '', f.name || '', f.rating || '', f.where || '', f.msg, f.read ? 'yes' : 'no']); });
   download('feedback.csv', rows);
 });
 
@@ -301,6 +380,13 @@ $('btnFbCsv').addEventListener('click', function () {
       if (!confirm('Remove everyone who is offline from the list?')) return;
       var now = Date.now(); Object.keys(state.presence).forEach(function (k) { var r = state.presence[k] || {}; if (!(r.online === true && now - (r.last || 0) < FRESH)) D.remove(D.ref(db, 'presence/' + k)); });
     };
+    function onRm(e) {
+      var b = e.target.closest && e.target.closest('button[data-act="rm"]'); if (!b) return;
+      var n = b.getAttribute('data-n'), p = people().filter(function (x) { return x.name.toLowerCase() === n; })[0]; if (!p) return;
+      if (confirm('Remove ' + p.name + ' and their progress from the list? They reappear if they open the site again.')) p.keys.forEach(function (k) { D.remove(D.ref(db, 'presence/' + k)); });
+    }
+    $('listOn').addEventListener('click', onRm); $('listAway').addEventListener('click', onRm); $('listAll').addEventListener('click', onRm);
+    $('btnFbRead').onclick = function () { feedbackList().forEach(function (f) { if (!f.read) D.update(D.ref(db, 'feedback/' + f.k), { read: true }); }); };
     $('listFb').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button'); if (!b) return;
       var k = b.getAttribute('data-k'), act = b.getAttribute('data-act'), f = state.feedback[k] || {};
