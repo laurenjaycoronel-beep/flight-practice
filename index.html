@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261206-235754">
+<meta name="fc-build" content="20261207-001500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -2344,6 +2344,7 @@ function setEnded(on) {
 }
 function resetSession() { S.sessionDone = 0; S.sessionRight = 0; S.sessionEnd = false; }
 function qTagText(q) { return (S.missMode ? 'REVIEW · ' : S.starMode ? 'SAVED · ' : '') + TR(CUR.labels[q.topic]) + (CFG.len ? ' · ' + (S.sessionDone + 1) + L(' of ', ' ng ') + CFG.len : ''); }
+var RECENT = {};
 function nextQ() {
   var q;
   clearTimeout(S.autoTimer);
@@ -2352,7 +2353,17 @@ function nextQ() {
   function onlyId(list) { if (!wid) return list; var f = list.filter(idOK); return f.length ? f : list; }
   if (S.starMode && S.stars.length) { var sp = onlyId(S.stars); q = sp[int(0, sp.length - 1)]; }
   else if (S.missMode && S.misses.length) { var at0 = loadAt(CUR.id), dl = S.misses.filter(function (m) { return isDue(at0, m); }), pool = onlyId(dl.length ? dl : S.misses); q = pool[int(0, pool.length - 1)]; }
-  else { S.missMode = false; S.starMode = false; q = pick(activeTopics()).gen(); for (var tr = 0; wid && tr < 60 && !idOK(q); tr++) q = pick(activeTopics()).gen(); }
+  else {
+    S.missMode = false; S.starMode = false;
+    var rk = CUR.id + '|' + (wid ? 'id' : 'mc'), rec = (RECENT[rk] = RECENT[rk] || []);
+    for (var tr = 0; tr < 120; tr++) {
+      q = pick(activeTopics()).gen();
+      if (wid && !idOK(q)) continue;
+      if (rec.indexOf(q.text) < 0) break;
+      if (tr === 79) rec.splice(0, Math.ceil(rec.length / 2));
+    }
+    rec.push(q.text); if (rec.length > 80) rec.shift();
+  }
   q = styleQ(q); S.q = q; S.answered = false; S.hints = 0; syncStyleSeg();
   $('qTag').textContent = qTagText(q);
   $('qText').textContent = qTx(q);
