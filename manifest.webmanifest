@@ -1,7 +1,7 @@
 {
   "name": "Flight Command Practice",
   "short_name": "Flight Practice",
-  "description": "Practice Amadeus flight commands and review your lectures, even offline.",
+  "description": "Study Applied Business Tools and Technology, Laws, Tour and Travel and IT Era, even with no signal.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -34,9 +34,31 @@
   ],
   "shortcuts": [
     {
-      "name": "Midterm Review",
-      "short_name": "Midterm",
-      "url": "./?go=mid",
+      "name": "Laws",
+      "short_name": "Laws",
+      "url": "./?go=legal",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tour and Travel",
+      "short_name": "Tour",
+      "url": "./?go=tour",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "IT Era",
+      "short_name": "IT Era",
+      "url": "./?go=it",
       "icons": [
         {
           "src": "icon-192.png",
@@ -48,6 +70,17 @@
       "name": "Lab practice",
       "short_name": "Lab",
       "url": "./?go=lab",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Midterm Review",
+      "short_name": "Midterm",
+      "url": "./?go=mid",
       "icons": [
         {
           "src": "icon-192.png",

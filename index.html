@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="fc-build" content="20261206-235754">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -665,6 +666,10 @@ body.examopen .instbar, body.gateopen .instbar, body.touropen .instbar, body.mod
 .ln-miss { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 0.92rem; }
 .ln-miss b { color: var(--accent); }
 .ln-card .sheet ul.notes { margin-bottom: 4px; }
+
+/* offline update bar */
+.updbar { gap: 10px; }
+.updbar .btn { flex: none; }
 /* identification mode */
 .qstyle { margin: 0 0 10px; }
 .qstyle[hidden] { display: none; }
@@ -2027,6 +2032,7 @@ var SET_UI = [
   } },
   { title: 'Offline and app', custom: function () {
     return '<div class="setrow"><div class="lbl">' + TR('Works without internet') + '<span class="desc" id="offStat">&nbsp;</span></div></div>' +
+      '<div class="setrow"><div class="lbl">' + TR('App version') + '<span class="desc" id="updStat">' + TR('Checks for new notes and questions on its own') + '</span></div><button class="btn" type="button" id="btnUpd">' + TR('Check now') + '</button></div>' +
       '<div class="setrow" id="instRow" hidden><div class="lbl">' + TR('Install app') + '<span class="desc" id="instHint">' + TR('Add it to your home screen') + '</span></div><button class="btn" type="button" id="btnInstall" hidden>' + TR('Install') + '</button></div>';
   } },
   { title: 'Phone and battery', rows: [
@@ -4508,6 +4514,40 @@ function syncNet(initial) {
   if (off) { offPill.textContent = L('You are offline. Practice still works and your progress saves on this device.', 'Offline ka. Gumagana pa rin ang practice at nase-save ang progress sa device na ito.'); offPill.classList.add('on'); offT = setTimeout(function () { offPill.classList.remove('on'); }, 6000); }
   else if (!initial) { offPill.textContent = L('Back online.', 'Online ka na ulit.'); offPill.classList.add('on'); offT = setTimeout(function () { offPill.classList.remove('on'); }, 2200); }
 }
+/* ---------- offline mode: updates and storage ---------- */
+var MY_BUILD = ((document.querySelector('meta[name="fc-build"]') || {}).content) || '';
+var updBar = document.createElement('div'); updBar.className = 'instbar updbar'; updBar.hidden = true; updBar.setAttribute('role', 'status'); document.body.appendChild(updBar);
+function showUpd() {
+  if (!updBar.hidden) return;
+  var c = document.body.classList; if (c.contains('gateopen') || c.contains('touropen') || c.contains('modeopen') || c.contains('examopen')) { setTimeout(showUpd, 5000); return; }
+  updBar.innerHTML = '<div class="instx"><b>' + L('A new version is ready', 'May bagong version na') + '</b>' + L('Reload to get the latest notes and questions.', 'I-reload para makuha ang pinakabagong notes at tanong.') + '</div><button class="btn primary" type="button" id="updGo">' + L('Reload', 'I-reload') + '</button><button class="btn" type="button" id="updNo">' + L('Later', 'Mamaya') + '</button>';
+  updBar.hidden = false;
+}
+updBar.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.id === 'updNo') updBar.hidden = true;
+  else if (t.id === 'updGo') { try { saveMisses(); } catch (er) {} location.reload(); }
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    var d = e.data || {}; if (d.type !== 'fc-build') return;
+    var newer = d.build && MY_BUILD && d.build !== MY_BUILD, us = document.getElementById('updStat');
+    if (newer) showUpd();
+    if (d.checked && us) us.textContent = d.failed ? TR('Could not check right now. Try again when online.') : newer ? TR('A new version is ready. Use the Reload button at the bottom.') : TR('You have the latest version.');
+  });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('#btnUpd') : null; if (!b) return;
+  var us = document.getElementById('updStat'), ctl = 'serviceWorker' in navigator ? navigator.serviceWorker.controller : null;
+  if (!ctl) { if (us) us.textContent = TR('Offline copy is not active yet. Reload once and try again.'); return; }
+  if (navigator.onLine === false) { if (us) us.textContent = TR('You are offline. Try again when connected.'); return; }
+  if (us) us.textContent = TR('Checking...');
+  ctl.postMessage({ type: 'check' });
+});
+function keepStorage() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function (p) { if (!p) navigator.storage.persist().then(function () { if (window.refreshOffline) refreshOffline(); }); }); } catch (e) {}
+}
+setTimeout(keepStorage, 15000);
 window.addEventListener('offline', function () { syncNet(false); });
 window.addEventListener('online', function () { syncNet(false); });
 syncNet(true);
@@ -4516,8 +4556,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 }
 
 (function () {
-  var m = /[?&]go=(mid|lab)\b/.exec(location.search); if (!m) return;
-  setTimeout(function () { var c = document.body.classList; if (c.contains('gateopen') || c.contains('touropen') || c.contains('modeopen')) return; try { if (m[1] === 'mid') { setMode('lecture'); renderHome(); exOpen(); } else setMode('lab'); } catch (e) {} }, 2200);
+  var m = /[?&]go=(mid|lab|legal|tour|it)\b/.exec(location.search); if (!m) return;
+  setTimeout(function () { var c = document.body.classList; if (c.contains('gateopen') || c.contains('touropen') || c.contains('modeopen')) return; try { if (m[1] === 'mid') { setMode('lecture'); renderHome(); exOpen(); } else setMode(m[1]); } catch (e) {} }, 2200);
 })();
 musicSync();
 if (!(window.FC_FIREBASE && !savedName())) setTimeout(function () { maybeMode(maybeTour); }, 1800);
