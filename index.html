@@ -302,6 +302,34 @@ body, .panel, .stat, .chip span, .card, .hint, .tab, .setrow, .result, .term, th
 .switch::after { transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .bar > i { transition: width 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .stat b { transform-origin: left center; }
+#shane { position: fixed; inset: 0; z-index: 85; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 14, 24, 0.35); opacity: 0; transition: opacity 0.25s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#shane[hidden] { display: none; }
+#shane.on { opacity: 1; }
+#shane .ct { position: relative; width: min(78vw, 340px); margin-bottom: 8vh; transform: translateY(120%) rotate(-8deg); transition: transform 0.55s cubic-bezier(0.2, 1.2, 0.3, 1); }
+#shane.on .ct { transform: none; }
+.ct-img{width:100%;height:auto;display:block;border-radius:18px;border:4px solid #fff;box-shadow:0 12px 28px rgba(0,0,0,.35);animation:ctlaugh .32s ease-in-out infinite alternate;transform-origin:50% 100%}
+#shane .ct svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)); overflow: visible; }
+#shane .ct-body { transform-origin: 110px 190px; animation: ctlaugh 0.32s ease-in-out infinite alternate; }
+#shane .ct-arm { transform-origin: 150px 150px; animation: ctpoint 0.5s ease-in-out infinite alternate; }
+#shane .ct-tear { animation: cttear 0.8s ease-in infinite; }
+#shane .say { z-index: 2; position: absolute; left: 50%; top: -34px; transform: translateX(-50%) rotate(-4deg); background: #fff; color: #1b2433; font-weight: 800; font-size: 1.25rem; padding: 8px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); animation: ctsay 0.5s ease-in-out infinite alternate; }
+@keyframes ctlaugh { from { transform: rotate(-3deg) translateY(0); } to { transform: rotate(3deg) translateY(-6px); } }
+@keyframes ctpoint { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+@keyframes cttear { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes ctsay { from { transform: translateX(-50%) rotate(-4deg) scale(1); } to { transform: translateX(-50%) rotate(3deg) scale(1.06); } }
+/* ---------- smoothness polish ---------- */
+a, button, label, input, select, textarea, .tcard, .mcopt, .tab { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; transition: outline-offset 0.15s ease; }
+.btn, .tcard, .mcopt, .exbtn, .mchoice, .themebtn, .langbtn, .gear { -webkit-tap-highlight-color: transparent; backface-visibility: hidden; }
+.tcard, .btn, .mcopt, .mchoice, .exbtn { transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tcard:active, .mchoice:active { transition-duration: 0.08s; }
+#scene { contain: strict; }
+#scene i { will-change: auto; }
+.panel, #result, #hintBox { transform: translateZ(0); }
+.bar > i, .exprog i { will-change: width; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.sheet.on > *, .sheet .notes > li { animation: rise 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.sheet .notes > li:nth-child(2) { animation-delay: 0.03s; } .sheet .notes > li:nth-child(3) { animation-delay: 0.06s; } .sheet .notes > li:nth-child(4) { animation-delay: 0.09s; } .sheet .notes > li:nth-child(n+5) { animation-delay: 0.12s; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .jsonly { display: contents; }
@@ -435,6 +463,8 @@ html[data-scene="autumn"][data-eff="light"] { --sky1: #efbf97; --sky2: #e8d6c6; 
 html[data-scene="autumn"][data-eff="dark"] { --sky1: #5b4130; --sky2: #3d3733; --cloud: rgba(230, 205, 185, 0.09); --orb: rgba(255, 160, 80, 0.17); --stars: 0.4; }
 html[data-scene="winter"][data-eff="light"] { --sky1: #c3d7ee; --sky2: #e0e8f2; --cloud: rgba(255, 255, 255, 0.85); --orb: rgba(225, 238, 255, 0.55); }
 html[data-scene="winter"][data-eff="dark"] { --sky1: #2f3f59; --sky2: #343a45; --cloud: rgba(205, 220, 245, 0.1); --orb: rgba(190, 215, 255, 0.17); --stars: 0.85; }
+html[data-scene="festive"][data-eff="light"] { --sky1: #bfe3d2; --sky2: #f7dfdc; --cloud: rgba(255, 255, 255, 0.85); --orb: rgba(255, 205, 110, 0.5); }
+html[data-scene="festive"][data-eff="dark"] { --sky1: #1f4636; --sky2: #3b2a30; --cloud: rgba(210, 235, 220, 0.09); --orb: rgba(255, 200, 100, 0.2); --stars: 0.9; }
 html[data-scene="rain"][data-eff="light"] { --sky1: #97a7bc; --sky2: #c2cad6; --cloud: rgba(110, 125, 148, 0.5); --orb: rgba(255, 255, 255, 0.12); }
 html[data-scene="rain"][data-eff="dark"] { --sky1: #2b313c; --sky2: #30343b; --cloud: rgba(150, 165, 190, 0.15); --orb: rgba(180, 195, 220, 0.06); --stars: 0; }
 #scene { position: absolute; inset: 0; overflow: hidden; transition: opacity 0.5s ease; }
@@ -445,6 +475,18 @@ html[data-motion="off"] #scene { display: none; }
 #scene .p-leaf { background: var(--c); border-radius: 0 100% 0 100%; height: calc(var(--s) * 0.8); }
 #scene .p-snow { background: #fff; border-radius: 50%; box-shadow: 0 0 5px rgba(255, 255, 255, 0.8); }
 #scene .p-rain { width: 1.6px; height: var(--s); background: linear-gradient(to bottom, rgba(200, 215, 240, 0), rgba(200, 220, 245, 0.8)); rotate: 10deg; animation-name: prain; }
+#scene .p-orn { background: var(--c); border-radius: 50%; box-shadow: 0 0 6px var(--c); }
+html[data-eff="light"][data-scene="festive"] #scene .p-snow { box-shadow: 0 0 4px rgba(120, 150, 190, 0.7); }
+#xlights { position: fixed; left: 0; right: 0; top: 0; height: 34px; z-index: 6; pointer-events: none; overflow: hidden; }
+#xlights[hidden] { display: none; }
+#xlights b { position: absolute; top: 0; width: 9px; height: 13px; margin-left: -4px; border-radius: 50% 50% 55% 55%; background: var(--c); box-shadow: 0 0 9px 2px var(--c); animation: xtw 2.4s ease-in-out infinite; animation-delay: var(--dl); }
+#xlights b::before { content: ""; position: absolute; left: 2px; top: -4px; width: 5px; height: 5px; background: #4b5563; border-radius: 1px; }
+#xlights svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+html[data-motion="off"] #xlights b { animation: none; }
+@keyframes xtw { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+html[data-scene="festive"] .mhat { display: inline; }
+.mhat { display: none; }
+@media print { #xlights { display: none !important; } }
 #scene .p-mote { background: radial-gradient(circle, #fff4c2, rgba(255, 220, 120, 0)); border-radius: 50%; animation-name: prise; }
 html[data-eff="light"][data-scene="rain"] #scene .p-rain { background: linear-gradient(to bottom, rgba(90, 110, 140, 0), rgba(80, 100, 135, 0.6)); }
 html[data-eff="light"][data-scene="winter"] #scene .p-snow { background: #fff; box-shadow: 0 0 4px rgba(120, 150, 190, 0.7); }
@@ -1484,6 +1526,12 @@ var TLD = {
 'Summer': 'Tag-init',
 'Autumn': 'Taglagas',
 'Winter': 'Taglamig',
+'How often Pip talks': 'Gaano kadalas magsalita si Pip',
+'Pip stays quiet while you answer many questions quickly': 'Tahimik si Pip kapag mabilis kang sumasagot ng maraming tanong',
+'Rarely': 'Bihira',
+'Sometimes': 'Minsan',
+'Often': 'Madalas',
+'Festive': 'Pasko',
 'Rainy': 'Maulan',
 'Sound pack': 'Pack ng tunog',
 'Pick how taps and answers sound. Tap one to hear it': 'Piliin kung paano tumunog ang taps at mga sagot. Pindutin para marinig',
@@ -1709,7 +1757,7 @@ function qPart(q, i) { var p = q.parts[i]; return (CFG.lang === 'tl' && p[2]) ? 
 
 
 /* ---------- settings ---------- */
-var DEFAULTS = { lang: 'en', theme: 'auto', size: 'm', motion: true, sound: true, autoNext: false, len: 0, alwaysHint: false, dir: 'both', shuffle: true, notes: true, mascot: true, scene: 'auto', pack: 'cabin', bgm: true, musicVol: 2, track: 'mix', pal: 'sky' };
+var DEFAULTS = { lang: 'en', theme: 'auto', size: 'm', motion: true, sound: true, autoNext: false, len: 0, alwaysHint: false, dir: 'both', shuffle: true, notes: true, mascot: true, scene: 'auto', pipf: 'some', pack: 'cabin', bgm: true, musicVol: 2, track: 'mix', pal: 'sky' };
 var CFG = {};
 (function () {
   var saved = {}, k;
@@ -1734,20 +1782,35 @@ function sceneNow() {
   var sc = CFG.scene || 'auto';
   if (sc !== 'auto') return sc;
   var m = new Date().getMonth();
+  if (m === 11 || (m === 0 && new Date().getDate() <= 6)) return 'festive';
   return (m >= 2 && m <= 4) ? 'spring' : (m >= 5 && m <= 7) ? 'summer' : (m >= 8 && m <= 10) ? 'autumn' : 'winter';
 }
+function buildLights(on) {
+  var el = document.getElementById('xlights');
+  if (!on) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'xlights'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  var w = window.innerWidth, n = Math.max(8, Math.round(w / 46)), cols = ['#ff3b5c', '#ffc53d', '#31c76a', '#4aa8ff'], h = '<svg viewBox="0 0 ' + w + ' 34" preserveAspectRatio="none"><path d="M0 2';
+  for (var i = 1; i <= n; i++) h += ' Q' + ((i - 0.5) * w / n).toFixed(0) + ' 12 ' + (i * w / n).toFixed(0) + ' 2';
+  h += '" fill="none" stroke="#4b5563" stroke-width="1.6"/></svg>';
+  for (var j = 0; j < n; j++) h += '<b style="left:' + ((j + 0.5) * w / n).toFixed(0) + 'px;top:' + (6 + (Math.sin(Math.PI * 0.5) * 0)).toFixed(0) + 'px;--c:' + cols[j % 4] + ';--dl:-' + (j * 0.37 % 2.4).toFixed(2) + 's"></b>';
+  el.innerHTML = h; el.hidden = false;
+}
+window.addEventListener('resize', function () { var e = document.getElementById('xlights'); if (e && !e.hidden) { clearTimeout(window.__xlT); window.__xlT = setTimeout(function () { buildLights(true); }, 200); } });
 function applyScene() {
   var sc = sceneNow(); ROOT.setAttribute('data-scene', sc);
   var box = document.getElementById('scene'); if (!box) return;
+  buildLights(sc === 'festive');
   var key = sc + (motionOn() ? '1' : '0'); if (box.getAttribute('data-k') === key) return;
   box.setAttribute('data-k', key); box.innerHTML = '';
   if (!motionOn() || sc === 'clear') return;
-  var spec = { spring: ['petal', 20, 9, 16, 10, 18], summer: ['mote', 16, 5, 13, 10, 22], autumn: ['leaf', 18, 9, 17, 11, 20], winter: ['snow', 38, 3, 7, 9, 18], rain: ['rain', 46, 16, 34, 0.9, 1.7] }[sc];
+  var spec = { spring: ['petal', 20, 9, 16, 10, 18], summer: ['mote', 16, 5, 13, 10, 22], autumn: ['leaf', 18, 9, 17, 11, 20], winter: ['snow', 38, 3, 7, 9, 18], festive: ['snow', 40, 3, 7, 9, 18], rain: ['rain', 46, 16, 34, 0.9, 1.7] }[sc];
   if (!spec) return;
   var leaf = ['#d9822b', '#c2461f', '#e0a526', '#a8431c', '#b8862b'], f = document.createDocumentFragment();
-  for (var i = 0; i < spec[1]; i++) {
+  var lite = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || window.innerWidth < 520, cnt = lite ? Math.round(spec[1] * 0.65) : spec[1];
+  for (var i = 0; i < cnt; i++) {
     var e = document.createElement('i'), sz = spec[2] + Math.random() * (spec[3] - spec[2]), du = spec[4] + Math.random() * (spec[5] - spec[4]);
     e.className = 'p-' + spec[0];
+    if (sc === 'festive' && i % 5 === 0) { e.className = 'p-orn'; sz = 5 + Math.random() * 3; e.style.setProperty('--c', ['#e11d48', '#f5b82e', '#22a559', '#ffffff'][i % 4]); }
     e.style.cssText = '--x:' + (Math.random() * 100).toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--d:' + du.toFixed(1) + 's;--dl:-' + (Math.random() * du).toFixed(1) + 's;--dx:' + (Math.random() * 120 - 30).toFixed(0) + 'px;--r:' + (Math.random() * 540 - 180).toFixed(0) + 'deg;--o:' + (0.55 + Math.random() * 0.4).toFixed(2) + ';--c:' + leaf[i % leaf.length];
     f.appendChild(e);
   }
@@ -1783,10 +1846,11 @@ var SET_UI = [
   { title: 'Appearance', rows: [
     { key: 'theme', label: 'Theme', opts: [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']] },
     { key: 'pal', label: 'Color theme', desc: 'Sky follows the season scene. The others set their own colors', wrap: true, opts: [['sky', 'Sky'], ['forest', 'Forest'], ['rose', 'Rose'], ['violet', 'Violet'], ['mono', 'Minimal']] },
-    { key: 'scene', label: 'Season scene', desc: 'Changes the sky and the drifting details', wrap: true, opts: [['auto', 'Auto'], ['clear', 'Clear'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter'], ['rain', 'Rainy']] },
+    { key: 'scene', label: 'Season scene', desc: 'Changes the sky and the drifting details', wrap: true, opts: [['auto', 'Auto'], ['clear', 'Clear'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter'], ['festive', 'Festive'], ['rain', 'Rainy']] },
     { key: 'size', label: 'Text size', opts: [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']] },
     { key: 'motion', label: 'Smooth animations', desc: 'Turn off if the page feels slow', sw: true },
-    { key: 'mascot', label: 'Pip the flying bird', desc: 'A little bird that flies by and cheers you on', sw: true } ] },
+    { key: 'mascot', label: 'Pip the flying bird', desc: 'A little bird that flies by and cheers you on', sw: true },
+    { key: 'pipf', label: 'How often Pip talks', desc: 'Pip stays quiet while you answer many questions quickly', wrap: true, opts: [['rare', 'Rarely'], ['some', 'Sometimes'], ['often', 'Often']] } ] },
   { title: 'Sound', rows: [
     { key: 'sound', label: 'Sound effects', desc: 'Chimes for answers and soft tones on taps', sw: true },
     { key: 'bgm', label: 'Lofi music', desc: 'Chill background beats, made right in the page', sw: true },
@@ -1856,6 +1920,16 @@ function motionOn() {
 }
 function anim(el, frames, opts) { if (!el || !el.animate || !motionOn()) return; try { el.animate(frames, opts); } catch (e) {} }
 function fadeIn(el, dy) { anim(el, [{ opacity: 0, transform: 'translateY(' + (dy === undefined ? 8 : dy) + 'px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, easing: EASE }); }
+function expandIn(el) {
+  if (!el || !el.animate || !motionOn()) return;
+  var h = parseFloat(getComputedStyle(el).height);
+  if (!(h > 0)) { fadeIn(el, 6); return; }
+  try {
+    el.style.overflow = 'hidden';
+    var a = el.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', opacity: 1, transform: 'translateY(0)' }], { duration: 340, easing: EASE });
+    a.onfinish = a.oncancel = function () { el.style.overflow = ''; };
+  } catch (e) { el.style.overflow = ''; }
+}
 function shake(el) { anim(el, [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' }); }
 function pulse(el) { anim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300, easing: EASE }); }
 
@@ -2297,10 +2371,11 @@ function finish(ok, gaveUp) {
   renderResult();
   $('result').hidden = false;
   $('btnNext').hidden = false; $('btnCheck').disabled = true; $('btnSkip').disabled = true; $('ans').disabled = true;
-  fadeIn($('result'), 8); fadeIn($('btnNext'), 6);
+  expandIn($('result')); fadeIn($('btnNext'), 6);
   if (!ok && !gaveUp) shake($('termBox'));
   updateStats();
   try { Mascot.answered(ok, gaveUp, S.streak); } catch (e) {}
+  try { catTap(); } catch (e) {}
   if (CFG.len && S.sessionDone >= CFG.len) { S.sessionEnd = true; $('btnNext').textContent = TR('See results'); }
   if (ok && CFG.autoNext && !S.sessionEnd) { S.autoTimer = setTimeout(function () { if (S.answered && S.q === q) nextQ(); }, 1800); }
   $('btnNext').focus();
@@ -2312,7 +2387,7 @@ $('btnCheck').addEventListener('click', function () {
 });
 $('btnSkip').addEventListener('click', function () { if (!S.answered) finish(false, true); });
 $('btnHint').addEventListener('click', function () {
-  $('hintBox').removeAttribute('data-k'); $('hintBox').textContent = qHint(S.q); $('hintBox').hidden = false; fadeIn($('hintBox'), 6);
+  $('hintBox').removeAttribute('data-k'); $('hintBox').textContent = qHint(S.q); $('hintBox').hidden = false; expandIn($('hintBox'));
 });
 $('btnNext').addEventListener('click', advance);
 $('btnMisses').addEventListener('click', function () {
@@ -2419,8 +2494,9 @@ function reveal() {
   setTimeout(finish, 400);
 }
 $('btnReveal').addEventListener('click', reveal);
-$('btnGot').addEventListener('click', function () { C.queue.shift(); C.cleared++; showCard(); });
+$('btnGot').addEventListener('click', function () { try { catTap(); } catch (e) {} C.queue.shift(); C.cleared++; showCard(); });
 $('btnMissed').addEventListener('click', function () {
+  try { catTap(); } catch (e) {}
   var c = C.queue.shift(); C.queue.splice(Math.min(C.queue.length, 4), 0, c); showCard();
 });
 deckBox.addEventListener('change', startDeck);
@@ -2651,6 +2727,7 @@ function exFinish() {
   if (r.t && r.s / r.t >= 0.8) { playSound('win'); try { celebrate(document.querySelector('.exscore .big')); } catch (e) {} } else playSound('mid');
 }
 function exPick(k) {
+  try { catTap(); } catch (e) {}
   var q = EX.qs[EX.i]; if (!q || k < 0 || k >= q.o.length) return;
   if (EX.mode === 'practice' && EX.ans.hasOwnProperty(q.id)) return;
   EX.ans[q.id] = q.o[k];
@@ -3124,8 +3201,8 @@ function setTopic(id) {
 
 /* ---------- Pip, the flying pilot bird ---------- */
 var Mascot = (function () {
-  var root, fly, btn, bub, flip, ready = false, raf = 0, st = null, pending = null, hideT = 0, tipN = -1, lastEnd = 0, lastLife = Date.now(), nextAmb = 0, hintedQ = null, lastMsg = {}, tickT = 0;
-  var SVG = '<svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><g class="mpg"><path class="mwF" d="M60 60C54 42 42 36 28 40C30 48 36 54 42 56C44 62 52 66 60 66Z" fill="#256fc0"/><path class="mtail" d="M32 64L6 56L12 66L4 76L32 74Z" fill="#2f86e0"/><path d="M52 84l-3 9M64 85l-2 8" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="56" cy="64" rx="31" ry="25" fill="#4aa8ff"/><ellipse cx="63" cy="72" rx="19" ry="14" fill="#fff6dc"/><path class="msc" d="M66 68C56 64 44 74 26 68L31 80C46 82 58 78 70 75Z" fill="#e11d48"/><circle cx="80" cy="44" r="27" fill="#4aa8ff"/><ellipse cx="74" cy="22" rx="3" ry="6" transform="rotate(-20 74 22)" fill="#4aa8ff"/><circle cx="92" cy="56" r="5" fill="#ff8fa3" opacity=".5"/><path d="M103 45Q119 46 117 51Q114 57 103 55Z" fill="#ff9a2e"/><path d="M104 50.5Q112 50 116 51" stroke="#c2570c" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M54 44C50 10 106 8 106 38Q94 30 80 31Q64 31 54 44Z" fill="#8a5a3c"/><path d="M55 45Q80 27 106 39" stroke="#6f452b" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="62" cy="52" rx="6" ry="10" fill="#8a5a3c"/><circle cx="82" cy="22" r="9" fill="#cfe8ff" stroke="#5b6b8a" stroke-width="3.4"/><path d="M76 20q2-4 7-4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><g class="meye"><circle cx="89" cy="46" r="11" fill="#fff"/><circle class="mpup" cx="92" cy="47" r="6.6" fill="#1b2433"/><circle cx="94.4" cy="44.4" r="2.4" fill="#fff"/><circle cx="90" cy="50" r="1.1" fill="#fff"/><ellipse class="mlid" cx="89" cy="46" rx="11.6" ry="11.6" fill="#4aa8ff"/></g><path class="mhap" d="M81 49q8-13 16 0" stroke="#1b2433" stroke-width="3.6" stroke-linecap="round" fill="none"/><path class="mbrow" d="M80 37l19-7" stroke="#6f452b" stroke-width="3.4" stroke-linecap="round" fill="none"/><path class="msweat" d="M102 30q4 6 0 9q-4-3 0-9z" fill="#7dd3fc"/><path class="mspark" d="M14 22l2.4 6.2L22.6 30.6l-6.2 2.4L14 39.2l-2.4-6.2L5.4 30.6l6.2-2.4z"/><path class="mspark" d="M108 6l1.8 4.6L114.4 12.4l-4.6 1.8L108 18.8l-1.8-4.6L101.6 12.4l4.6-1.8z" style="animation-delay:.15s"/><g class="mwN"><path d="M60 62C54 44 42 38 28 42C30 50 36 56 42 58C44 64 52 68 60 68Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2" stroke-linejoin="round"/><path d="M50 56Q42 48 34 46" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round" fill="none"/></g></g></svg>';
+  var root, fly, btn, bub, flip, ready = false, raf = 0, st = null, pending = null, hideT = 0, tipN = -1, lastEnd = 0, lastLife = Date.now(), nextAmb = 0, hintedQ = null, lastMsg = {}, tickT = 0, ansLog = [], lastChat = 0;
+  var SVG = '<svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><g class="mpg"><path class="mwF" d="M60 60C54 42 42 36 28 40C30 48 36 54 42 56C44 62 52 66 60 66Z" fill="#256fc0"/><path class="mtail" d="M32 64L6 56L12 66L4 76L32 74Z" fill="#2f86e0"/><path d="M52 84l-3 9M64 85l-2 8" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="56" cy="64" rx="31" ry="25" fill="#4aa8ff"/><ellipse cx="63" cy="72" rx="19" ry="14" fill="#fff6dc"/><path class="msc" d="M66 68C56 64 44 74 26 68L31 80C46 82 58 78 70 75Z" fill="#e11d48"/><circle cx="80" cy="44" r="27" fill="#4aa8ff"/><ellipse cx="74" cy="22" rx="3" ry="6" transform="rotate(-20 74 22)" fill="#4aa8ff"/><circle cx="92" cy="56" r="5" fill="#ff8fa3" opacity=".5"/><path d="M103 45Q119 46 117 51Q114 57 103 55Z" fill="#ff9a2e"/><path d="M104 50.5Q112 50 116 51" stroke="#c2570c" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M54 44C50 10 106 8 106 38Q94 30 80 31Q64 31 54 44Z" fill="#8a5a3c"/><path d="M55 45Q80 27 106 39" stroke="#6f452b" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="62" cy="52" rx="6" ry="10" fill="#8a5a3c"/><circle cx="82" cy="22" r="9" fill="#cfe8ff" stroke="#5b6b8a" stroke-width="3.4"/><path d="M76 20q2-4 7-4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><g class="meye"><circle cx="89" cy="46" r="11" fill="#fff"/><circle class="mpup" cx="92" cy="47" r="6.6" fill="#1b2433"/><circle cx="94.4" cy="44.4" r="2.4" fill="#fff"/><circle cx="90" cy="50" r="1.1" fill="#fff"/><ellipse class="mlid" cx="89" cy="46" rx="11.6" ry="11.6" fill="#4aa8ff"/></g><path class="mhap" d="M81 49q8-13 16 0" stroke="#1b2433" stroke-width="3.6" stroke-linecap="round" fill="none"/><path class="mbrow" d="M80 37l19-7" stroke="#6f452b" stroke-width="3.4" stroke-linecap="round" fill="none"/><path class="msweat" d="M102 30q4 6 0 9q-4-3 0-9z" fill="#7dd3fc"/><path class="mspark" d="M14 22l2.4 6.2L22.6 30.6l-6.2 2.4L14 39.2l-2.4-6.2L5.4 30.6l6.2-2.4z"/><path class="mspark" d="M108 6l1.8 4.6L114.4 12.4l-4.6 1.8L108 18.8l-1.8-4.6L101.6 12.4l4.6-1.8z" style="animation-delay:.15s"/><g class="mhat"><path d="M56 22C60 -4 92 -6 104 8C94 6 86 10 84 20Z" fill="#d62839"/><path d="M52 24Q70 14 90 22Q96 26 86 28Q68 22 54 30Z" fill="#fff"/><circle cx="104" cy="8" r="5.5" fill="#fff"/></g><g class="mwN"><path d="M60 62C54 44 42 38 28 42C30 50 36 56 42 58C44 64 52 68 60 68Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2" stroke-linejoin="round"/><path d="M50 56Q42 48 34 46" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round" fill="none"/></g></g></svg>';
   var TIPS = [
     'Spaces and capitals do not matter when you type a command.',
     'For AN, the order of the options does not matter.',
@@ -3274,7 +3351,7 @@ var Mascot = (function () {
     if (typeof S !== 'undefined' && S.q && !S.answered && hintedQ !== S.q && document.documentElement.getAttribute('data-view') === 'topic' && r && r.checked && idle > 35000 && idle < 120000) {
       hintedQ = S.q; appear({ text: L('Stuck? The Hint button can help.', 'Nahihirapan? Makakatulong ang Hint button.'), mood: 'wave', hover: 3200, force: true }); return;
     }
-    if (now >= nextAmb && idle < 90000) {
+    if (now >= nextAmb && idle < 90000 && (!ansLog.length || now - ansLog[ansLog.length - 1] > 120000) && (CFG.pipf || 'some') !== 'rare') {
       nextAmb = now + rnd(55000, 110000);
       if (now - lastEnd > 20000) go({ hover: 0, text: Math.random() < 0.25 ? L('Psst! Tap me for a tip.', 'Psst! I-tap mo ako para sa tip.') : '' });
     }
@@ -3286,13 +3363,21 @@ var Mascot = (function () {
     if (first) txt = L('Hi' + (n ? ' ' + n : '') + '! I\'m Pip, your co-pilot. Tap me for tips.', 'Hi' + (n ? ' ' + n : '') + '! Ako si Pip, ang co-pilot mo. I-tap mo ako para sa tips.');
     else if (window.__fcPrevVisit && gap > 3 * 86400000) txt = L('Long time no see' + (n ? ', ' + n : '') + '! Missed you.', 'Ang tagal mong nawala' + (n ? ', ' + n : '') + '! Na-miss kita.');
     else txt = pick(L(['Welcome back' + (n ? ', ' + n : '') + '!', 'Ready for takeoff?', 'Good to see you again!', 'Let\'s practice some commands!'], ['Welcome back' + (n ? ', ' + n : '') + '!', 'Ready na ba para sa takeoff?', 'Masaya akong makita ka ulit!', 'Mag-practice tayo ng mga command!']), 'hello');
+    if (!first && document.documentElement.getAttribute('data-scene') === 'festive' && Math.random() < 0.6) txt = pick(L(['Merry Christmas' + (n ? ', ' + n : '') + '!', 'Happy holidays' + (n ? ', ' + n : '') + '!', 'Santa Pip reporting for duty!'], ['Maligayang Pasko' + (n ? ', ' + n : '') + '!', 'Happy holidays' + (n ? ', ' + n : '') + '!', 'Santa Pip, handa na!']));
     appear({ text: txt, mood: 'wave', hover: first ? 4800 : 3200, force: true });
   }
   function answered(ok, gaveUp, streak) {
     if (!on()) return; build(); lastLife = Date.now();
+    var nowA = Date.now(), fq = CFG.pipf || 'some';
+    ansLog.push(nowA); while (ansLog.length && nowA - ansLog[0] > 90000) ansLog.shift();
+    var rapid = ansLog.length >= 4, big = streak >= 10 && streak % 5 === 0;
+    if (rapid && !(ok && big && fq !== 'rare')) return;
+    if (!(ok && !gaveUp && (streak === 5 || streak === 10 || big))) { if (nowA - lastChat < (fq === 'often' ? 25000 : fq === 'rare' ? 120000 : 60000)) return; }
+    if (fq === 'rare' && !(ok && streak >= 10)) { if (!ok || gaveUp || Math.random() > 0.15) return; }
+    lastChat = nowA;
     if (gaveUp) { appear({ text: pick(L(['Now you have seen it. It will stick next time.', 'That is how we learn. On to the next one!'], ['Nakita mo na ngayon. Tatandaan mo na ito sa susunod.', 'Ganyan talaga ang pag-aaral. Susunod naman!']), 'giveup'), mood: 'sad', hover: 2800, chance: 0.4 }); return; }
     if (ok) {
-      var m = streak === 3 ? L('3 in a row! Warming up.', '3 sunod-sunod! Nag-iinit ka na.') : streak === 5 ? L('5 in a row! You are flying!', '5 sunod-sunod! Lumilipad ka na!') : streak === 10 ? L('10 straight! Ace pilot!', '10 sunod-sunod! Ace pilot ka na!') : (streak > 10 && streak % 5 === 0) ? L(streak + ' in a row! Legendary!', streak + ' sunod-sunod! Alamat!') : '';
+      var m = streak === 5 ? L('5 in a row! You are flying!', '5 sunod-sunod! Lumilipad ka na!') : streak === 10 ? L('10 straight! Ace pilot!', '10 sunod-sunod! Ace pilot ka na!') : (streak > 10 && streak % 5 === 0) ? L(streak + ' in a row! Legendary!', streak + ' sunod-sunod! Alamat!') : '';
       if (m) appear({ text: m, mood: 'cheer', hover: 3200, force: true, spin: true });
       else appear({ text: pick(L(['Nice one!', 'Cleared for takeoff!', 'Smooth landing!', 'That is the one!', 'Right on route!', 'Spot on!'], ['Ang galing!', 'Cleared for takeoff!', 'Smooth ang landing!', 'Ayan na!', 'Tama ang ruta!', 'Sakto!']), 'ok'), mood: 'cheer', hover: 2200, chance: 0.4, spin: Math.random() < 0.4 });
     } else {
@@ -3653,6 +3738,39 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 })();
 musicSync();
 if (!(window.FC_FIREBASE && !savedName())) setTimeout(function () { maybeMode(maybeTour); }, 1800);
+/* ---------- a surprise for one name: a laughing cat points at them, now and then ---------- */
+var CAT_SVG = '<img class="ct-img" alt="" src="data:image/jpeg;base64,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">';
+function maybeCat(force) {
+  try {
+    var n = savedName().toLowerCase();
+    if (!/^shane\b/.test(n)) return;
+    if (!force) { if (sessionStorage.getItem('fc-cat')) return; if (Math.random() > 0.3) return; }
+    sessionStorage.setItem('fc-cat', '1');
+  } catch (e) { return; }
+  var el = document.getElementById('shane');
+  if (!el) { el = document.createElement('div'); el.id = 'shane'; el.hidden = true; el.setAttribute('role', 'presentation'); document.body.appendChild(el); el.addEventListener('click', function () { closeCat(); }); }
+  el.innerHTML = '<div class="ct"><div class="say">' + L('HAHAHA!', 'HAHAHA!') + '</div>' + CAT_SVG + '</div>';
+  el.hidden = false; void el.offsetWidth; el.classList.add('on');
+  var ac = CFG.sound ? audioCtx() : null;
+  if (ac) { for (var i = 0; i < 6; i++) { tone(ac, 520 + (i % 2) * 90 - i * 14, i * 0.16, 0.12, 'triangle', 0.12); } }
+  clearTimeout(window.__catT); window.__catT = setTimeout(closeCat, 4200);
+}
+function catTap() {
+  try {
+    if (!/^shane\b/i.test(savedName())) return;
+    var el = document.getElementById('shane'); if (el && !el.hidden) return;
+    var now = Date.now(); if (now - (window.__catLast || 0) < 15000) return;
+    if (Math.random() > 0.1) return;
+    window.__catLast = now; setTimeout(function () { maybeCat(true); }, 450);
+  } catch (e) {}
+}
+function closeCat() {
+  var el = document.getElementById('shane'); if (!el || el.hidden) return;
+  clearTimeout(window.__catT); el.classList.remove('on');
+  setTimeout(function () { el.hidden = true; el.innerHTML = ''; }, 450);
+}
+window.addEventListener('fc-name', function () { setTimeout(maybeCat, 2600); });
+setTimeout(maybeCat, 3200);
 Mascot.sync();
 if (CFG.mascot !== false) { Mascot.build(); if (!(window.FC_FIREBASE && !savedName())) setTimeout(Mascot.hello, 3600); }
 </script>
