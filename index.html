@@ -632,6 +632,14 @@ body.examopen .instbar, body.gateopen .instbar, body.touropen .instbar, body.mod
 @media print { #mascot { display: none !important; } }
 
 
+
+/* subject bar on home */
+.subjbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+.subjbar button { font: inherit; font-weight: 600; font-size: 0.88rem; padding: 9px 12px; min-height: 40px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease; }
+.subjbar button:hover { border-color: var(--accent); }
+.subjbar button:active { transform: scale(0.96); }
+.subjbar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+#btnSubj { display: none; }
 /* identification mode */
 .qstyle { margin: 0 0 10px; }
 .qstyle[hidden] { display: none; }
@@ -794,6 +802,7 @@ html[data-pal="mono"] #scene { opacity: 0; }
     <h1>Flight Command Practice</h1>
     <p class="sub" id="heroSub">Choose a topic to practice. Typing practice only; no live flight data.</p>
   </div>
+  <div class="subjbar" id="subjBar" role="group" aria-label="Subjects"><button type="button" data-subj="amadeus" aria-pressed="true">Flight Commands</button><button type="button" data-subj="legal" aria-pressed="false">Laws</button><button type="button" data-subj="tour" aria-pressed="false">Tour &amp; Travel</button><button type="button" data-subj="it" aria-pressed="false">IT Era</button></div>
   <div class="subrow"><div class="seg" id="modeSeg" role="group" aria-label="Study mode"><button type="button" data-mode="lab" aria-pressed="true">Lab</button><button type="button" data-mode="lecture" aria-pressed="false">Lecture</button></div><button type="button" class="btn subbtn" id="btnSubj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span id="subjTxt">All subjects</span></button></div>
   <div class="resumebar" id="resumeBar" hidden></div>
   <div class="searchwrap"><input type="search" id="gsearch" class="ginput" placeholder="Search all questions and notes" aria-label="Search all questions and notes" autocomplete="off" spellcheck="false"><div class="gres" id="gres" hidden></div></div>
@@ -2685,6 +2694,7 @@ function syncModeSeg() {
   Array.prototype.forEach.call(document.querySelectorAll('#modeSeg button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === MODE ? 'true' : 'false'); });
   var lg = MODE === 'legal', tr = MODE === 'tour', it = MODE === 'it', h1 = $('home').querySelector('.hero h1'), n = savedName();
   $('modeSeg').hidden = lg || tr || it;
+  Array.prototype.forEach.call(document.querySelectorAll('#subjBar button'), function (b) { var k = b.getAttribute('data-subj'); b.setAttribute('aria-pressed', (k === 'amadeus' ? !(lg || tr || it) : k === MODE) ? 'true' : 'false'); });
   h1.textContent = lg ? 'Tourism and Hospitality Laws' : tr ? 'Tour and Travel Management' : it ? 'Living in the IT Era' : 'Flight Command Practice';
   $('greet').textContent = (lg || tr || it) ? (n ? L('Hi, ', 'Kumusta, ') + n : L('Welcome', 'Maligayang pagdating')) : (n ? L('Welcome aboard, ', 'Maligayang pagsakay, ') + n : L('Welcome aboard', 'Maligayang pagsakay'));
   $('heroSub').textContent = lg ? L("Let's start studying law. Choose a topic to review: quizzes and flashcards from your reviewer.", 'Simulan na nating mag-aral ng law. Pumili ng topic na ire-review: mga quiz at flashcards mula sa reviewer mo.') : tr ? L("Let's start studying tour and travel. Choose a topic to review: quizzes and flashcards from your reviewers and slides.", 'Simulan na nating mag-aral ng tour and travel. Pumili ng topic na ire-review: mga quiz at flashcards mula sa reviewers at slides mo.') : it ? L("Let's start living in the IT era. Choose a domain to review: quizzes and flashcards from your IC3 slides.", 'Simulan na nating mag-aral ng IT. Pumili ng domain na ire-review: mga quiz at flashcards mula sa IC3 slides mo.') : MODE === 'lecture' ? L("Let's start reviewing. Choose a lecture: quizzes and flashcards from your slides.", 'Simulan na nating mag-review. Pumili ng lecture: mga quiz at flashcards mula sa slides mo.') : L("Let's start practicing flights. Choose a topic to type commands. Typing practice only; no live flight data.", 'Simulan na nating magpraktis ng flights. Pumili ng topic para mag-type ng commands. Typing practice lang; walang live flight data.');
@@ -2699,6 +2709,11 @@ function setMode(m, quiet) {
 $('modeSeg').addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('button[data-mode]') : null; if (!b || b.getAttribute('data-mode') === MODE) return;
   playSound('up'); setMode(b.getAttribute('data-mode'));
+});
+$('subjBar').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('button[data-subj]') : null; if (!b) return;
+  var pick = b.getAttribute('data-subj'); if (pick === 'amadeus') pick = store.get('fc-amode') === 'lecture' ? 'lecture' : 'lab';
+  if (pick === MODE) return; playSound('up'); setMode(pick);
 });
 $('btnSubj').addEventListener('click', function () { playSound('open'); openMode(); });
 var modeOpen = false, modeCb = null;
