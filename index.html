@@ -83,17 +83,19 @@ h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; 
 .tabradio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .tab { font: inherit; font-weight: 500; border-bottom: 3px solid transparent; padding: 12px 8px; flex: 1 1 auto; text-align: center; font-size: 0.93rem; white-space: nowrap; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#r-learn:checked ~ .tabs label[for="r-learn"],
 #r-drill:checked ~ .tabs label[for="r-drill"],
 #r-cards:checked ~ .tabs label[for="r-cards"],
 #r-sheet:checked ~ .tabs label[for="r-sheet"],
 .tabradio:focus-visible ~ .tabs label { outline: 0; }
+#r-learn:focus-visible ~ .tabs label[for="r-learn"],
 #r-drill:focus-visible ~ .tabs label[for="r-drill"],
 #r-cards:focus-visible ~ .tabs label[for="r-cards"],
 #r-sheet:focus-visible ~ .tabs label[for="r-sheet"],
 button:focus-visible, input:focus-visible, .chip:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: none; flex-direction: column; gap: 14px; }
-#r-drill:checked ~ #drill, #r-cards:checked ~ #cards, #r-sheet:checked ~ #sheet { display: flex; }
+#r-learn:checked ~ #learn, #r-drill:checked ~ #drill, #r-cards:checked ~ #cards, #r-sheet:checked ~ #sheet { display: flex; }
 html:not(.js) .stats { display: none; }
 .setgroup { display: flex; flex-direction: column; gap: 6px; }
 .setgroup h2 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 0 4px; }
@@ -641,6 +643,28 @@ body.examopen .instbar, body.gateopen .instbar, body.touropen .instbar, body.mod
 .subjbar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 #btnSubj { display: none; }
 .setcard .seg.wrap { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); width: 100%; box-sizing: border-box; align-content: start; grid-auto-rows: min-content; padding: 4px; }
+
+/* learn tab (lesson mode) */
+.tab[hidden] { display: none; }
+.ln { display: flex; flex-direction: column; gap: 14px; }
+.ln-top { display: flex; align-items: center; gap: 12px; }
+.ln-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.ln-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ln-count { font-size: 0.8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ln-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+.ln-card h3 { margin: 4px 0 8px; font-size: 1.25rem; line-height: 1.25; }
+.ln-card p { margin: 0 0 6px; color: var(--muted); line-height: 1.5; }
+.ln-q { font-size: 1.1rem; font-weight: 600; line-height: 1.4; margin: 6px 0 12px; }
+.ln-opts { display: flex; flex-direction: column; gap: 8px; }
+.ln-id { display: flex; gap: 8px; flex-wrap: wrap; }
+.ln-id input { flex: 1 1 220px; font: inherit; font-size: 1rem; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.ln-id input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ln-act { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ln-fb { margin-top: 12px; }
+.ln-big { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0; }
+.ln-miss { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 0.92rem; }
+.ln-miss b { color: var(--accent); }
+.ln-card .sheet ul.notes { margin-bottom: 4px; }
 /* identification mode */
 .qstyle { margin: 0 0 10px; }
 .qstyle[hidden] { display: none; }
@@ -823,15 +847,26 @@ html[data-pal="mono"] #scene { opacity: 0; }
     </div>
   </header>
 
+  <input class="tabradio" type="radio" name="tab" id="r-learn" aria-label="Learn">
   <input class="tabradio" type="radio" name="tab" id="r-drill" checked aria-label="Command drill">
   <input class="tabradio" type="radio" name="tab" id="r-cards" aria-label="Flashcards">
   <input class="tabradio" type="radio" name="tab" id="r-sheet" aria-label="Cheat sheet">
   <div class="tabs">
+    <label class="tab" for="r-learn" id="tabLearn" hidden>Learn</label>
     <label class="tab" for="r-drill">Drill</label>
     <label class="tab" for="r-cards">Flashcards</label>
     <label class="tab" for="r-sheet">Cheat sheet</label>
     <i class="tabind" id="tabind" aria-hidden="true"></i>
   </div>
+
+  <!-- LEARN -->
+  <section class="panel" id="learn" aria-live="polite">
+    <div class="ln">
+      <div class="ln-top"><div class="ln-bar"><i id="lnFill"></i></div><span class="ln-count" id="lnCount"></span></div>
+      <div id="lnBody"></div>
+      <div class="ln-act" id="lnAct"></div>
+    </div>
+  </section>
 
   <!-- DRILL -->
   <section class="panel" id="drill">
@@ -2307,9 +2342,11 @@ function nextQ() {
   var q;
   clearTimeout(S.autoTimer);
   setEnded(false); S.sessionEnd = false;
-  if (S.starMode && S.stars.length) q = S.stars[int(0, S.stars.length - 1)];
-  else if (S.missMode && S.misses.length) { var at0 = loadAt(CUR.id), dl = S.misses.filter(function (m) { return isDue(at0, m); }), pool = dl.length ? dl : S.misses; q = pool[int(0, pool.length - 1)]; }
-  else { S.missMode = false; S.starMode = false; q = pick(activeTopics()).gen(); }
+  var wid = CFG.qstyle === 'id' && courseMode(CUR) !== 'lab';
+  function onlyId(list) { if (!wid) return list; var f = list.filter(idOK); return f.length ? f : list; }
+  if (S.starMode && S.stars.length) { var sp = onlyId(S.stars); q = sp[int(0, sp.length - 1)]; }
+  else if (S.missMode && S.misses.length) { var at0 = loadAt(CUR.id), dl = S.misses.filter(function (m) { return isDue(at0, m); }), pool = onlyId(dl.length ? dl : S.misses); q = pool[int(0, pool.length - 1)]; }
+  else { S.missMode = false; S.starMode = false; q = pick(activeTopics()).gen(); for (var tr = 0; wid && tr < 60 && !idOK(q); tr++) q = pick(activeTopics()).gen(); }
   q = styleQ(q); S.q = q; S.answered = false; S.hints = 0; syncStyleSeg();
   $('qTag').textContent = qTagText(q);
   $('qText').textContent = qTx(q);
@@ -2660,8 +2697,8 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ---------- home / views / tabs ---------- */
-var TABIDS = ['r-drill', 'r-cards', 'r-sheet'], TABPANELS = ['drill', 'cards', 'sheet'], TABNAMES = ['drill', 'cards', 'sheet'];
-var curTab = 0, busy = false;
+var TABIDS = ['r-learn', 'r-drill', 'r-cards', 'r-sheet'], TABPANELS = ['learn', 'drill', 'cards', 'sheet'], TABNAMES = ['learn', 'drill', 'cards', 'sheet'];
+var curTab = 1, busy = false;
 function tabIndex() { for (var i = 0; i < TABIDS.length; i++) if ($(TABIDS[i]).checked) return i; return 0; }
 function placeInd(instant) {
   var ind = $('tabind'), lab = document.querySelector('.tabs label[for="' + TABIDS[tabIndex()] + '"]');
@@ -2991,9 +3028,11 @@ function openTopic(id, tab, fromHash) {
   swapView('topic', function () {
     if (courseMode(c) !== MODE) { MODE = courseMode(c); store.set('fc-mode', MODE); }
     setTopic(id); store.set('fc-topic', CUR.id);
+    try { learnSync(c); } catch (e) {}
     $('appTitle').textContent = CUR.title;
     $('appSub').textContent = (courseMode(c) === 'legal' || courseMode(c) === 'tour' || courseMode(c) === 'it') ? L('Review questions and flashcards from your reviewer.', 'Review questions at flashcards mula sa reviewer mo.') : courseMode(c) === 'lecture' ? L('Review questions and flashcards from your lecture slides.', 'Review questions at flashcards mula sa lecture slides mo.') : L('Command practice for the flight lessons. Typing practice only; no live flight data.', 'Command practice para sa flight lessons. Typing practice lang; walang live flight data.');
     if (tab) selectTab(tab, true);
+    else if (learnOK(c) && !store.get('fc-lseen-' + id)) { store.set('fc-lseen-' + id, '1'); selectTab('learn', true); }
     placeInd(true); saveResume();
     if (window.__afterOpen) { var fo = window.__afterOpen; window.__afterOpen = null; try { fo(); } catch (e) {} }
   });
@@ -3122,7 +3161,7 @@ $('settingsBody').addEventListener('click', function (e) {
 });
 window.fcWhere = function () {
   if (document.documentElement.getAttribute('data-view') === 'home') return 'Topic screen';
-  return CUR.title + ' - ' + ['Drill', 'Flashcards', 'Cheat sheet'][tabIndex()];
+  return CUR.title + ' - ' + ['Learn', 'Drill', 'Flashcards', 'Cheat sheet'][tabIndex()];
 };
 
 
@@ -3538,6 +3577,7 @@ document.addEventListener('keydown', function (e) {
     [['?'], 'Show this list', 'Ipakita ang listahang ito'],
     [['Ctrl', 'K'], 'Search every question and note', 'Maghanap sa lahat ng tanong at note'],
     [['/'], 'Search (or focus the search box)', 'Maghanap'],
+    [['L'], 'Learn tab (lesson)', 'Learn tab (lesson)'],
     [['D'], 'Drill tab', 'Drill tab'],
     [['F'], 'Flashcards tab', 'Flashcards tab'],
     [['N'], 'Notes tab', 'Notes tab'],
@@ -3636,6 +3676,7 @@ document.addEventListener('keydown', function (e) {
     if (view() !== 'topic') return;
     var lk = (k || '').toLowerCase();
     if (k === '/') { e.preventDefault(); palShow(); }
+    else if (lk === 'l' && !$('tabLearn').hidden) { e.preventDefault(); selectTab('learn'); }
     else if (lk === 'd') { e.preventDefault(); selectTab('drill'); }
     else if (lk === 'f') { e.preventDefault(); selectTab('cards'); }
     else if (lk === 'n') { e.preventDefault(); selectTab('sheet'); }
@@ -3737,6 +3778,139 @@ $('qstyleSeg').addEventListener('click', function (e) {
   if (!S.answered) nextQ();
 });
 
+/* ---------- Learn tab: lesson mode ---------- */
+var LN = null, LN_CACHE = {};
+var LN_STOP = ' that this with from have they their which what when where there these those about your into than then also such each other over only some were been being will would could should shall must does done made make like more most very much many both between within without during after before under above because while using used uses ';
+function lnToks(s) { var o = {}; String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).forEach(function (w) { if (w.length >= 4 && LN_STOP.indexOf(' ' + w + ' ') < 0) o[w] = 1; }); return o; }
+function lnClean(s) { return ' ' + String(s).toLowerCase().replace(/\*\*|;;|\|\|/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' '; }
+function learnOK(c) { return !!(c && c.ready && LECT[c.id] && LECT[c.id].notes && LECT[c.id].notes.length && LECT[c.id].items); }
+function learnChunks(lid) {
+  if (LN_CACHE[lid]) return LN_CACHE[lid];
+  var d = LECT[lid], chunks = [];
+  d.notes.forEach(function (n) {
+    var lines = n[1], parts = Math.max(1, Math.ceil(lines.length / 5));
+    for (var p = 0; p < parts; p++) {
+      var seg = lines.slice(Math.round(p * lines.length / parts), Math.round((p + 1) * lines.length / parts));
+      if (seg.length) chunks.push({ title: n[0], part: parts > 1 ? p + 1 : 0, parts: parts, lines: seg, qs: [] });
+    }
+  });
+  chunks.forEach(function (c) { var t = c.lines.map(function (l) { return l[0]; }).join(' '); c.clean = lnClean(t); c.set = lnToks(t + ' ' + c.title); });
+  d.items.forEach(function (it) {
+    var qt = lnToks(it[1] + ' ' + it[2]), ans = lnClean(it[2]).trim(), best = -1, bs = 0;
+    chunks.forEach(function (c, i) {
+      var s = 0, k; for (k in qt) if (c.set[k]) s++;
+      if (ans.length >= 5 && c.clean.indexOf(' ' + ans + ' ') >= 0) s += 3;
+      if (s > bs) { bs = s; best = i; }
+    });
+    if (best >= 0 && bs >= 3) chunks[best].qs.push({ it: it, s: bs });
+  });
+  chunks.forEach(function (c) { c.qs.sort(function (a, b) { return b.s - a.s; }); c.qs = c.qs.slice(0, 2).map(function (x) { return x.it; }); });
+  LN_CACHE[lid] = chunks; return chunks;
+}
+function lnKey(id) { return 'fc-learn-' + id; }
+function lnLoad(id) { try { return JSON.parse(store.get(lnKey(id)) || 'null') || {}; } catch (e) { return {}; } }
+function lnSave() { if (!LN) return; store.set(lnKey(LN.id), JSON.stringify({ i: LN.i, right: LN.right, total: LN.total, done: LN.step === 'done' })); }
+function learnStart(id) {
+  var sv = lnLoad(id);
+  LN = { id: id, ch: learnChunks(id), i: 0, step: 'intro', right: 0, total: 0, missed: [], q: null, res: null, saved: sv };
+  learnRender();
+}
+function lnNoteHtml(l, d) { return CFG.lang === 'tl' ? lecBold(l[1] || l[0], d.legal) : lecBold(l[0], d.legal); }
+function lnBtn(label, cls, act) { return '<button type="button" class="btn ' + cls + '" data-ln="' + act + '">' + esc(label) + '</button>'; }
+function learnRender() {
+  if (!LN || !$('lnBody')) return;
+  var d = LECT[LN.id], n = LN.ch.length, ch = LN.ch[LN.i], h = '', a = '', pct, cnt;
+  if (LN.step === 'intro') {
+    var sv = LN.saved || {}, mins = Math.max(2, Math.round(n * 0.75));
+    pct = sv.done ? 100 : Math.round((sv.i || 0) / n * 100); cnt = sv.done ? L('Done', 'Tapos na') : (sv.i ? L('Card ' + (sv.i + 1) + ' of ' + n, 'Card ' + (sv.i + 1) + ' sa ' + n) : '');
+    h = '<div class="ln-card"><div class="ln-kicker">' + L('Lesson', 'Lesson') + '</div><h3>' + esc(CUR.title) + '</h3><p>' + L(n + ' short cards, about ' + mins + ' minutes. Read a card, answer a quick check, then move on. Anything missed is saved so it can be practiced after.', n + ' maikling cards, mga ' + mins + ' minuto. Basahin ang card, sagutin ang quick check, tapos susunod. Ang mga namali ay naka-save para ma-practice pagkatapos.') + '</p>' +
+      (sv.done ? '<p><b>' + L('Last time: ', 'Huling beses: ') + sv.right + '/' + sv.total + '</b></p>' : '') + '</div>';
+    if (sv.i && !sv.done) a = lnBtn(L('Continue from card ' + (sv.i + 1), 'Magpatuloy sa card ' + (sv.i + 1)), 'primary ln-primary', 'cont') + lnBtn(L('Start over', 'Ulitin mula umpisa'), '', 'start');
+    else a = lnBtn(sv.done ? L('Review the lesson again', 'Ulitin ang lesson') : L('Start the lesson', 'Simulan ang lesson'), 'primary ln-primary', 'start');
+  } else if (LN.step === 'read') {
+    pct = Math.round(LN.i / n * 100); cnt = L('Card ' + (LN.i + 1) + ' of ' + n, 'Card ' + (LN.i + 1) + ' sa ' + n);
+    h = '<div class="ln-card"><div class="ln-kicker">' + L('Read', 'Basahin') + (ch.part ? ' · ' + L('part ', 'bahagi ') + ch.part + '/' + ch.parts : '') + '</div><h3>' + esc(ch.title) + '</h3><div class="sheet"><ul class="notes">' +
+      ch.lines.map(function (l) { return '<li>' + lnNoteHtml(l, d) + '</li>'; }).join('') + '</ul></div></div>';
+    a = (LN.i > 0 ? lnBtn(L('Back', 'Balik'), '', 'back') : '') + lnBtn(ch.qs.length ? L('Quick check', 'Quick check') : (LN.i === n - 1 ? L('Finish', 'Tapusin') : L('Next card', 'Susunod')), 'primary ln-primary', 'readdone');
+  } else if (LN.step === 'check') {
+    var q = LN.q, tot = ch.qs.length; pct = Math.round((LN.i + 0.5) / n * 100); cnt = L('Card ' + (LN.i + 1) + ' of ' + n, 'Card ' + (LN.i + 1) + ' sa ' + n);
+    h = '<div class="ln-card"><div class="ln-kicker">' + L('Quick check ', 'Quick check ') + (LN.qi + 1) + '/' + tot + '</div><div class="ln-q">' + esc(qTx(q)) + '</div>';
+    if (q.kind === 'id') {
+      h += '<div class="ln-id"><input id="lnIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(L('Type the answer', 'I-type ang sagot')) + '"' + (LN.res ? ' disabled value="' + esc(LN.res.typed) + '"' : '') + '>' + (LN.res ? '' : lnBtn(L('Check', 'I-check'), 'primary', 'idcheck')) + '</div>';
+    } else {
+      h += '<div class="ln-opts">' + q.options.map(function (o, i) {
+        var cl = 'mcopt' + (LN.res ? (o === q.answers[0] ? ' ok' : (o === LN.res.typed ? ' no' : ' dim')) : '');
+        return '<button type="button" class="' + cl + '" data-ln="opt" data-i="' + i + '"' + (LN.res ? ' disabled' : '') + '><b>' + String.fromCharCode(65 + i) + '</b><span>' + esc(o) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    if (LN.res) {
+      h += '<div class="result ln-fb ' + (LN.res.ok ? 'ok' : 'no') + '"><b>' + (LN.res.ok ? L('Correct!', 'Tama!') : L('Not quite. The answer is: ', 'Hindi pa. Ang sagot ay: ') + esc(q.answers[0])) + '</b>' + (qWhy(q) ? '<div>' + esc(qWhy(q)) + '</div>' : '') + '</div>';
+      a = (LN.res.ok ? '' : lnBtn(L('Review the card', 'Balikan ang card'), '', 'review')) + lnBtn(LN.qi < tot - 1 ? L('Next question', 'Susunod na tanong') : (LN.i === n - 1 ? L('Finish', 'Tapusin') : L('Next card', 'Susunod na card')), 'primary ln-primary', 'cont2');
+    }
+    h += '</div>';
+  } else {
+    pct = 100; cnt = L('Done', 'Tapos na');
+    var pc = LN.total ? Math.round(LN.right / LN.total * 100) : 100;
+    h = '<div class="ln-card"><div class="ln-kicker">' + L('Lesson complete', 'Tapos na ang lesson') + '</div><div class="ln-big">' + (LN.total ? LN.right + '/' + LN.total : '✓') + '</div><p>' + (LN.total ? L(pc + '% on the quick checks. ', pc + '% sa mga quick check. ') : '') + (LN.missed.length ? L('These ones need another look:', 'Ang mga ito ay kailangan pang balikan:') : L('Nothing missed. Nice work!', 'Walang namali. Magaling!')) + '</p>' +
+      LN.missed.slice(0, 8).map(function (q) { return '<div class="ln-miss">' + esc(qTx(q)) + '<br><b>' + esc(q.answers[0]) + '</b></div>'; }).join('') + '</div>';
+    a = (LN.missed.length ? lnBtn(L('Practice the missed ones', 'I-practice ang mga namali'), 'primary ln-primary', 'pmiss') : lnBtn(L('Go to Drill', 'Pumunta sa Drill'), 'primary ln-primary', 'drill')) + (LN.missed.length ? lnBtn(L('Go to Drill', 'Pumunta sa Drill'), '', 'drill') : '') + lnBtn(L('Review the lesson again', 'Ulitin ang lesson'), '', 'start');
+  }
+  $('lnFill').style.width = pct + '%'; $('lnCount').textContent = cnt || '';
+  $('lnBody').innerHTML = h; $('lnAct').innerHTML = a;
+  if (LN.step === 'check' && LN.q && LN.q.kind === 'id' && !LN.res) { var inp = $('lnIn'); if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30); }
+  fadeIn($('lnBody'), 8);
+}
+function lnQuestion() {
+  var ch = LN.ch[LN.i], it = ch.qs[LN.qi]; LN.q = styleQ(lecQ(LN.id, it[0], it)); LN.res = null;
+}
+function lnAnswer(typed, ok) {
+  var q = LN.q; LN.res = { ok: ok, typed: typed }; LN.total++;
+  if (ok) { LN.right++; S.misses = S.misses.filter(function (m) { return !sameQ(m, q); }); }
+  else { LN.missed.push(q); if (!S.misses.some(function (m) { return sameQ(m, q); })) S.misses.unshift(q); }
+  saveMisses(); try { noteMiss(q, ok); } catch (e) {}
+  try { playSound(ok ? 'ok' : 'no'); } catch (e) {}
+  updateStats(); learnRender();
+}
+function lnGoNext() {
+  var n = LN.ch.length;
+  if (LN.i >= n - 1) { LN.step = 'done'; lnSave(); learnRender(); return; }
+  LN.i++; LN.step = 'read'; lnSave(); learnRender();
+}
+function lnAct(act, el) {
+  if (!LN) return;
+  var ch = LN.ch[LN.i];
+  if (act === 'start') { LN.i = 0; LN.right = 0; LN.total = 0; LN.missed = []; LN.step = 'read'; lnSave(); learnRender(); }
+  else if (act === 'cont') { var sv = LN.saved || {}; LN.i = Math.min(sv.i || 0, LN.ch.length - 1); LN.right = sv.right || 0; LN.total = sv.total || 0; LN.step = 'read'; learnRender(); }
+  else if (act === 'back') { if (LN.i > 0) { LN.i--; LN.step = 'read'; lnSave(); learnRender(); } }
+  else if (act === 'readdone') { if (ch.qs.length) { LN.qi = 0; lnQuestion(); LN.step = 'check'; learnRender(); } else lnGoNext(); }
+  else if (act === 'opt') { if (LN.res) return; var o = LN.q.options[+el.getAttribute('data-i')]; lnAnswer(o, o === LN.q.answers[0]); }
+  else if (act === 'idcheck') { if (LN.res) return; var inp = $('lnIn'), v = inp ? inp.value.trim() : ''; if (!v) { if (inp) inp.focus(); return; } lnAnswer(v, idMatch(v, LN.q.answers[0])); }
+  else if (act === 'cont2') { if (LN.qi < ch.qs.length - 1) { LN.qi++; lnQuestion(); learnRender(); } else lnGoNext(); }
+  else if (act === 'review') { LN.step = 'read'; learnRender(); }
+  else if (act === 'pmiss') { selectTab('drill'); S.starMode = false; S.missMode = true; nextQ(); }
+  else if (act === 'drill') selectTab('drill');
+}
+$('learn').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-ln]') : null; if (!b) return; lnAct(b.getAttribute('data-ln'), b);
+});
+$('learn').addEventListener('keydown', function (e) {
+  if (e.target && e.target.id === 'lnIn' && e.key === 'Enter') { e.preventDefault(); lnAct('idcheck'); }
+});
+document.addEventListener('keydown', function (e) {
+  if (!$('r-learn').checked || e.ctrlKey || e.metaKey || e.altKey || !LN) return;
+  var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.nodeName)) return;
+  if (document.body.classList.contains('setopen') || document.body.classList.contains('examopen') || document.body.classList.contains('touropen')) return;
+  if (!$('pal').hidden || !$('kbd').hidden) return;
+  if (LN.step === 'check' && LN.q && LN.q.kind === 'mc' && !LN.res && /^[1-4]$/.test(e.key)) { var ob = $('lnBody').querySelectorAll('.mcopt')[+e.key - 1]; if (ob) { e.preventDefault(); ob.click(); } return; }
+  if (e.key === 'Enter' || e.key === 'ArrowRight') { var pb = $('lnAct').querySelector('.ln-primary'); if (pb && !(t && t.tagName === 'BUTTON' && t.closest && t.closest('#lnAct'))) { e.preventDefault(); pb.click(); } }
+});
+function learnSync(c) {
+  var ok = learnOK(c); $('tabLearn').hidden = !ok;
+  if (!ok) { if ($('r-learn').checked) selectTab('drill', true); return; }
+  if (!LN || LN.id !== c.id) learnStart(c.id);
+}
+var _alLn = applyLang; applyLang = function () { var r = _alLn.apply(this, arguments); try { learnRender(); } catch (e) {} return r; };
+
 /* ---------- phone helpers ---------- */
 function buzz(p) { if (CFG.haptics && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 (function () {
@@ -3752,7 +3926,7 @@ function buzz(p) { if (CFG.haptics && navigator.vibrate) { try { navigator.vibra
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * 0.55 || Date.now() - st > 700) return;
     if ($('r-cards').checked && C.shown) { (dx > 0 ? $('btnGot') : $('btnMissed')).click(); return; }
-    var i = tabIndex() + (dx < 0 ? 1 : -1); if (i < 0 || i >= TABNAMES.length) return; selectTab(TABNAMES[i]);
+    var i = tabIndex() + (dx < 0 ? 1 : -1); if (i < 0 || i >= TABNAMES.length || (TABNAMES[i] === 'learn' && $('tabLearn').hidden)) return; selectTab(TABNAMES[i]);
   }, { passive: true });
 })();
 /* keep the typing box visible above the phone keyboard */
