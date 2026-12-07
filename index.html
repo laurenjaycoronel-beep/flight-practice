@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261207-100000">
+<meta name="fc-build" content="20261207-130000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -568,6 +568,20 @@ html[data-eff="light"][data-scene="winter"] #scene .p-snow { background: #fff; b
 .seg.wrap { width: 100%; grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
 .offpill { position: fixed; left: 50%; bottom: 14px; transform: translate(-50%, 16px); max-width: min(92vw, 440px); padding: 8px 14px; border-radius: 999px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(8, 14, 26, 0.2); font-size: 0.82rem; line-height: 1.3; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease; z-index: 45; }
 .offpill.on { opacity: 1; transform: translate(-50%, 0); }
+.getapp{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.getapp[hidden]{display:none}.getapp img{width:44px;height:44px;border-radius:11px;flex:none}
+.getapp .gx{flex:1;min-width:0;font-size:.88rem;line-height:1.35;color:var(--muted)}.getapp .gx b{display:block;font-size:.98rem;color:var(--ink)}
+.getapp .gbtn,.gaov .gbtn{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;white-space:nowrap}
+.gaov{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55)}
+.gaov[hidden]{display:none}.gaov .gbox{width:min(100%,440px);max-height:88vh;overflow:auto;border-radius:20px;padding:20px 20px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gaov h3{margin:0 0 4px;font-size:1.15rem}.gaov .gsub{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.gaov ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px;counter-reset:s}
+.gaov li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:.95rem;line-height:1.4}
+.gaov li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.gaov .gnote{padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.15);font-size:.88rem;margin:0 0 14px}
+.gaov .grow{display:flex;gap:10px;flex-wrap:wrap}.gaov .gbtn.alt{background:transparent;color:inherit;border:1px solid var(--line)}
+.gaov svg{width:1.15em;height:1.15em;vertical-align:-.2em}
+@media print{.getapp,.gaov{display:none!important}}
 .instbar { position: fixed; left: 50%; bottom: 14px; z-index: 40; width: min(94vw, 460px); transform: translate(-50%, 0); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(8, 14, 26, 0.24); animation: instin 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .instbar[hidden] { display: none; }
 .instbar img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
@@ -833,10 +847,10 @@ html[data-theme="dark"] #splash .sp-cloud{background:rgba(255,255,255,.08)}
 #splash .sp-c2{top:80%;left:-170px;animation-duration:3.6s;animation-delay:.2s;transform:scale(.7)}
 @keyframes spcloud{0%{opacity:0;transform:translateX(0)}12%{opacity:1}100%{opacity:1;transform:translateX(calc(100vw + 340px))}}
 #splash .sp-lane{position:absolute;left:0;top:70%;width:100%;height:0;transform:rotate(-7deg);transform-origin:0 0;pointer-events:none}
-#splash .sp-plane{position:absolute;left:0;top:-24px;width:48px;height:48px;color:var(--accent,#1d4ed8);animation:spfly 2s cubic-bezier(.4,.1,.3,1) .35s both}
+#splash .sp-plane{position:absolute;left:0;top:-42px;width:84px;height:84px;color:var(--accent,#1d4ed8);animation:spfly 2s cubic-bezier(.4,.1,.3,1) .35s both}
 #splash .sp-plane svg{width:100%;height:100%;display:block;transform:rotate(90deg);filter:drop-shadow(0 5px 6px rgba(0,0,0,.15))}
-#splash .sp-plane i{position:absolute;right:42px;top:23px;height:2px;width:min(46vw,300px);border-radius:2px;background:linear-gradient(90deg,transparent,currentColor);opacity:.4}
-@keyframes spfly{from{transform:translateX(-80px)}to{transform:translateX(calc(100vw + 120px))}}
+#splash .sp-plane i{position:absolute;right:74px;top:41px;height:3px;width:min(50vw,380px);border-radius:2px;background:linear-gradient(90deg,transparent,currentColor);opacity:.4}
+@keyframes spfly{from{transform:translateX(-140px)}to{transform:translateX(calc(100vw + 160px))}}
 #splash .sp-title{font-weight:800;font-size:clamp(28px,7vw,52px);line-height:1.15;text-align:center;padding:0 24px;opacity:0;animation:sptitle 1s cubic-bezier(.2,.8,.2,1) .25s forwards}
 #splash .sp-sub{margin-top:12px;font-size:clamp(15px,2.6vw,20px);font-weight:600;opacity:0;color:#3d5a8f;animation:sptitle .9s cubic-bezier(.2,.8,.2,1) .6s forwards}
 html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
@@ -4041,7 +4055,7 @@ try { enhanceSheets(); } catch (e) {}
 /* ---------- Pip, the flying pilot bird ---------- */
 var Mascot = (function () {
   var root, fly, btn, bub, flip, ready = false, raf = 0, st = null, pending = null, hideT = 0, tipN = -1, lastEnd = 0, lastLife = Date.now(), nextAmb = 0, hintedQ = null, lastMsg = {}, tickT = 0, ansLog = [], lastChat = 0;
-  var SVG = '<svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><g class="mpg"><path class="mwF" d="M60 60C54 42 42 36 28 40C30 48 36 54 42 56C44 62 52 66 60 66Z" fill="#256fc0"/><path class="mtail" d="M32 64L6 56L12 66L4 76L32 74Z" fill="#2f86e0"/><path d="M52 84l-3 9M64 85l-2 8" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="56" cy="64" rx="31" ry="25" fill="#4aa8ff"/><ellipse cx="63" cy="72" rx="19" ry="14" fill="#fff6dc"/><path class="msc" d="M66 68C56 64 44 74 26 68L31 80C46 82 58 78 70 75Z" fill="#e11d48"/><circle cx="80" cy="44" r="27" fill="#4aa8ff"/><ellipse cx="74" cy="22" rx="3" ry="6" transform="rotate(-20 74 22)" fill="#4aa8ff"/><circle cx="92" cy="56" r="5" fill="#ff8fa3" opacity=".5"/><path d="M103 45Q119 46 117 51Q114 57 103 55Z" fill="#ff9a2e"/><path d="M104 50.5Q112 50 116 51" stroke="#c2570c" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M54 44C50 10 106 8 106 38Q94 30 80 31Q64 31 54 44Z" fill="#8a5a3c"/><path d="M55 45Q80 27 106 39" stroke="#6f452b" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="62" cy="52" rx="6" ry="10" fill="#8a5a3c"/><circle cx="82" cy="22" r="9" fill="#cfe8ff" stroke="#5b6b8a" stroke-width="3.4"/><path d="M76 20q2-4 7-4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><g class="meye"><circle cx="89" cy="46" r="11" fill="#fff"/><circle class="mpup" cx="92" cy="47" r="6.6" fill="#1b2433"/><circle cx="94.4" cy="44.4" r="2.4" fill="#fff"/><circle cx="90" cy="50" r="1.1" fill="#fff"/><ellipse class="mlid" cx="89" cy="46" rx="11.6" ry="11.6" fill="#4aa8ff"/></g><path class="mhap" d="M81 49q8-13 16 0" stroke="#1b2433" stroke-width="3.6" stroke-linecap="round" fill="none"/><path class="mbrow" d="M80 37l19-7" stroke="#6f452b" stroke-width="3.4" stroke-linecap="round" fill="none"/><path class="msweat" d="M102 30q4 6 0 9q-4-3 0-9z" fill="#7dd3fc"/><path class="mspark" d="M14 22l2.4 6.2L22.6 30.6l-6.2 2.4L14 39.2l-2.4-6.2L5.4 30.6l6.2-2.4z"/><path class="mspark" d="M108 6l1.8 4.6L114.4 12.4l-4.6 1.8L108 18.8l-1.8-4.6L101.6 12.4l4.6-1.8z" style="animation-delay:.15s"/><g class="mhat"><path d="M56 22C60 -4 92 -6 104 8C94 6 86 10 84 20Z" fill="#d62839"/><path d="M52 24Q70 14 90 22Q96 26 86 28Q68 22 54 30Z" fill="#fff"/><circle cx="104" cy="8" r="5.5" fill="#fff"/></g><g class="mwN"><path d="M60 62C54 44 42 38 28 42C30 50 36 56 42 58C44 64 52 68 60 68Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2" stroke-linejoin="round"/><path d="M50 56Q42 48 34 46" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round" fill="none"/></g></g></svg>';
+  var SVG = '<svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><g class="mpg"><path class="mwF" d="M60 60C54 42 42 36 28 40C30 48 36 54 42 56C44 62 52 66 60 66Z" fill="#256fc0"/><path class="mtail" d="M32 64L6 56L12 66L4 76L32 74Z" fill="#2f86e0"/><path d="M52 84l-3 9M64 85l-2 8" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="56" cy="64" rx="31" ry="25" fill="#4aa8ff"/><ellipse cx="63" cy="72" rx="19" ry="14" fill="#fff6dc"/><path class="msc" d="M66 68C56 64 44 74 26 68L31 80C46 82 58 78 70 75Z" fill="#e11d48"/><circle cx="80" cy="44" r="27" fill="#4aa8ff"/><ellipse cx="74" cy="22" rx="3" ry="6" transform="rotate(-20 74 22)" fill="#4aa8ff"/><circle cx="92" cy="56" r="5" fill="#ff8fa3" opacity=".5"/><path d="M103 45Q119 46 117 51Q114 57 103 55Z" fill="#ff9a2e"/><path d="M104 50.5Q112 50 116 51" stroke="#c2570c" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M54 44C50 10 106 8 106 38Q94 30 80 31Q64 31 54 44Z" fill="#8a5a3c"/><path d="M55 45Q80 27 106 39" stroke="#6f452b" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="62" cy="52" rx="6" ry="10" fill="#8a5a3c"/><circle cx="82" cy="22" r="9" fill="#cfe8ff" stroke="#5b6b8a" stroke-width="3.4"/><path d="M76 20q2-4 7-4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><g class="meye"><circle cx="89" cy="46" r="11" fill="#fff"/><circle class="mpup" cx="92" cy="47" r="6.6" fill="#1b2433"/><circle cx="94.4" cy="44.4" r="2.4" fill="#fff"/><circle cx="90" cy="50" r="1.1" fill="#fff"/><ellipse class="mlid" cx="89" cy="46" rx="11.6" ry="11.6" fill="#4aa8ff"/></g><path class="mhap" d="M81 49q8-13 16 0" stroke="#1b2433" stroke-width="3.6" stroke-linecap="round" fill="none"/><path class="mbrow" d="M80 37l19-7" stroke="#6f452b" stroke-width="3.4" stroke-linecap="round" fill="none"/><path class="msweat" d="M102 30q4 6 0 9q-4-3 0-9z" fill="#7dd3fc"/><path class="mspark" d="M14 22l2.4 6.2L22.6 30.6l-6.2 2.4L14 39.2l-2.4-6.2L5.4 30.6l6.2-2.4z"/><path class="mspark" d="M108 6l1.8 4.6L114.4 12.4l-4.6 1.8L108 18.8l-1.8-4.6L101.6 12.4l4.6-1.8z" style="animation-delay:.15s"/><g class="mhat" transform="rotate(-10 80 22)"><path d="M60 24C60 8 76 -1 92 3C101 6 105 15 104 24Z" fill="#d62839" stroke="#a81c2c" stroke-width="1.4" stroke-linejoin="round"/><path d="M62 14C52 4 38 4 30 14C29 18 31 21 34 20C40 14 50 16 60 22Z" fill="#d62839" stroke="#a81c2c" stroke-width="1.4" stroke-linejoin="round"/><circle cx="30" cy="17" r="5.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/><rect x="55" y="20" width="53" height="11" rx="5.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/></g><g class="mwN"><path d="M60 62C54 44 42 38 28 42C30 50 36 56 42 58C44 64 52 68 60 68Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2" stroke-linejoin="round"/><path d="M50 56Q42 48 34 46" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round" fill="none"/></g></g></svg>';
   var TIPS = [
     'Spaces and capitals do not matter when you type a command.',
     'For AN, the order of the options does not matter.',
@@ -4531,6 +4545,7 @@ window.refreshOffline = function () {
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone, standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
     if (!row || standalone) return;
     if (deferredInstall) { row.hidden = false; btn.hidden = false; }
+    else if (!ios) { row.hidden = false; btn.hidden = false; hint.textContent = TR('Add it to your home screen'); btn.onclick = function () { window.openGetApp && window.openGetApp(); }; }
     else if (ios) { row.hidden = false; btn.hidden = true; hint.textContent = TR('On iPhone: tap Share, then Add to Home Screen'); }
   });
 };
@@ -4550,6 +4565,73 @@ instBar.addEventListener('click', function (e) {
   else if (t.id === 'instGo' && deferredInstall) { var d = deferredInstall; deferredInstall = null; instBar.hidden = true; try { d.prompt(); } catch (er) {} }
 });
 setTimeout(showInstBar, 9000);
+
+/* ---------- get the app: always-visible install help ---------- */
+(function () {
+  var home = document.getElementById('home'), sw = home && home.querySelector('.searchwrap'); if (!sw) return;
+  var ua = navigator.userAgent || '';
+  var ENV = {
+    inapp: /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok|Snapchat|Twitter/i.test(ua),
+    ios: /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    android: /android/i.test(ua), samsung: /SamsungBrowser/i.test(ua), firefox: /Firefox|FxiOS/i.test(ua),
+    iosSafari: /iphone|ipad|ipod/i.test(ua) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/i.test(ua)
+  };
+  var card = document.createElement('div'); card.className = 'getapp'; card.id = 'getApp'; card.hidden = true;
+  sw.parentNode.insertBefore(card, sw);
+  var ov = document.createElement('div'); ov.className = 'gaov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov);
+  var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone; }
+  function renderCard() {
+    if (standalone()) { card.hidden = true; return; }
+    card.hidden = false;
+    card.innerHTML = '<img src="icon-192.png" alt="" width="44" height="44"><div class="gx"><b>' + L('Get the app', 'Kunin ang app') + '</b>' + L('Opens like an app, works with no signal.', 'Bubukas na parang app, gumagana kahit walang signal.') + '</div><button type="button" class="gbtn" id="gaOpen">' + L('Get it', 'Kunin') + '</button>';
+  }
+  function steps() {
+    var s = [], note = '';
+    if (ENV.inapp) {
+      note = L('You are inside another app (like Facebook or Messenger). It cannot install apps from here.', 'Nasa loob ka ng ibang app (gaya ng Facebook o Messenger). Hindi ito makakapag-install mula rito.');
+      s = [L('Tap the ' + DOTS + ' menu or the share button at the corner.', 'I-tap ang ' + DOTS + ' menu o share button sa sulok.'), L('Choose <b>Open in browser</b> (Safari on iPhone, Chrome on Android).', 'Piliin ang <b>Open in browser</b> (Safari sa iPhone, Chrome sa Android).'), L('Open this page again, then tap <b>Get the app</b>.', 'Buksan ulit ang page na ito, tapos i-tap ang <b>Kunin ang app</b>.')];
+    } else if (ENV.ios) {
+      if (!ENV.iosSafari) note = L('Tip: if you do not see Add to Home Screen, open this page in Safari.', 'Tip: kung walang Add to Home Screen, buksan ang page na ito sa Safari.');
+      s = [L('Tap the Share button ' + SHARE + ' (bottom of Safari, or top right in Chrome).', 'I-tap ang Share button ' + SHARE + ' (sa ibaba ng Safari, o sa taas kanan sa Chrome).'), L('Scroll down and tap <b>Add to Home Screen</b>.', 'Mag-scroll pababa at i-tap ang <b>Add to Home Screen</b>.'), L('Tap <b>Add</b>. The app icon appears on your home screen.', 'I-tap ang <b>Add</b>. Lalabas ang app icon sa home screen mo.')];
+    } else if (ENV.android) {
+      if (ENV.samsung) s = [L('Tap the menu ' + '\u2630' + ' at the bottom right.', 'I-tap ang menu \u2630 sa ibaba kanan.'), L('Tap <b>Add page to</b>, then <b>Home screen</b>.', 'I-tap ang <b>Add page to</b>, tapos <b>Home screen</b>.'), L('Tap <b>Add</b>.', 'I-tap ang <b>Add</b>.')];
+      else s = [L('Tap the ' + DOTS + ' menu at the top right of your browser.', 'I-tap ang ' + DOTS + ' menu sa taas kanan ng browser mo.'), L('Tap <b>Install app</b> (or <b>Add to Home screen</b>).', 'I-tap ang <b>Install app</b> (o <b>Add to Home screen</b>).'), L('Tap <b>Install</b>. The icon appears with your other apps.', 'I-tap ang <b>Install</b>. Lalabas ang icon kasama ng iba mong apps.')];
+      if (!deferredInstall && !ENV.firefox) note = L('If you do not see Install app, open this page in Chrome.', 'Kung walang Install app, buksan ang page na ito sa Chrome.');
+    } else {
+      s = [L('Look for the install icon at the right end of the address bar, or open the browser menu.', 'Hanapin ang install icon sa dulong kanan ng address bar, o buksan ang browser menu.'), L('Choose <b>Install Flight Command Practice</b>.', 'Piliin ang <b>Install Flight Command Practice</b>.')];
+    }
+    return { s: s, note: note };
+  }
+  function openGuide() {
+    var g = steps();
+    ov.innerHTML = '<div class="gbox"><h3>' + L('Get the app', 'Kunin ang app') + '</h3><p class="gsub">' + L('It is the same site, but it opens from your home screen and works with no signal.', 'Parehong site pa rin, pero bubukas sa home screen at gumagana kahit walang signal.') + '</p>' +
+      (g.note ? '<div class="gnote">' + g.note + '</div>' : '') +
+      (deferredInstall && !ENV.inapp ? '<div class="grow" style="margin-bottom:14px"><button type="button" class="gbtn" id="gaGo">' + L('Install now', 'I-install na') + '</button></div><p class="gsub" style="margin-bottom:8px">' + L('If that does nothing, follow these steps:', 'Kung walang nangyari, sundan ito:') + '</p>' : '') +
+      '<ol>' + g.s.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol>' +
+      '<div class="grow"><button type="button" class="gbtn alt" id="gaCopy">' + L('Copy link', 'Kopyahin ang link') + '</button><button type="button" class="gbtn alt" id="gaClose">' + L('Close', 'Isara') + '</button></div></div>';
+    ov.hidden = false; try { ov.querySelector('#gaClose').focus(); } catch (e) {}
+  }
+  function closeGuide() { ov.hidden = true; }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('#gaOpen')) { openGuide(); return; }
+    if (t.closest('#gaClose') || t === ov) { closeGuide(); return; }
+    if (t.closest('#gaGo') && deferredInstall) { var d = deferredInstall; deferredInstall = null; closeGuide(); try { d.prompt(); } catch (er) {} return; }
+    if (t.closest('#gaCopy')) {
+      var u = location.href.split('#')[0], b = t.closest('#gaCopy');
+      var done = function () { b.textContent = L('Copied!', 'Nakopya!'); };
+      try { navigator.clipboard.writeText(u).then(done, function () { window.prompt('Copy:', u); }); } catch (er) { window.prompt('Copy:', u); }
+      return;
+    }
+    if (t.closest('#btnLang')) setTimeout(renderCard, 50);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closeGuide(); });
+  window.addEventListener('appinstalled', function () { card.hidden = true; closeGuide(); });
+  window.openGetApp = openGuide;
+  renderCard(); setTimeout(renderCard, 1500);
+})();
 window.addEventListener('appinstalled', function () { deferredInstall = null; instBar.hidden = true; var r = document.getElementById('instRow'); if (r) r.hidden = true; });
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest ? e.target.closest('#btnInstall') : null;
