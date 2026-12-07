@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261207-200000">
+<meta name="fc-build" content="20261207-232500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -483,56 +483,45 @@ td.pstat.no { color: var(--bad); }
 .musicbtn[data-on="1"] svg { animation: mbeat 1.6s ease-in-out infinite; }
 @keyframes mbeat { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-2px) rotate(-6deg); } 75% { transform: translateY(1px) rotate(5deg); } }
 
-/* ---------- first-time tutorial ---------- */
-body.touropen { overflow: hidden; }
-.tourcard { width: min(100%, 470px); max-height: 92vh; overflow-y: auto; gap: 12px; }
-.tourhead { display: flex; align-items: center; gap: 10px; }
-.tspace { flex: 1; }
-.tstep { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; color: var(--muted); }
+/* ---------- first-time tutorial: spotlight tour (real buttons glow, you tap them) ---------- */
+#coach { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+#coach[hidden] { display: none; }
+#coach .cm, #coach .ccap { position: fixed; pointer-events: auto; }
+#coach .cm { background: rgba(8, 14, 30, 0.66); }
+#coach .ccap { background: transparent; }
+#coach .cring { position: fixed; pointer-events: none; border-radius: 14px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px rgba(255, 255, 255, 0.35), 0 0 22px 6px rgba(80, 140, 255, 0.55); animation: cpulse 1.5s ease-in-out infinite; }
+@keyframes cpulse { 0%, 100% { box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px rgba(255, 255, 255, 0.35), 0 0 18px 4px rgba(80, 140, 255, 0.45); } 50% { box-shadow: 0 0 0 4px var(--accent), 0 0 0 11px rgba(255, 255, 255, 0.18), 0 0 30px 10px rgba(80, 140, 255, 0.7); } }
+@media (prefers-reduced-motion: reduce) { #coach .cring { animation: none; } }
+#coach .cbub { position: fixed; pointer-events: auto; width: min(360px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px 14px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 8px; opacity: 0; transition: opacity 0.2s ease; max-height: calc(100vh - 20px); overflow-y: auto; }
+#coach .cbub.in { opacity: 1; }
+#coach .chead { display: flex; align-items: center; gap: 8px; }
+#coach .tspace { flex: 1; }
+#coach .cstep { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.05em; color: var(--muted); }
 .tlink { font: inherit; font-size: 0.85rem; background: none; border: 0; padding: 4px 6px; color: var(--accent); cursor: pointer; border-radius: 6px; }
 .tlink:hover { text-decoration: underline; }
 .tlink:focus-visible { outline: 2px solid var(--accent); }
-.tpiprow { display: flex; align-items: center; gap: 10px; }
-.tpiprow h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
-.tpip { position: relative; flex: none; width: 76px; height: 64px; }
-.tpip .mfly { position: relative; left: auto; top: auto; width: 100%; height: 100%; display: block; will-change: auto; }
-.tpip .mbird { position: absolute; inset: 0; pointer-events: none; display: block; }
-.tpip.cheer .mfly.arms .mwN { animation: marmcheer 0.3s cubic-bezier(.45,0,.55,1) infinite alternate; }
-.tpip.cheer .mfly.arms .mwF { animation: marmcheerB 0.3s cubic-bezier(.45,0,.55,1) infinite alternate; animation-delay: -0.15s; }
-.tpip.cheer .mfly.arms .mpg { animation: mbob 0.3s cubic-bezier(.45,0,.55,1) infinite alternate; }
-.tpip.cheer .meye { opacity: 0; } .tpip.cheer .mhap { opacity: 1; } .tpip.cheer .mspark { animation: mspark 0.4s ease-in-out infinite alternate; }
-.tourbody p.tx { margin: 0; font-size: 0.95rem; color: var(--ink); line-height: 1.5; }
-.tourbody { display: flex; flex-direction: column; gap: 12px; min-height: 280px; }
-.mk .mkl { display: flex; align-items: center; gap: 10px; }
-.mk .mkl .tab { flex: none; min-width: 108px; text-align: center; }
-.mk .mkl .mkbtn { flex: none; }
-.mk .mkl .ico { flex: none; }
-.tourbody p.tx + p.tx { margin-top: -4px; }
-
-.tdots { display: flex; justify-content: center; gap: 6px; }
-.tdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background-color 0.25s ease, transform 0.25s ease; }
-.tdots i.on { background: var(--accent); transform: scale(1.35); }
-.mk { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); font-size: 0.85rem; display: flex; flex-direction: column; gap: 8px; }
-.mk .mkq { color: var(--ink); }
-.mk .mkterm { font-family: var(--font-mono); background: var(--term-bg); color: var(--term-fg); border-radius: 8px; padding: 8px 10px; }
-.mk .mkrow { display: flex; gap: 6px; flex-wrap: wrap; }
-.mk .mkbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 3px 10px; font-size: 0.8rem; color: var(--ink); }
-.mk .mkbtn.p { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.mk .mktag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); }
-.mk .mkt { font-weight: 600; font-size: 0.95rem; }
-.mk.bad { background: var(--bad-bg); border-color: var(--bad); }
-.mk.bad b { color: var(--bad); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
-.mk.bad ul { margin: 0; padding-left: 1.1rem; }
-.mk .tab { border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; background: var(--surface); }
-.mk .tab.on { background: var(--accent); color: var(--accent-ink); }
-.mk .ico { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; font-size: 0.7rem; font-weight: 700; color: var(--ink); }
-.mk .ico svg { width: 17px; height: 17px; }
-.tryres { min-height: 2.6em; font-size: 0.88rem; }
-.tryres .good { color: var(--good); font-weight: 600; }
-.tryres ul { margin: 4px 0 0; padding-left: 1.1rem; }
-.tryrow { display: flex; gap: 8px; }
-.tryrow .ginput { flex: 1; font-family: var(--font-mono); }
-@media (prefers-reduced-motion: reduce) { .tdots i { transition: none; } }
+.updov { position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(8, 14, 30, 0.74); }
+.updov[hidden] { display: none; }
+.updcard { width: min(100%, 360px); box-sizing: border-box; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px 20px; text-align: center; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+.updcard h2 { margin: 0; font-size: 1.25rem; }
+.updcard p { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+.updcard .btn { margin-top: 6px; padding: 12px 18px; font-size: 1rem; }
+#coach .cbody { display: flex; align-items: center; gap: 10px; }
+#coach .ctext { flex: 1; min-width: 0; }
+#coach .ctext h2 { margin: 0 0 4px; font-size: 1.08rem; line-height: 1.2; }
+#coach .ctext p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+#coach .ctext p + p { margin-top: 6px; }
+#coach .tpip { position: relative; flex: none; width: 58px; height: 50px; }
+#coach .tpip .mfly { position: relative; left: auto; top: auto; width: 100%; height: 100%; display: block; will-change: auto; }
+#coach .tpip .mbird { position: absolute; inset: 0; pointer-events: none; display: block; }
+#coach .tpip.cheer .mfly.arms .mwN { animation: marmcheer 0.3s cubic-bezier(.45,0,.55,1) infinite alternate; }
+#coach .tpip.cheer .mfly.arms .mwF { animation: marmcheerB 0.3s cubic-bezier(.45,0,.55,1) infinite alternate; animation-delay: -0.15s; }
+#coach .tpip.cheer .mfly.arms .mpg { animation: mbob 0.3s cubic-bezier(.45,0,.55,1) infinite alternate; }
+#coach .tpip.cheer .meye { opacity: 0; } #coach .tpip.cheer .mhap { opacity: 1; } #coach .tpip.cheer .mspark { animation: mspark 0.4s ease-in-out infinite alternate; }
+#coach .cact { display: flex; align-items: center; gap: 8px; }
+#coach .cges { flex: 1; font-size: 0.8rem; font-weight: 600; color: var(--accent); }
+#coach .cact .btn { padding: 8px 18px; }
+body.touropen .instbar { display: none; }
 @media print { #tour { display: none !important; } }
 /* ---------- season scenes ---------- */
 html[data-scene="spring"][data-eff="light"] { --sky1: #f1c4d8; --sky2: #e2dbee; --cloud: rgba(255, 255, 255, 0.78); --orb: rgba(255, 214, 160, 0.38); }
@@ -1034,14 +1023,6 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
     <p class="gnote" id="gateNote">Your name and progress are visible to the site owner while you practice.</p>
     <div class="grow"><button class="btn" type="button" id="btnGateCancel" hidden>Cancel</button><button class="btn primary" type="submit" id="btnGateGo">Let's fly</button></div>
   </form>
-</div>
-<div class="gate" id="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle" hidden>
-  <div class="gcard tourcard" id="tourCard">
-    <div class="tourhead"><span class="tstep" id="tourStep"></span><span class="tspace"></span><button type="button" class="tlink" id="btnTourLang"></button><button type="button" class="tlink" id="btnTourSkip"></button></div>
-    <div class="tourbody" id="tourBody"></div>
-    <div class="tdots" id="tourDots" aria-hidden="true"></div>
-    <div class="grow"><button class="btn" type="button" id="btnTourBack"></button><button class="btn primary" type="button" id="btnTourNext"></button></div>
-  </div>
 </div>
 <div class="gate" id="fb" role="dialog" aria-modal="true" aria-labelledby="fbTitle" hidden>
   <form class="gcard" id="fbForm" autocomplete="off" novalidate>
@@ -3289,116 +3270,179 @@ window.fcWhere = function () {
 
 
 
-/* ---------- first-time tutorial: shown once, can be skipped, replay from Settings ---------- */
-var TOUR = { open: false, i: 0, tries: 0 };
-var TOUR_Q = { kind: 'an', answers: ['AN 5JAN MNLCEB'], parts: [['AN', 'Availability', 'Availability'], ['5JAN', 'Departure date', 'Petsa ng alis'], ['MNLCEB', 'Origin + destination', 'Pinanggalingan + pupuntahan']] };
+/* ---------- first-time tutorial: spotlight tour. The real button glows, the rest dims, and the step moves on only when it is tapped. ---------- */
+var TOUR = { open: false, i: 0 };
+var COACH = { el: null, steps: null, step: null, target: null, tok: 0, adv: false, raf: 0, poll: 0, rect: '' };
 function tourPip(cheer) { try { return '<div class="tpip' + (cheer ? ' cheer' : '') + '" id="tpip"><div class="mfly arms on"><span class="mbird"><span class="mflip">' + Mascot.svg() + '</span></span></div></div>'; } catch (e) { return ''; } }
-var ICO_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
-var ICO_SUN = '<svg viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" fill="none"/></svg>';
-var ICO_GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
-function mkRows(rows) {
-  return '<div class="mk">' + rows.map(function (r) { return '<div class="mkl"><span class="tab' + (r[2] ? ' on' : '') + '">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div>';
-}
-function tourSteps() {
+function cq(s) { return document.querySelector(s); }
+function coachSteps() {
   var n = savedName();
+  function home() { return { view: 'home' }; }
+  function top(id) { return { view: 'topic', topic: id }; }
+  function tap(o) { o.kind = 'tap'; return o; }
   return [
-    { t: n ? L('Welcome aboard, ' + n + '!', 'Welcome aboard, ' + n + '!') : L('Welcome aboard!', 'Welcome aboard!'),
-      x: L('This site helps you practice with quizzes, flashcards and typing drills. It is practice only, so nothing here books a real flight.\nThis tour takes about 2 minutes. You can skip it any time.', 'Tutulungan ka ng site na ito na mag-practice gamit ang quiz, flashcards at typing drills. Practice lang ito, kaya walang totoong flight na ibu-book.\nMga 2 minuto lang ang tour na ito. Puwede mo itong i-skip anumang oras.') },
-    { t: L('Pick a subject', 'Pumili ng subject'),
-      x: L('Tap a subject at the top of the home screen. Each one has its own topics.', 'Pumili ng subject sa taas ng home screen. May sariling mga topic ang bawat isa.'),
-      m: mkRows([['Applied Business', L('Amadeus Lab and Lectures', 'Amadeus Lab at Lectures'), 1], ['Laws', L('Topic quizzes and a review exam', 'Topic quiz at review exam')], ['Tour & Travel', L('Topic quizzes and a review exam', 'Topic quiz at review exam')], ['IT Era', L('Topic quizzes and a review exam', 'Topic quiz at review exam')]]) },
-    { t: L('Lab or Lecture', 'Lab o Lecture'),
-      x: L('Inside Applied Business Tools and Technology, the Lab | Lecture switch changes what you study.\nLab is for typing Amadeus commands. Lecture is for quizzes and notes from your slides.', 'Sa loob ng Applied Business Tools and Technology, ang Lab | Lecture switch ang nagpapalit ng pinag-aaralan mo.\nAng Lab ay para sa pagta-type ng Amadeus command. Ang Lecture ay para sa quiz at notes mula sa slides mo.'),
-      m: '<div class="mk"><div class="mkrow"><span class="tab on">Lab</span><span class="tab">Lecture</span></div></div>' },
-    { t: L('Open a topic', 'Magbukas ng topic'),
-      x: L('Tap a topic card to open it.\nIn Lab, Topics 1 to 3 are open now. Lecture has Lectures 1 to 4.', 'Pindutin ang topic card para buksan.\nSa Lab, bukas na ang Topic 1 hanggang 3. Sa Lecture, may Lecture 1 hanggang 4.'),
-      m: '<div class="mk"><span class="mktag">' + L('TOPIC 3', 'TOPIC 3') + '</span><span class="mkt">Flight Availability</span><span>AN, TN, DO ' + L('and', 'at') + ' DM ' + L('commands: typing drills, flashcards and a cheat sheet.', 'commands: typing drills, flashcards at cheat sheet.') + '</span></div>' },
-    { t: L('The tabs inside a topic', 'Ang mga tab sa loob ng topic'),
-      x: L('Every topic has tabs at the top. Switch between them any time.\nLearn is in Lecture mode, Laws, Tour & Travel and IT Era, but not in Lab.', 'May mga tab sa taas ng bawat topic. Magpalipat-lipat anumang oras.\nNasa Lecture mode, Laws, Tour & Travel at IT Era ang Learn, pero wala sa Lab.'),
-      m: mkRows([['Learn', L('A lesson, one small card at a time', 'Lesson, isang maliit na card bawat oras'), 1], ['Drill', L('Practice questions', 'Mga practice na tanong')], ['Flashcards', L('Flip cards to memorize', 'I-flip ang cards para mag-memorize')], ['Cheat sheet', L('Everything on one page', 'Lahat sa iisang page')]]) },
-    { t: L('Learn: start here', 'Learn: dito magsimula'),
-      x: L('Learn shows the lesson one small card at a time. After each card, a quick check makes sure it stuck.\nAt the end you see which ones to look at again.', 'Ipinapakita ng Learn ang lesson nang isang maliit na card bawat oras. Pagkatapos ng bawat card, may quick check para matiyak na natatandaan mo.\nSa dulo, makikita mo kung alin ang dapat balikan.'),
-      m: '<div class="mk"><span class="mktag">' + L('CARD 2 / 8', 'CARD 2 / 8') + '</span><span class="mkt">' + L('Read the card, then answer a quick check', 'Basahin ang card, tapos sagutin ang quick check') + '</span><div class="mkrow"><span class="mkbtn p">' + L('Quick check', 'Quick check') + '</span></div></div>' },
-    { t: L('Choices or Identification', 'Choices o Identification'),
-      x: L('Outside Lab, Drill has two styles.\nChoices: tap the right answer (or press 1 to 4). Identification: type the answer yourself. It is harder and closer to a real exam.', 'Sa labas ng Lab, may dalawang style ang Drill.\nChoices: i-tap ang tamang sagot (o pindutin ang 1 hanggang 4). Identification: ikaw mismo ang mag-type ng sagot. Mas mahirap ito at mas malapit sa totoong exam.'),
-      m: '<div class="mk"><div class="mkrow"><span class="tab on">Choices</span><span class="tab">Identification</span></div></div>' },
-    { t: L('Type the command', 'I-type ang command'),
-      x: L('In Lab, read the question and type the command in the blue box. Press Enter or Check. Spaces and capital letters do not matter.\nStuck? Hint gives a clue and Show answer reveals the command.', 'Sa Lab, basahin ang tanong at i-type ang command sa asul na box. Pindutin ang Enter o Check. Hindi mahalaga ang mga space at malalaking letra.\nNahihirapan? Clue ang Hint, at ipinapakita ng Show answer ang command.'),
-      m: '<div class="mk"><span class="mkq">' + L('Display availability for January 5 from Manila (MNL) to Cebu (CEB).', 'I-display ang availability sa January 5 mula Manila (MNL) papuntang Cebu (CEB).') + '</span><div class="mkterm">&gt; AN 5JAN MNLCEB</div><div class="mkrow"><span class="mkbtn p">Check</span><span class="mkbtn">Hint</span><span class="mkbtn">Show answer</span></div></div>' },
-    { t: L('Your turn!', 'Ikaw naman!'),
-      x: L('Try it once. Display availability for January 5 from Manila (MNL) to Cebu (CEB).\nCommand first, then the date, then the two airport codes.', 'Subukan mo minsan. I-display ang availability sa January 5 mula Manila (MNL) papuntang Cebu (CEB).\nCommand muna, tapos petsa, tapos ang dalawang airport code.'),
-      m: '<div class="tryrow"><input class="ginput" id="tourAns" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AN ..."><button class="btn primary" type="button" id="tourCheck">' + L('Check', 'Check') + '</button></div><div class="tryres" id="tourRes" aria-live="polite"></div><button class="tlink" type="button" id="tourShow">' + L('Show me the answer', 'Ipakita ang sagot') + '</button>',
-      after: tourTry },
-    { t: L('Mistakes are fine', 'Okay lang magkamali'),
-      x: L('A wrong answer is not a problem. You get a plain explanation of what went wrong, and a check or cross for each part.', 'Hindi problema ang maling sagot. Makakakuha ka ng simpleng paliwanag kung ano ang mali, at tsek o ekis sa bawat bahagi.'),
-      m: '<div class="mk bad"><b>' + L('What went wrong', 'Ano ang mali') + '</b><ul><li>' + L('The date should be 5JAN (day, then 3-letter month).', 'Dapat 5JAN ang petsa (araw, tapos 3-letter na buwan).') + '</li></ul><div class="mkrow"><span class="mkbtn">AN ✓</span><span class="mkbtn">5JAN ✗</span><span class="mkbtn">MNLCEB ✓</span></div></div>' },
-    { t: L('Practice my misses', 'Practice my misses'),
-      x: L('Questions you miss are saved for you. Tap Practice my misses any time to try only those again.', 'Nase-save ang mga tanong na namiss mo. Pindutin ang Practice my misses anumang oras para ulitin ang mga iyon.'),
-      m: '<div class="mk"><div class="mkrow"><span class="mkbtn">' + L('Practice my misses (3)', 'Praktisin ang mga mali ko (3)') + '</span></div></div>' },
-    { t: L('Review exams', 'Mga review exam'),
-      x: L('Each subject has a big review. Applied Business has the Midterm Review in Lecture mode. Laws, Tour & Travel and IT Era each have a full review exam.\nPractice shows the answer after each question. Exam waits until the end.', 'May malaking review ang bawat subject. Ang Applied Business ay may Midterm Review sa Lecture mode. Ang Laws, Tour & Travel at IT Era ay may full review exam.\nIpinapakita ng Practice ang sagot pagkatapos ng bawat tanong. Hinihintay ng Exam ang dulo.'),
-      m: '<div class="mk"><span class="mkt" style="font-weight:700">Midterm Review</span><span>' + L('100 questions · Practice or Exam', '100 tanong · Practice o Exam') + '</span><div class="mkrow"><span class="mkbtn p">Start new quiz</span></div></div>' },
-    { t: L('Question Bot', 'Question Bot'),
-      x: L('The Question Bot makes 20 brand-new questions every time, so you are not just memorizing the same ones.\nYou can find it in the review cards, and as a chip inside lecture drills.', 'Ang Question Bot ay gumagawa ng 20 bagong tanong sa bawat pagkakataon, para hindi lang ang parehong tanong ang kinakabisado mo.\nMakikita ito sa mga review card, at bilang chip sa loob ng lecture drills.'),
-      m: '<div class="mk"><div class="mkrow"><span class="mkbtn p">Question Bot</span><span class="mkbtn">20 ' + L('new questions', 'bagong tanong') + '</span></div></div>' },
-    { t: L('The buttons at the top right', 'Ang mga button sa kanang itaas'),
-      x: L('These let you set things up your way. Settings has sound packs, seasons, text size and offline options.', 'Dito mo maiaayos ang site ayon sa gusto mo. Nasa Settings ang sound packs, seasons, laki ng text at offline options.'),
-      m: '<div class="mk"><div class="mkl"><span class="ico">' + ICO_NOTE + '</span><span>' + L('Lofi music on or off', 'I-on o i-off ang lofi music') + '</span></div><div class="mkl"><span class="ico">EN</span><span>' + L('English or Tagalog', 'English o Tagalog') + '</span></div><div class="mkl"><span class="ico">' + ICO_SUN + '</span><span>' + L('Light or dark mode', 'Light o dark mode') + '</span></div><div class="mkl"><span class="ico">' + ICO_GEAR + '</span><span>Settings</span></div></div>' },
-    { t: L('Use it like an app', 'Gamitin na parang app'),
-      x: L('Tap Get the app on the home screen to add it to your phone. After your first visit, it also works without signal.', 'Pindutin ang Get the app sa home screen para idagdag ito sa phone mo. Pagkatapos ng unang bisita, gumagana na rin ito kahit walang signal.'),
-      m: '<div class="mk"><div class="mkl"><span class="mkbtn p">Get the app</span><span>' + L('Step-by-step help for iPhone, iPad and Android', 'Step-by-step na tulong para sa iPhone, iPad at Android') + '</span></div></div>' },
-    { t: L("You're ready!", 'Handa ka na!'), cheer: true,
-      x: L('Practice a little every day and it will stick. Tap Pip any time for a tip.\nYou can replay this tour any time in Settings, under Tutorial.', 'Mag-practice nang kaunti araw-araw at tatatak ito. Pindutin si Pip anumang oras para sa tip.\nMaaari mong ulitin ang tour na ito anumang oras sa Settings, sa ilalim ng Tutorial.') }
+    { view: 'home', kind: 'info', t: n ? L('Welcome aboard, ' + n + '!', 'Welcome aboard, ' + n + '!') : L('Welcome aboard!', 'Welcome aboard!'), next: L("Let's go", 'Tara na'), skipLbl: L('No thanks', 'Huwag na'),
+      x: [L('Let us learn by doing. The button you need will glow, and you tap it.', 'Matuto tayo sa pamamagitan ng paggawa. Iilaw ang button na kailangan mo, at ikaw ang magta-tap.'), L('It takes about 2 minutes, and nothing here books a real flight.', 'Mga 2 minuto lang ito, at walang totoong flight na ibu-book dito.')] },
+    tap({ view: 'home', find: function () { return cq('#subjBar [data-subj="legal"]'); }, t: L('Pick a subject', 'Pumili ng subject'),
+      x: [L('These are your 4 subjects. Tap Laws to take a peek.', 'Ito ang 4 mong subject. I-tap ang Laws para silipin.')] }),
+    { view: 'home', kind: 'info', find: function () { return cq('#tgrid .midcard') || $('tgrid'); }, t: L('Topics and a review exam', 'Mga topic at review exam'),
+      x: [L('Every subject lists its topics. The big card is a full review exam.', 'May listahan ng mga topic ang bawat subject. Ang malaking card ay full review exam.')] },
+    tap({ view: 'home', find: function () { return cq('#subjBar [data-subj="amadeus"]'); }, t: L('Back to the first subject', 'Balik sa unang subject'),
+      x: [L('Now tap Applied Business Tools and Technology.', 'Ngayon, i-tap ang Applied Business Tools and Technology.')] }),
+    tap({ view: 'home', find: function () { return cq('#modeSeg [data-mode="lecture"]'); }, t: L('Lab or Lecture', 'Lab o Lecture'),
+      x: [L('Lab is for typing Amadeus commands. Lecture is for quizzes and notes from your slides.', 'Ang Lab ay para sa pagta-type ng Amadeus command. Ang Lecture ay para sa quiz at notes mula sa slides mo.'), L('Tap Lecture.', 'I-tap ang Lecture.')] }),
+    tap({ view: 'home', find: function () { return cq('#tgrid .tcard[data-id="l1"]'); }, t: L('Open a topic', 'Magbukas ng topic'),
+      x: [L('Tap Lecture 1 to open it.', 'I-tap ang Lecture 1 para buksan.')] }),
+    { view: 'topic', topic: 'l1', kind: 'info', find: function () { return $('tabLearn'); }, t: L('Learn: start here', 'Learn: dito magsimula'),
+      x: [L('Learn teaches the lesson one small card at a time, with a quick check after each card.', 'Itinuturo ng Learn ang lesson nang isang maliit na card bawat oras, na may quick check pagkatapos ng bawat card.')] },
+    tap({ view: 'topic', topic: 'l1', find: function () { return cq('.tabs label[for="r-drill"]'); }, t: L('Practice with Drill', 'Mag-practice sa Drill'),
+      x: [L('Tap Drill to practice questions.', 'I-tap ang Drill para mag-practice ng mga tanong.')] }),
+    { view: 'topic', topic: 'l1', kind: 'info', find: function () { return $('qstyleSeg'); }, t: L('Choices or Identification', 'Choices o Identification'),
+      x: [L('Choices: tap the right answer. Identification: type the answer yourself.', 'Choices: i-tap ang tamang sagot. Identification: ikaw mismo ang mag-type ng sagot.'), L('Identification is harder, and closer to a real exam.', 'Mas mahirap ang Identification, at mas malapit sa totoong exam.')] },
+    tap({ view: 'topic', topic: 'l1', find: function () { return $('btnHome'); }, t: L('Head back', 'Bumalik'),
+      x: [L('Tap Topics to go back to the home screen.', 'I-tap ang Topics para bumalik sa home screen.')] }),
+    tap({ view: 'home', find: function () { return cq('#modeSeg [data-mode="lab"]'); }, t: L('Now the typing Lab', 'Ngayon, ang typing Lab'),
+      x: [L('Tap Lab. This is where you type real Amadeus commands.', 'I-tap ang Lab. Dito ka magta-type ng totoong Amadeus command.')] }),
+    tap({ view: 'home', find: function () { return cq('#tgrid .tcard[data-id="t3"]'); }, t: L('Open Topic 3', 'Buksan ang Topic 3'),
+      x: [L('Tap Topic 3: Flight Availability.', 'I-tap ang Topic 3: Flight Availability.')] }),
+    tap({ view: 'topic', topic: 't3', pre: function () { if (!$('r-drill').checked) selectTab('drill', true); }, find: function () { return $('btnHint'); }, t: L('Stuck? Ask for a hint', 'Nahihirapan? Humingi ng hint'),
+      x: [L('Each question gives you something to type. Tap Hint for a clue.', 'Bawat tanong ay may ita-type ka. I-tap ang Hint para sa clue.')] }),
+    { view: 'topic', topic: 't3', kind: 'act', until: function () { return !!S.answered; }, find: function () { return [$('qArea'), $('termBox')]; }, t: L('Type the command', 'I-type ang command'),
+      x: [L('Read the question, type the command in the blue box, then press Enter.', 'Basahin ang tanong, i-type ang command sa asul na box, tapos pindutin ang Enter.'), L('Spaces and capital letters do not matter. Tap Show answer if you give up.', 'Hindi mahalaga ang mga space at malalaking letra. I-tap ang Show answer kung suko ka na.')],
+      ges: L('Your turn: type and press Enter', 'Ikaw naman: mag-type at pindutin ang Enter') },
+    { view: 'topic', topic: 't3', kind: 'info', find: function () { return $('result'); }, t: L('Right or wrong, you learn', 'Tama man o mali, may natututunan ka'),
+      x: [L('You get a plain explanation, and a check or cross for each part of the command.', 'Makakakuha ka ng simpleng paliwanag, at tsek o ekis sa bawat bahagi ng command.')] },
+    { view: 'topic', topic: 't3', kind: 'info', find: function () { return $('btnMisses'); }, t: L('Practice my misses', 'Practice my misses'),
+      x: [L('Questions you miss are saved here. Tap it any time to try only those again.', 'Nase-save rito ang mga namiss mong tanong. I-tap ito anumang oras para ulitin lang ang mga iyon.')] },
+    { view: 'topic', topic: 't3', kind: 'info', find: function () { return cq('.topbar .tools'); }, t: L('Your buttons', 'Ang mga button mo'),
+      x: [L('Music, English or Tagalog, light or dark, and Settings (sounds, text size, offline).', 'Music, English o Tagalog, light o dark, at Settings (sounds, laki ng text, offline).')] },
+    tap({ view: 'topic', topic: 't3', find: function () { return $('btnHome'); }, t: L('Fly home', 'Lipad pauwi'),
+      x: [L('Tap Topics to go back to the home screen.', 'I-tap ang Topics para bumalik sa home screen.')] }),
+    { view: 'home', kind: 'info', cheer: true, t: L("You're ready!", 'Handa ka na!'), next: L('Start practicing', 'Simulan ang practice'),
+      x: [L('Practice a little every day and it will stick. Tap Pip any time for a tip.', 'Mag-practice nang kaunti araw-araw at tatatak ito. Pindutin si Pip anumang oras para sa tip.'), L('Tap Get the app on the home screen to install it. You can replay this tour in Settings, under Tutorial.', 'Pindutin ang Get the app sa home screen para i-install ito. Maaari mong ulitin ang tour sa Settings, sa ilalim ng Tutorial.')] }
   ];
 }
-function tourTry() {
-  var inp = $('tourAns'), res = $('tourRes'); if (!inp) return;
-  function check() {
-    var v = inp.value; if (!v.trim()) { inp.focus(); return; }
-    if (isCorrect(v, TOUR_Q)) {
-      res.innerHTML = '<span class="good">' + esc(L('Correct! That is exactly how you answer in the real drill.', 'Tama! Ganyan mismo ang pagsagot sa totoong drill.')) + '</span>'; playSound('ok');
-      var pp = $('tpip'); if (pp) pp.classList.add('cheer'); inp.disabled = true; $('tourCheck').disabled = true; TOUR.tries = 99;
-    } else {
-      TOUR.tries++; var tips = diagnose(v, TOUR_Q).tips;
-      res.innerHTML = '<b>' + esc(L('Not quite. Here is why:', 'Hindi pa. Narito kung bakit:')) + '</b><ul>' + tips.slice(0, 2).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; playSound('no'); shake(inp);
-    }
+function coachBuild() {
+  if (COACH.el) return;
+  var d = document.createElement('div'); d.id = 'coach'; d.hidden = true;
+  d.innerHTML = '<div class="cm" id="cmT"></div><div class="cm" id="cmB"></div><div class="cm" id="cmL"></div><div class="cm" id="cmR"></div><div class="ccap" id="ccap"></div><div class="cring" id="cring"></div>' +
+    '<div class="cbub" id="cbub" role="dialog" aria-labelledby="cbT"><div class="chead"><span class="cstep" id="cStep"></span><span class="tspace"></span><button type="button" class="tlink" id="cLang"></button><button type="button" class="tlink" id="cSkipAll"></button></div>' +
+    '<div class="cbody"><span id="cPip"></span><div class="ctext"><h2 id="cbT"></h2><div id="cTx"></div></div></div>' +
+    '<div class="cact"><span class="cges" id="cGes"></span><button type="button" class="tlink" id="cSkipStep"></button><button type="button" class="btn primary" id="cNext"></button></div></div>';
+  document.body.appendChild(d); COACH.el = d;
+  $('cSkipAll').addEventListener('click', function () { closeTour(false); });
+  $('cSkipStep').addEventListener('click', function () { if (COACH.step && COACH.step.skipLbl && COACH.step.kind === 'info' && TOUR.i === 0) closeTour(false); else coachGo(TOUR.i + 1); });
+  $('cNext').addEventListener('click', function () { if (COACH.step && COACH.step.kind === 'info') { var last = TOUR.i >= COACH.steps.length - 1; if (last) closeTour(true); else coachGo(TOUR.i + 1); } });
+  $('cLang').addEventListener('click', function () { CFG.lang = CFG.lang === 'tl' ? 'en' : 'tl'; saveCfg(); applyLang(); });
+}
+function coachVisible(el) {
+  if (!el) return false;
+  try { var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; if (el.closest('[hidden]')) return false; var cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none'; } catch (e) { return false; }
+}
+function coachEls(s) { var f = s.find ? s.find() : null; if (!f) return []; return (Array.isArray(f) ? f : [f]).filter(function (x) { return !!x; }); }
+function coachText() {
+  var s = COACH.step; if (!s) return; var last = TOUR.i >= COACH.steps.length - 1;
+  $('cStep').textContent = (TOUR.i + 1) + ' / ' + COACH.steps.length;
+  $('cLang').textContent = CFG.lang === 'tl' ? 'English' : 'Tagalog';
+  $('cSkipAll').textContent = L('Skip tour', 'I-skip ang tour'); $('cSkipAll').hidden = last || (TOUR.i === 0);
+  $('cbT').textContent = s.t; $('cTx').innerHTML = s.x.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+  $('cPip').innerHTML = tourPip(s.cheer);
+  var info = s.kind === 'info';
+  $('cNext').hidden = !info; $('cNext').textContent = s.next || L('Next', 'Susunod');
+  $('cSkipStep').hidden = info && TOUR.i !== 0; $('cSkipStep').textContent = TOUR.i === 0 ? (s.skipLbl || L('No thanks', 'Huwag na')) : L('Skip this step', 'I-skip ito');
+  $('cGes').textContent = s.kind === 'tap' ? L('Tap the glowing button', 'I-tap ang kumikinang na button') : (s.ges || '');
+}
+function coachLayout() {
+  if (!COACH.el || COACH.el.hidden) return;
+  var vw = window.innerWidth, vh = window.innerHeight, b = $('cbub'), s = COACH.step;
+  var els = COACH.target || [], T = $('cmT'), B = $('cmB'), Lm = $('cmL'), R = $('cmR'), ring = $('cring'), cap = $('ccap');
+  function box(el, l, t, w, h) { el.style.left = l + 'px'; el.style.top = t + 'px'; el.style.width = Math.max(0, w) + 'px'; el.style.height = Math.max(0, h) + 'px'; }
+  var x = 0, y = 0, w = 0, h = 0, has = els.length && !COACH.adv;
+  if (has) {
+    var l0 = 1e9, t0 = 1e9, r0 = -1e9, b0 = -1e9;
+    els.forEach(function (el) { var r = el.getBoundingClientRect(); l0 = Math.min(l0, r.left); t0 = Math.min(t0, r.top); r0 = Math.max(r0, r.right); b0 = Math.max(b0, r.bottom); });
+    var pad = 6; x = Math.max(0, l0 - pad); y = Math.max(0, t0 - pad); w = Math.min(vw, r0 + pad) - x; h = Math.min(vh, b0 + pad) - y;
+    if (w < 4 || h < 4) has = false;
   }
-  $('tourCheck').addEventListener('click', check);
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
-  $('tourShow').addEventListener('click', function () { inp.value = TOUR_Q.answers[0]; inp.focus(); });
-  if (TOUR.tries === 99) { inp.value = TOUR_Q.answers[0]; check(); }
-  setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
+  var key = [x, y, w, h, vw, vh, has ? 1 : 0, b.offsetHeight].join(',');
+  if (key === COACH.rect) return; COACH.rect = key;
+  if (!has) {
+    box(T, 0, 0, vw, vh); box(B, 0, 0, 0, 0); box(Lm, 0, 0, 0, 0); box(R, 0, 0, 0, 0); box(cap, 0, 0, 0, 0); ring.style.display = 'none';
+    b.style.left = Math.max(12, (vw - Math.min(360, vw - 24)) / 2) + 'px'; b.style.top = Math.max(10, (vh - b.offsetHeight) / 2) + 'px';
+    return;
+  }
+  box(T, 0, 0, vw, y); box(B, 0, y + h, vw, vh - (y + h)); box(Lm, 0, y, x, h); box(R, x + w, y, vw - (x + w), h);
+  var interactive = s && (s.kind === 'tap' || s.kind === 'act');
+  if (interactive) box(cap, 0, 0, 0, 0); else box(cap, x, y, w, h);
+  ring.style.display = 'block'; box(ring, x, y, w, h);
+  var bw = Math.min(360, vw - 24), bh = b.offsetHeight, below = vh - (y + h) - 14, above = y - 14, top;
+  if (below >= bh) top = y + h + 12; else if (above >= bh) top = y - bh - 12; else top = (y + h / 2 < vh / 2) ? vh - bh - 10 : 10;
+  b.style.top = Math.max(10, Math.min(top, vh - bh - 10)) + 'px';
+  b.style.left = Math.max(12, Math.min(x + w / 2 - bw / 2, vw - bw - 12)) + 'px';
 }
-function renderTour(anim2) {
-  var st = tourSteps(), s = st[TOUR.i], last = TOUR.i === st.length - 1;
-  $('tourStep').textContent = (TOUR.i + 1) + ' / ' + st.length;
-  $('btnTourSkip').textContent = L('Skip all', 'I-skip lahat'); $('btnTourSkip').setAttribute('aria-label', L('Skip the whole tutorial', 'I-skip ang buong tutorial')); $('btnTourSkip').hidden = last;
-  $('btnTourLang').textContent = CFG.lang === 'tl' ? 'English' : 'Tagalog';
-  $('btnTourBack').textContent = TOUR.i === 0 ? L('No thanks', 'Huwag na') : L('Back', 'Bumalik'); $('btnTourBack').style.visibility = 'visible';
-  $('btnTourNext').textContent = last ? L('Start practicing', 'Simulan ang practice') : TOUR.i === 0 ? L("Let's go", 'Tara na') : L('Next', 'Susunod');
-  var b = $('tourBody');
-  b.innerHTML = '<div class="tpiprow">' + tourPip(s.cheer) + '<h2 id="tourTitle">' + esc(s.t) + '</h2></div>' + s.x.split('\n').map(function (p) { return '<p class="tx">' + esc(p) + '</p>'; }).join('') + (s.m || '');
-  var d = ''; for (var i = 0; i < st.length; i++) d += '<i' + (i === TOUR.i ? ' class="on"' : '') + '></i>'; $('tourDots').innerHTML = d;
-  if (anim2 !== false) fadeIn(b, 10);
-  if (s.after) s.after();
+function coachLoop() {
+  if (!TOUR.open) return;
+  coachLayout();
+  var s = COACH.step;
+  if (s && s.kind === 'act' && !COACH.adv && COACH.target) { try { if (s.until()) coachDone(450); } catch (e) {} }
+  COACH.raf = requestAnimationFrame(coachLoop);
 }
+function coachPrep(s) {
+  var view = document.documentElement.getAttribute('data-view');
+  if (s.view === 'home' && view !== 'home') goHome();
+  else if (s.view === 'topic' && (view !== 'topic' || (s.topic && CUR && CUR.id !== s.topic))) { if (s.topic) openTopic(s.topic); }
+  if (s.pre) { try { s.pre(); } catch (e) {} }
+}
+function coachGo(i) {
+  if (!TOUR.open) return;
+  clearInterval(COACH.poll); var tok = ++COACH.tok; COACH.adv = false;
+  if (i >= COACH.steps.length) { closeTour(true); return; }
+  TOUR.i = i; var s = COACH.step = COACH.steps[i]; COACH.target = null; COACH.rect = '';
+  var b = $('cbub'); b.classList.remove('in'); coachText(); coachLayout();
+  coachPrep(s);
+  var t0 = Date.now(), tries = 0;
+  function ready() {
+    if (tok !== COACH.tok) return true;
+    var els = coachEls(s);
+    if (!s.find) return finish(null);
+    if (els.length && els.every(coachVisible)) return finish(els);
+    if (Date.now() - t0 > 4500) { coachGo(i + 1); return true; }
+    if (++tries % 5 === 0) coachPrep(s);
+    return false;
+  }
+  function finish(els) {
+    clearInterval(COACH.poll); COACH.target = els; COACH.rect = '';
+    if (els && els.length === 1) { try { var r = els[0].getBoundingClientRect(); if ((r.top < 70 || r.bottom > window.innerHeight - 70) && r.height < window.innerHeight * 0.6) els[0].scrollIntoView({ block: 'center', behavior: motionOn() ? 'smooth' : 'auto' }); } catch (e) {} }
+    coachText(); coachLayout(); b.classList.add('in');
+    if (s.kind === 'info') setTimeout(function () { try { $('cNext').focus({ preventScroll: true }); } catch (e) {} }, 60);
+    return true;
+  }
+  if (!ready()) COACH.poll = setInterval(ready, 120);
+}
+function coachDone(ms) {
+  if (COACH.adv) return; COACH.adv = true; var tok = COACH.tok; COACH.rect = '';
+  playSound('ok');
+  setTimeout(function () { if (tok === COACH.tok && TOUR.open) coachGo(TOUR.i + 1); }, ms || 450);
+}
+document.addEventListener('click', function (e) {
+  if (!TOUR.open || !COACH.step || COACH.step.kind !== 'tap' || COACH.adv || !COACH.target) return;
+  var t = e.target; if (COACH.target.some(function (el) { return el === t || el.contains(t); })) coachDone(520);
+}, true);
+function renderTour() { if (TOUR.open && COACH.step) { coachText(); COACH.rect = ''; coachLayout(); } }
 function openTour(force) {
   if (TOUR.open) return false;
   if (!force && (gateOpen || setOpen || fbOpen)) return false;
-  TOUR.open = true; TOUR.i = 0; TOUR.tries = 0;
-  var t = $('tour'); t.classList.remove('out'); t.hidden = false;
-  document.body.classList.add('touropen');
-  try { wrapEl().inert = true; } catch (e) {}
-  renderTour(false);
-  anim($('tourCard'), [{ opacity: 0, transform: 'translateY(18px) scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+  coachBuild(); COACH.steps = coachSteps(); TOUR.open = true; TOUR.i = 0; COACH.adv = false;
+  document.body.classList.add('touropen'); COACH.el.hidden = false;
+  coachGo(0); COACH.raf = requestAnimationFrame(coachLoop);
   return true;
 }
 function closeTour(done) {
-  if (!TOUR.open) return; TOUR.open = false;
+  if (!TOUR.open) return; TOUR.open = false; COACH.tok++; clearInterval(COACH.poll); cancelAnimationFrame(COACH.raf);
   store.set('fc-tour', done ? 'done' : 'skipped');
-  var t = $('tour'); t.classList.add('out'); document.body.classList.remove('touropen');
-  try { wrapEl().inert = false; } catch (e) {}
-  setTimeout(function () { if (!TOUR.open) t.hidden = true; }, motionOn() ? 520 : 0);
+  if (COACH.el) COACH.el.hidden = true; $('cbub').classList.remove('in');
+  document.body.classList.remove('touropen');
+  if (document.documentElement.getAttribute('data-view') !== 'home') goHome();
   if (done) { playSound('up'); try { Mascot.say(L('Let us fly! Pick a topic.', 'Lipad na tayo! Pumili ng topic.'), 'cheer', { force: true, ms: 3600 }); } catch (e) {} }
   else setTimeout(function () { try { Mascot.hello(); } catch (e) {} }, 1200);
 }
@@ -3407,21 +3451,7 @@ function maybeTour(n) {
   try { if (navigator.webdriver && !/[?&]tour=1/.test(location.search)) return; } catch (e) {}
   if (!openTour(false) && (n || 0) < 8) setTimeout(function () { maybeTour((n || 0) + 1); }, 2500);
 }
-$('btnTourNext').addEventListener('click', function () { if (TOUR.i >= tourSteps().length - 1) closeTour(true); else { TOUR.i++; renderTour(); } });
-$('btnTourBack').addEventListener('click', function () { if (TOUR.i > 0) { TOUR.i--; renderTour(); } else closeTour(false); });
-$('btnTourSkip').addEventListener('click', function () { closeTour(false); });
-$('btnTourLang').addEventListener('click', function () { CFG.lang = CFG.lang === 'tl' ? 'en' : 'tl'; saveCfg(); applyLang(); });
-document.addEventListener('keydown', function (e) {
-  if (!TOUR.open) return;
-  if (e.key === 'Escape') { e.preventDefault(); closeTour(false); return; }
-  if (e.key === 'Tab') {
-    var f = Array.prototype.slice.call($('tourCard').querySelectorAll('button,input')).filter(function (x) { return !x.disabled && x.offsetParent !== null && x.style.visibility !== 'hidden'; });
-    if (!f.length) return;
-    var first = f[0], lst = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lst.focus(); }
-    else if (!e.shiftKey && document.activeElement === lst) { e.preventDefault(); first.focus(); }
-  }
-});
+document.addEventListener('keydown', function (e) { if (TOUR.open && e.key === 'Escape') { e.preventDefault(); closeTour(false); } });
 
 /* ---------- feedback ---------- */
 var fbOpen = false, fbRating = 0, fbBusy = false;
@@ -4720,17 +4750,18 @@ function syncNet(initial) {
 /* ---------- offline mode: updates and storage ---------- */
 var MY_BUILD = ((document.querySelector('meta[name="fc-build"]') || {}).content) || '';
 var updBar = document.createElement('div'); updBar.className = 'instbar updbar'; updBar.hidden = true; updBar.setAttribute('role', 'status'); document.body.appendChild(updBar);
+var updShown = false, updOv = null;
 function showUpd() {
-  if (!updBar.hidden) return;
-  var c = document.body.classList; if (c.contains('gateopen') || c.contains('touropen') || c.contains('modeopen') || c.contains('examopen')) { setTimeout(showUpd, 5000); return; }
-  updBar.innerHTML = '<div class="instx"><b>' + L('A new version is ready', 'May bagong version na') + '</b>' + L('Reload to get the latest notes and questions.', 'I-reload para makuha ang pinakabagong notes at tanong.') + '</div><button class="btn primary" type="button" id="updGo">' + L('Reload', 'I-reload') + '</button><button class="btn" type="button" id="updNo">' + L('Later', 'Mamaya') + '</button>';
-  updBar.hidden = false;
+  if (updShown) return;
+  var c = document.body.classList; if (c.contains('gateopen') || c.contains('touropen') || c.contains('modeopen') || c.contains('examopen')) { setTimeout(showUpd, 4000); return; }
+  updShown = true;
+  updOv = document.createElement('div'); updOv.className = 'updov'; updOv.setAttribute('role', 'alertdialog'); updOv.setAttribute('aria-modal', 'true'); updOv.setAttribute('aria-labelledby', 'updT');
+  updOv.innerHTML = '<div class="updcard"><h2 id="updT">' + L('Update required', 'Kailangan ang update') + '</h2><p>' + L('A new version is ready. Refresh to keep using the site with the latest questions and fixes. Your progress is saved.', 'May bagong version na. I-refresh para magamit ang pinakabagong tanong at ayos. Naka-save ang progress mo.') + '</p><button class="btn primary" type="button" id="updGo">' + L('Refresh now', 'I-refresh na') + '</button></div>';
+  document.body.appendChild(updOv);
+  try { wrapEl().inert = true; } catch (e) {}
+  document.getElementById('updGo').addEventListener('click', function () { try { saveMisses(); } catch (er) {} location.reload(); });
+  setTimeout(function () { try { document.getElementById('updGo').focus(); } catch (e) {} }, 60);
 }
-updBar.addEventListener('click', function (e) {
-  var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
-  if (t.id === 'updNo') updBar.hidden = true;
-  else if (t.id === 'updGo') { try { saveMisses(); } catch (er) {} location.reload(); }
-});
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (e) {
     var d = e.data || {}; if (d.type !== 'fc-build') return;
