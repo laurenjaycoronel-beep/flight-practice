@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261207-130000">
+<meta name="fc-build" content="20261207-200000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -24,6 +24,8 @@ window.FC_FIREBASE = {
   messagingSenderId: "719207974272",
   appId: "1:719207974272:web:f68e1365d7563d9224ad65"
 };
+/* Invite-only: people need a code you create in the admin page. Set to false to go back to name-only. */
+window.FC_REQUIRE_CODE = true;
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -500,7 +502,13 @@ body.touropen { overflow: hidden; }
 .tpip.cheer .mfly.arms .mpg { animation: mbob 0.3s cubic-bezier(.45,0,.55,1) infinite alternate; }
 .tpip.cheer .meye { opacity: 0; } .tpip.cheer .mhap { opacity: 1; } .tpip.cheer .mspark { animation: mspark 0.4s ease-in-out infinite alternate; }
 .tourbody p.tx { margin: 0; font-size: 0.95rem; color: var(--ink); line-height: 1.5; }
-.tourbody { display: flex; flex-direction: column; gap: 12px; min-height: 305px; }
+.tourbody { display: flex; flex-direction: column; gap: 12px; min-height: 280px; }
+.mk .mkl { display: flex; align-items: center; gap: 10px; }
+.mk .mkl .tab { flex: none; min-width: 108px; text-align: center; }
+.mk .mkl .mkbtn { flex: none; }
+.mk .mkl .ico { flex: none; }
+.tourbody p.tx + p.tx { margin-top: -4px; }
+
 .tdots { display: flex; justify-content: center; gap: 6px; }
 .tdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background-color 0.25s ease, transform 0.25s ease; }
 .tdots i.on { background: var(--accent); transform: scale(1.35); }
@@ -582,6 +590,22 @@ html[data-eff="light"][data-scene="winter"] #scene .p-snow { background: #fff; b
 .gaov .grow{display:flex;gap:10px;flex-wrap:wrap}.gaov .gbtn.alt{background:transparent;color:inherit;border:1px solid var(--line)}
 .gaov svg{width:1.15em;height:1.15em;vertical-align:-.2em}
 @media print{.getapp,.gaov{display:none!important}}
+.chatfab{position:fixed;left:14px;bottom:14px;z-index:60;width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center}
+.chatfab[hidden]{display:none}.chatfab svg{width:24px;height:24px}.chatfab i{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#e11d48;border:2px solid var(--bg)}
+.chatov{position:fixed;inset:0;z-index:135;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(15,23,42,.5)}
+.chatov[hidden]{display:none}
+.chatbox{width:min(100%,460px);max-height:85vh;display:flex;flex-direction:column;border-radius:20px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;animation:chatin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes chatin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.chathd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.chathd b{flex:1}
+.chatth{flex:1;min-height:120px;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cb{max-width:84%;padding:9px 13px;border-radius:16px;font-size:.95rem;line-height:1.4;word-break:break-word;white-space:pre-wrap}
+.cb.a{align-self:flex-start;background:var(--accent);color:var(--accent-ink);border-bottom-left-radius:4px}
+.cb.u{align-self:flex-end;background:var(--line);border-bottom-right-radius:4px}
+.chatft{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.chatft input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chatft button,.chathd button{font:inherit;font-weight:700;padding:9px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.chathd button{background:transparent;color:var(--muted);font-weight:600}
+@media print{.chatfab,.chatov{display:none!important}}
 .instbar { position: fixed; left: 50%; bottom: 14px; z-index: 40; width: min(94vw, 460px); transform: translate(-50%, 0); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(8, 14, 26, 0.24); animation: instin 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .instbar[hidden] { display: none; }
 .instbar img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
@@ -830,7 +854,7 @@ html[data-pal="mono"] #scene { opacity: 0; }
 try{c=JSON.parse(localStorage.getItem('fc-settings')||'{}')||{}}catch(e){}
 var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 var go=/[?&#]go=|#topic-/.test(location.search+location.hash);
-if(n&&!rm&&c.motion!==false&&!c.saver&&!go&&!sessionStorage.getItem('fc-opened')&&(!navigator.webdriver||window.__fcSplash)){d.classList.add('spl');window.__fcPlay=1;setTimeout(function(){d.classList.remove('spl')},5000)}
+if(n&&(!window.FC_REQUIRE_CODE||localStorage.getItem('fc-code'))&&!rm&&c.motion!==false&&!c.saver&&!go&&!sessionStorage.getItem('fc-opened')&&(!navigator.webdriver||window.__fcSplash)){d.classList.add('spl');window.__fcPlay=1;setTimeout(function(){d.classList.remove('spl')},5000)}
 sessionStorage.setItem('fc-opened','1')}catch(e){}})();</script>
 <style id="splashCss">
 #splash{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;
@@ -860,6 +884,8 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
 </style>
 </head>
 <body>
+<button type="button" class="chatfab" id="chatFab" hidden aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><i id="chatDot" hidden></i></button>
+<div class="chatov" id="chatOv" hidden role="dialog" aria-modal="true" aria-labelledby="chatT"><div class="chatbox"><div class="chathd"><b id="chatT"></b><button type="button" id="chatX"></button></div><div class="chatth" id="chatTh"></div><div class="chatft"><input id="chatIn" type="text" maxlength="500" autocomplete="off"><button type="button" id="chatGo"></button></div></div></div>
 <div id="splash" aria-hidden="true"><span class="sp-cloud sp-c1"></span><span class="sp-cloud sp-c2"></span>
 <div class="sp-lane"><span class="sp-plane"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span></div>
 <div class="sp-title" id="spTitle">Flight Command Practice</div><div class="sp-sub" id="spSub"></div></div>
@@ -1002,8 +1028,10 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
     <p>Type your name to hop on board. No account or password needed.</p>
     <div><label for="gateName">Your name</label>
     <input class="ginput" id="gateName" type="text" maxlength="30" placeholder="e.g. Maria" autocapitalize="words" enterkeyhint="go"></div>
+    <div id="gateCodeWrap" hidden><label for="gateCode" id="gateCodeLbl">Invite code</label>
+    <input class="ginput" id="gateCode" type="text" maxlength="12" placeholder="e.g. K7MQ-4XPD" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" style="text-transform:uppercase;letter-spacing:.08em"></div>
     <div class="gerr" id="gateErr" role="alert"></div>
-    <p class="gnote">Your name and progress are visible to the site owner while you practice.</p>
+    <p class="gnote" id="gateNote">Your name and progress are visible to the site owner while you practice.</p>
     <div class="grow"><button class="btn" type="button" id="btnGateCancel" hidden>Cancel</button><button class="btn primary" type="submit" id="btnGateGo">Let's fly</button></div>
   </form>
 </div>
@@ -2130,7 +2158,7 @@ function renderSettings() {
     });
     h += '</div></div>';
   });
-  if (window.FC_FIREBASE) h += '<div class="setgroup"><h2>' + TR('You') + '</h2><div class="setcard"><div class="setrow"><div class="lbl">' + TR('Your name') + '<span class="desc" id="nameNow"></span></div><button class="btn" type="button" id="btnChangeName">' + TR('Change') + '</button></div><div class="setrow"><div class="lbl">Feedback<span class="desc">' + TR('Tell the site owner what you think') + '</span></div><button class="btn" type="button" id="btnFeedback2">' + TR('Send') + '</button></div></div></div>';
+  if (window.FC_FIREBASE) h += '<div class="setgroup"><h2>' + TR('You') + '</h2><div class="setcard"><div class="setrow"><div class="lbl">' + TR('Your name') + '<span class="desc" id="nameNow"></span></div>' + (needCode() ? '<span class="desc" style="text-align:right;max-width:46%">' + TR('Locked to your invite') + '</span>' : '<button class="btn" type="button" id="btnChangeName">' + TR('Change') + '</button>') + '</div><div class="setrow"><div class="lbl">Feedback<span class="desc">' + TR('Tell the site owner what you think') + '</span></div><button class="btn" type="button" id="btnFeedback2">' + TR('Send') + '</button></div></div></div>';
   h += '<div class="setgroup"><h2>' + TR('Reset and data') + '</h2><div class="setcard">' +
     '<div class="setrow"><div class="lbl">' + TR('Reset stats') + '<span class="desc">' + TR('Clears answered, accuracy and streak') + '</span></div><button class="btn" id="btnResetStats">' + TR('Reset stats') + '</button></div>' +
     '<div class="setrow"><div class="lbl">' + TR('Clear misses list') + '<span class="desc">' + TR('Empties "Practice my misses"') + '</span></div><button class="btn" id="btnClearMisses">' + TR('Clear misses') + '</button></div></div></div>' +
@@ -3176,11 +3204,17 @@ document.addEventListener('keydown', function (e) {
 /* ---------- name prompt (only when the online list is switched on) ---------- */
 var gateOpen = false, gateFirst = false, gateGoing = false;
 function savedName() { return (store.get('fc-name') || '').trim(); }
+function needCode() { return !!(window.FC_FIREBASE && window.FC_REQUIRE_CODE); }
+function gateNeeded() { return !!window.FC_FIREBASE && (!savedName() || (needCode() && !store.get('fc-code'))); }
 function cleanName(v) { return String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30); }
 function showName() { var el = $('nameNow'); if (el) el.textContent = savedName() || '–'; }
 function openGate(changing) {
   gateOpen = true;
-  $('gateName').value = changing ? savedName() : ''; $('gateErr').textContent = '';
+  var useCode = needCode() && !changing;
+  $('gateName').value = changing ? savedName() : (useCode ? savedName() : ''); $('gateErr').textContent = ''; $('gateCode').value = '';
+  $('gateCodeWrap').hidden = !useCode; $('gateCodeLbl').textContent = L('Invite code', 'Invite code');
+  $('gateNote').textContent = useCode ? L('This site is invite only. Your name and code are locked to this device once you enter them.', 'Invite only ang site na ito. Ma-la-lock sa device na ito ang pangalan at code mo kapag ipinasok mo.') : L('Your name and progress are visible to the site owner while you practice.', 'Makikita ng may-ari ng site ang pangalan at progress mo habang nagpa-practice ka.');
+  $('gateForm').querySelector('p').textContent = useCode ? L('Type your name and the invite code you were sent.', 'I-type ang pangalan mo at ang invite code na ipinadala sa iyo.') : L('Type your name to hop on board. No account or password needed.', 'I-type ang pangalan mo para makasakay. Walang account o password.');
   $('btnGateCancel').hidden = !changing;
   gateFirst = !changing; gateGoing = false;
   $('gateTitle').textContent = TR(changing ? 'Change your name' : 'Ready for takeoff?');
@@ -3193,7 +3227,7 @@ function openGate(changing) {
   document.body.classList.add('gateopen'); document.body.classList.toggle('gatefirst', !changing);
   try { wrapEl().inert = true; } catch (e) {}
   anim($('gateForm'), [{ opacity: 0, transform: 'translateY(14px) scale(0.98)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
-  setTimeout(function () { try { $('gateName').focus(); } catch (e) {} }, 80);
+  setTimeout(function () { try { (useCode && savedName() ? $('gateCode') : $('gateName')).focus(); } catch (e) {} }, 80);
 }
 function closeGate() {
   if (!gateOpen) return; gateOpen = false;
@@ -3207,6 +3241,25 @@ $('gateForm').addEventListener('submit', function (e) {
   var n = cleanName($('gateName').value);
   if (!n) { $('gateErr').textContent = TR('Please type a name to continue.'); shake($('gateName')); playSound('lo'); return; }
   if (gateGoing) return;
+  if (needCode() && gateFirst) { verifyThen(n); return; }
+  finishGate(n);
+});
+function gateErrMsg(r) {
+  var m = { bad: ['That code is not right. Check it and try again.', 'Mali ang code. Tingnan at subukan ulit.'], name: ['That code belongs to a different name. Type your name exactly as the owner gave it.', 'Ibang pangalan ang naka-assign sa code na iyon. I-type ang pangalan ayon sa ibinigay ng owner.'], used: ['That code is already in use on another device. Ask the owner to reset it.', 'Nagagamit na ang code na iyon sa ibang device. Hilingin sa owner na i-reset.'], revoked: ['That code is no longer active.', 'Hindi na aktibo ang code na iyon.'], offline: ['Could not check the code. Connect to the internet and try again.', 'Hindi ma-check ang code. Kumonekta sa internet at subukan ulit.'] }[r && r.err] || ['Something went wrong. Try again.', 'May problema. Subukan ulit.'];
+  return L(m[0], m[1]);
+}
+function verifyThen(n) {
+  var code = String($('gateCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 8) { $('gateErr').textContent = L('Type the invite code you were sent.', 'I-type ang invite code na ipinadala sa iyo.'); shake($('gateCode')); playSound('lo'); return; }
+  if (typeof window.fcVerifyInvite !== 'function') { $('gateErr').textContent = gateErrMsg({ err: 'offline' }); playSound('lo'); return; }
+  gateGoing = true; $('btnGateGo').disabled = true; $('gateErr').textContent = L('Checking…', 'Chine-check…');
+  window.fcVerifyInvite(code, n).then(function (r) {
+    gateGoing = false; $('btnGateGo').disabled = false;
+    if (r && r.ok) { $('gateErr').textContent = ''; store.set('fc-code', r.code); finishGate(cleanName(r.name) || n); }
+    else { $('gateErr').textContent = gateErrMsg(r); shake($('gateCode')); playSound('lo'); }
+  }, function () { gateGoing = false; $('btnGateGo').disabled = false; $('gateErr').textContent = gateErrMsg({ err: 'offline' }); playSound('lo'); });
+}
+function finishGate(n) {
   store.set('fc-name', n); showName(); greetText(); playSound('up');
   try { window.dispatchEvent(new CustomEvent('fc-name', { detail: n })); } catch (e2) {}
   if (!(gateFirst && motionOn())) {
@@ -3223,7 +3276,7 @@ $('gateForm').addEventListener('submit', function (e) {
     setTimeout(maybeGreet, 900); setTimeout(function () { maybeMode(maybeTour); }, 3000);
     setTimeout(function () { document.body.classList.remove('revealing'); }, 2000);
   }, 750);
-});
+}
 $('btnGateCancel').addEventListener('click', closeGate);
 $('settingsBody').addEventListener('click', function (e) {
   if (e.target && e.target.id === 'btnChangeName') { closeSettings(); openGate(true); }
@@ -3243,41 +3296,59 @@ function tourPip(cheer) { try { return '<div class="tpip' + (cheer ? ' cheer' : 
 var ICO_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
 var ICO_SUN = '<svg viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" fill="none"/></svg>';
 var ICO_GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+function mkRows(rows) {
+  return '<div class="mk">' + rows.map(function (r) { return '<div class="mkl"><span class="tab' + (r[2] ? ' on' : '') + '">' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div>';
+}
 function tourSteps() {
   var n = savedName();
   return [
     { t: n ? L('Welcome aboard, ' + n + '!', 'Welcome aboard, ' + n + '!') : L('Welcome aboard!', 'Welcome aboard!'),
-      x: L('This site helps you practice Amadeus flight commands by typing them, and review your lectures with quizzes. It is practice only: nothing here books a real flight. A quick one-minute tour shows how it works.', 'Tutulungan ka ng site na ito na magsanay ng mga Amadeus flight command sa pamamagitan ng pagta-type, at mag-review ng mga lecture gamit ang quiz. Practice lang ito: walang totoong flight na ibu-book. Ipapakita ng mabilis na one-minute tour kung paano ito gumagana.') },
+      x: L('This site helps you practice with quizzes, flashcards and typing drills. It is practice only, so nothing here books a real flight.\nThis tour takes about 2 minutes. You can skip it any time.', 'Tutulungan ka ng site na ito na mag-practice gamit ang quiz, flashcards at typing drills. Practice lang ito, kaya walang totoong flight na ibu-book.\nMga 2 minuto lang ang tour na ito. Puwede mo itong i-skip anumang oras.') },
+    { t: L('Pick a subject', 'Pumili ng subject'),
+      x: L('Tap a subject at the top of the home screen. Each one has its own topics.', 'Pumili ng subject sa taas ng home screen. May sariling mga topic ang bawat isa.'),
+      m: mkRows([['Applied Business', L('Amadeus Lab and Lectures', 'Amadeus Lab at Lectures'), 1], ['Laws', L('Topic quizzes and a review exam', 'Topic quiz at review exam')], ['Tour & Travel', L('Topic quizzes and a review exam', 'Topic quiz at review exam')], ['IT Era', L('Topic quizzes and a review exam', 'Topic quiz at review exam')]]) },
     { t: L('Lab or Lecture', 'Lab o Lecture'),
-      x: L('The subject buttons at the top of the home screen switch between Applied Business Tools and Technology, Tourism and Hospitality Laws, Tour and Travel Management, and Living in the IT Era. Inside Applied Business Tools and Technology, the Lab | Lecture switch changes between typing Amadeus commands (Topics 1 to 3) and quizzes, flashcards and cheat sheets from your slides (Lectures 1 to 4), plus the Midterm Review. The other subjects have a quiz for each topic and a full review exam.', 'Ang mga subject button sa taas ng home screen ang nagpapalit sa Applied Business Tools and Technology, Tourism and Hospitality Laws, Tour and Travel Management, at Living in the IT Era. Sa loob ng Applied Business Tools and Technology, ang Lab | Lecture switch ang nagpapalit sa pagta-type ng Amadeus command (Topic 1 hanggang 3) at sa quiz, flashcards at cheat sheet mula sa mga slide mo (Lecture 1 hanggang 4), kasama ang Midterm Review. Ang ibang subjects ay may quiz sa bawat topic at buong review exam.'),
-      m: '<div class="mk"><div class="mkrow"><span class="tab on">Lab</span><span class="tab">Lecture</span><span class="tab">All subjects</span></div></div>' },
-    { t: L('Pick a topic', 'Pumili ng topic'),
-      x: L('In Lab, tap a topic card on the home screen to open it. Topic 1 (Help Page), Topic 2 (Encode and Decode) and Topic 3 (Flight Availability) are open now, and more topics are coming.', 'Sa Lab, pindutin ang topic card sa home screen para buksan. Bukas na ang Topic 1 (Help Page), Topic 2 (Encode and Decode) at Topic 3 (Flight Availability), at may mga paparating pang topic.'),
+      x: L('Inside Applied Business Tools and Technology, the Lab | Lecture switch changes what you study.\nLab is for typing Amadeus commands. Lecture is for quizzes and notes from your slides.', 'Sa loob ng Applied Business Tools and Technology, ang Lab | Lecture switch ang nagpapalit ng pinag-aaralan mo.\nAng Lab ay para sa pagta-type ng Amadeus command. Ang Lecture ay para sa quiz at notes mula sa slides mo.'),
+      m: '<div class="mk"><div class="mkrow"><span class="tab on">Lab</span><span class="tab">Lecture</span></div></div>' },
+    { t: L('Open a topic', 'Magbukas ng topic'),
+      x: L('Tap a topic card to open it.\nIn Lab, Topics 1 to 3 are open now. Lecture has Lectures 1 to 4.', 'Pindutin ang topic card para buksan.\nSa Lab, bukas na ang Topic 1 hanggang 3. Sa Lecture, may Lecture 1 hanggang 4.'),
       m: '<div class="mk"><span class="mktag">' + L('TOPIC 3', 'TOPIC 3') + '</span><span class="mkt">Flight Availability</span><span>AN, TN, DO ' + L('and', 'at') + ' DM ' + L('commands: typing drills, flashcards and a cheat sheet.', 'commands: typing drills, flashcards at cheat sheet.') + '</span></div>' },
+    { t: L('The tabs inside a topic', 'Ang mga tab sa loob ng topic'),
+      x: L('Every topic has tabs at the top. Switch between them any time.\nLearn is in Lecture mode, Laws, Tour & Travel and IT Era, but not in Lab.', 'May mga tab sa taas ng bawat topic. Magpalipat-lipat anumang oras.\nNasa Lecture mode, Laws, Tour & Travel at IT Era ang Learn, pero wala sa Lab.'),
+      m: mkRows([['Learn', L('A lesson, one small card at a time', 'Lesson, isang maliit na card bawat oras'), 1], ['Drill', L('Practice questions', 'Mga practice na tanong')], ['Flashcards', L('Flip cards to memorize', 'I-flip ang cards para mag-memorize')], ['Cheat sheet', L('Everything on one page', 'Lahat sa iisang page')]]) },
+    { t: L('Learn: start here', 'Learn: dito magsimula'),
+      x: L('Learn shows the lesson one small card at a time. After each card, a quick check makes sure it stuck.\nAt the end you see which ones to look at again.', 'Ipinapakita ng Learn ang lesson nang isang maliit na card bawat oras. Pagkatapos ng bawat card, may quick check para matiyak na natatandaan mo.\nSa dulo, makikita mo kung alin ang dapat balikan.'),
+      m: '<div class="mk"><span class="mktag">' + L('CARD 2 / 8', 'CARD 2 / 8') + '</span><span class="mkt">' + L('Read the card, then answer a quick check', 'Basahin ang card, tapos sagutin ang quick check') + '</span><div class="mkrow"><span class="mkbtn p">' + L('Quick check', 'Quick check') + '</span></div></div>' },
+    { t: L('Choices or Identification', 'Choices o Identification'),
+      x: L('Outside Lab, Drill has two styles.\nChoices: tap the right answer (or press 1 to 4). Identification: type the answer yourself. It is harder and closer to a real exam.', 'Sa labas ng Lab, may dalawang style ang Drill.\nChoices: i-tap ang tamang sagot (o pindutin ang 1 hanggang 4). Identification: ikaw mismo ang mag-type ng sagot. Mas mahirap ito at mas malapit sa totoong exam.'),
+      m: '<div class="mk"><div class="mkrow"><span class="tab on">Choices</span><span class="tab">Identification</span></div></div>' },
     { t: L('Type the command', 'I-type ang command'),
-      x: L('Read the question, type the command in the blue box, then press Enter or Check. Spaces and capital letters do not matter. Stuck? Hint gives a clue, and Show answer reveals the command.', 'Basahin ang tanong, i-type ang command sa asul na box, tapos pindutin ang Enter o Check. Hindi mahalaga ang mga space at malalaking letra. Nahihirapan? Clue ang Hint, at ipinapakita ng Show answer ang command.'),
+      x: L('In Lab, read the question and type the command in the blue box. Press Enter or Check. Spaces and capital letters do not matter.\nStuck? Hint gives a clue and Show answer reveals the command.', 'Sa Lab, basahin ang tanong at i-type ang command sa asul na box. Pindutin ang Enter o Check. Hindi mahalaga ang mga space at malalaking letra.\nNahihirapan? Clue ang Hint, at ipinapakita ng Show answer ang command.'),
       m: '<div class="mk"><span class="mkq">' + L('Display availability for January 5 from Manila (MNL) to Cebu (CEB).', 'I-display ang availability sa January 5 mula Manila (MNL) papuntang Cebu (CEB).') + '</span><div class="mkterm">&gt; AN 5JAN MNLCEB</div><div class="mkrow"><span class="mkbtn p">Check</span><span class="mkbtn">Hint</span><span class="mkbtn">Show answer</span></div></div>' },
     { t: L('Your turn!', 'Ikaw naman!'),
-      x: L('Try it once: display availability for January 5 from Manila (MNL) to Cebu (CEB). The command, then the date, then the two airport codes.', 'Subukan mo minsan: i-display ang availability sa January 5 mula Manila (MNL) papuntang Cebu (CEB). Command muna, tapos petsa, tapos ang dalawang airport code.'),
+      x: L('Try it once. Display availability for January 5 from Manila (MNL) to Cebu (CEB).\nCommand first, then the date, then the two airport codes.', 'Subukan mo minsan. I-display ang availability sa January 5 mula Manila (MNL) papuntang Cebu (CEB).\nCommand muna, tapos petsa, tapos ang dalawang airport code.'),
       m: '<div class="tryrow"><input class="ginput" id="tourAns" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AN ..."><button class="btn primary" type="button" id="tourCheck">' + L('Check', 'Check') + '</button></div><div class="tryres" id="tourRes" aria-live="polite"></div><button class="tlink" type="button" id="tourShow">' + L('Show me the answer', 'Ipakita ang sagot') + '</button>',
       after: tourTry },
     { t: L('Mistakes are fine', 'Okay lang magkamali'),
-      x: L('A wrong answer is not a problem. You get a plain explanation of what went wrong and a check or cross for each part. Missed questions are saved in "Practice my misses" so you can try them again.', 'Hindi problema ang maling sagot. Makakakuha ka ng simpleng paliwanag kung ano ang mali at tsek o ekis sa bawat bahagi. Nase-save ang mga namiss na tanong sa "Practice my misses" para mauulit mo.'),
+      x: L('A wrong answer is not a problem. You get a plain explanation of what went wrong, and a check or cross for each part.', 'Hindi problema ang maling sagot. Makakakuha ka ng simpleng paliwanag kung ano ang mali, at tsek o ekis sa bawat bahagi.'),
       m: '<div class="mk bad"><b>' + L('What went wrong', 'Ano ang mali') + '</b><ul><li>' + L('The date should be 5JAN (day, then 3-letter month).', 'Dapat 5JAN ang petsa (araw, tapos 3-letter na buwan).') + '</li></ul><div class="mkrow"><span class="mkbtn">AN ✓</span><span class="mkbtn">5JAN ✗</span><span class="mkbtn">MNLCEB ✓</span></div></div>' },
-    { t: L('Lecture quizzes', 'Mga Lecture quiz'),
-      x: L('In Lecture mode, open a lecture and tap the answer you think is right (or press 1 to 4). Each answer comes with a short reason. Your missed questions are saved to practice again.', 'Sa Lecture mode, buksan ang isang lecture at i-tap ang sagot na sa tingin mo ay tama (o pindutin ang 1 hanggang 4). May maikling dahilan ang bawat sagot. Nase-save ang mga namiss mong tanong para maulit mo.'),
-      m: '<div class="mk"><span class="mkq">' + L('Which is one benefit of Information Technology (IT) for hotels?', 'Alin ang isang benepisyo ng Information Technology (IT) para sa mga hotel?') + '</span><div class="mkrow" style="flex-direction:column;align-items:stretch;gap:6px"><span class="mkbtn">A&nbsp; ' + L('It replaces hotel managers', 'Pinapalitan nito ang hotel managers') + '</span><span class="mkbtn" style="border-color:var(--good);background:var(--good-bg)">B&nbsp; ' + L('It makes the hotel reachable', 'Nagiging abot ng customer ang hotel') + ' ✓</span></div></div>' },
-    { t: L('Midterm Review and Question Bot', 'Midterm Review at Question Bot'),
-      x: L('In Lecture mode, the blue Midterm Review card has 100 questions from all 4 lectures. Practice shows the answer after each question, and Exam waits until the end. The Question Bot makes 20 brand-new questions every time. In a lecture, turn on the Question Bot chip for fresh questions there too. The midterm is in English only.', 'Sa Lecture mode, ang asul na Midterm Review card ay may 100 tanong mula sa 4 na lecture. Ipinapakita ng Practice ang sagot pagkatapos ng bawat tanong, at hinihintay ng Exam ang dulo. Ang Question Bot ay gumagawa ng 20 bagong tanong sa bawat pagkakataon. Sa loob ng lecture, i-on ang Question Bot chip para sa bagong tanong din doon. English lang ang midterm.'),
-      m: '<div class="mk"><span class="mkt" style="font-weight:700">Midterm Review</span><span>' + L('100 questions · Practice or Exam', '100 tanong · Practice o Exam') + '</span><div class="mkrow"><span class="mkbtn p">Start new quiz</span><span class="mkbtn">Question Bot</span></div></div>' },
-    { t: L('More ways to study', 'Iba pang paraan ng pag-aaral'),
-      x: L('Flashcards teach what each part of a command means. The Cheat sheet shows every command on one page. Switch between them with the tabs at the top of a topic.', 'Itinuturo ng Flashcards ang kahulugan ng bawat bahagi ng command. Ipinapakita ng Cheat sheet ang lahat ng command sa iisang page. Magpalipat-lipat gamit ang mga tab sa itaas ng topic.'),
-      m: '<div class="mk"><div class="mkrow"><span class="tab on">Drill</span><span class="tab">Flashcards</span><span class="tab">Cheat sheet</span></div></div>' },
-    { t: L('Make it yours', 'Gawing sa iyo'),
-      x: L('Top right: the note turns lofi music on or off, EN/TL switches between English and Tagalog, the sun or moon changes light and dark, and the gear opens Settings (sound packs, seasons, text size, offline). Install it as an app from the bar at the bottom or from Settings to use it with no signal. Tap Pip any time for a tip.', 'Sa kanang itaas: ang note ay nag-o-on/off ng lofi music, ang EN/TL ay lumilipat sa English at Tagalog, ang araw o buwan ay nagpapalit ng light at dark, at ang gear ay nagbubukas ng Settings (sound packs, seasons, laki ng text, offline). I-install ito bilang app mula sa bar sa ibaba o sa Settings para magamit kahit walang signal. Pindutin si Pip anumang oras para sa tip.'),
-      m: '<div class="mk"><div class="mkrow" style="justify-content:center;gap:12px"><span class="ico">' + ICO_NOTE + '</span><span class="ico">EN</span><span class="ico">' + ICO_SUN + '</span><span class="ico">' + ICO_GEAR + '</span></div></div>' },
+    { t: L('Practice my misses', 'Practice my misses'),
+      x: L('Questions you miss are saved for you. Tap Practice my misses any time to try only those again.', 'Nase-save ang mga tanong na namiss mo. Pindutin ang Practice my misses anumang oras para ulitin ang mga iyon.'),
+      m: '<div class="mk"><div class="mkrow"><span class="mkbtn">' + L('Practice my misses (3)', 'Praktisin ang mga mali ko (3)') + '</span></div></div>' },
+    { t: L('Review exams', 'Mga review exam'),
+      x: L('Each subject has a big review. Applied Business has the Midterm Review in Lecture mode. Laws, Tour & Travel and IT Era each have a full review exam.\nPractice shows the answer after each question. Exam waits until the end.', 'May malaking review ang bawat subject. Ang Applied Business ay may Midterm Review sa Lecture mode. Ang Laws, Tour & Travel at IT Era ay may full review exam.\nIpinapakita ng Practice ang sagot pagkatapos ng bawat tanong. Hinihintay ng Exam ang dulo.'),
+      m: '<div class="mk"><span class="mkt" style="font-weight:700">Midterm Review</span><span>' + L('100 questions · Practice or Exam', '100 tanong · Practice o Exam') + '</span><div class="mkrow"><span class="mkbtn p">Start new quiz</span></div></div>' },
+    { t: L('Question Bot', 'Question Bot'),
+      x: L('The Question Bot makes 20 brand-new questions every time, so you are not just memorizing the same ones.\nYou can find it in the review cards, and as a chip inside lecture drills.', 'Ang Question Bot ay gumagawa ng 20 bagong tanong sa bawat pagkakataon, para hindi lang ang parehong tanong ang kinakabisado mo.\nMakikita ito sa mga review card, at bilang chip sa loob ng lecture drills.'),
+      m: '<div class="mk"><div class="mkrow"><span class="mkbtn p">Question Bot</span><span class="mkbtn">20 ' + L('new questions', 'bagong tanong') + '</span></div></div>' },
+    { t: L('The buttons at the top right', 'Ang mga button sa kanang itaas'),
+      x: L('These let you set things up your way. Settings has sound packs, seasons, text size and offline options.', 'Dito mo maiaayos ang site ayon sa gusto mo. Nasa Settings ang sound packs, seasons, laki ng text at offline options.'),
+      m: '<div class="mk"><div class="mkl"><span class="ico">' + ICO_NOTE + '</span><span>' + L('Lofi music on or off', 'I-on o i-off ang lofi music') + '</span></div><div class="mkl"><span class="ico">EN</span><span>' + L('English or Tagalog', 'English o Tagalog') + '</span></div><div class="mkl"><span class="ico">' + ICO_SUN + '</span><span>' + L('Light or dark mode', 'Light o dark mode') + '</span></div><div class="mkl"><span class="ico">' + ICO_GEAR + '</span><span>Settings</span></div></div>' },
+    { t: L('Use it like an app', 'Gamitin na parang app'),
+      x: L('Tap Get the app on the home screen to add it to your phone. After your first visit, it also works without signal.', 'Pindutin ang Get the app sa home screen para idagdag ito sa phone mo. Pagkatapos ng unang bisita, gumagana na rin ito kahit walang signal.'),
+      m: '<div class="mk"><div class="mkl"><span class="mkbtn p">Get the app</span><span>' + L('Step-by-step help for iPhone, iPad and Android', 'Step-by-step na tulong para sa iPhone, iPad at Android') + '</span></div></div>' },
     { t: L("You're ready!", 'Handa ka na!'), cheer: true,
-      x: L('Practice a little every day and the commands will stick. You can replay this tour any time in Settings, under Tutorial.', 'Mag-practice nang kaunti araw-araw at tatatak ang mga command. Maaari mong ulitin ang tour na ito anumang oras sa Settings, sa ilalim ng Tutorial.') }
+      x: L('Practice a little every day and it will stick. Tap Pip any time for a tip.\nYou can replay this tour any time in Settings, under Tutorial.', 'Mag-practice nang kaunti araw-araw at tatatak ito. Pindutin si Pip anumang oras para sa tip.\nMaaari mong ulitin ang tour na ito anumang oras sa Settings, sa ilalim ng Tutorial.') }
   ];
 }
 function tourTry() {
@@ -3306,7 +3377,7 @@ function renderTour(anim2) {
   $('btnTourBack').textContent = TOUR.i === 0 ? L('No thanks', 'Huwag na') : L('Back', 'Bumalik'); $('btnTourBack').style.visibility = 'visible';
   $('btnTourNext').textContent = last ? L('Start practicing', 'Simulan ang practice') : TOUR.i === 0 ? L("Let's go", 'Tara na') : L('Next', 'Susunod');
   var b = $('tourBody');
-  b.innerHTML = '<div class="tpiprow">' + tourPip(s.cheer) + '<h2 id="tourTitle">' + esc(s.t) + '</h2></div><p class="tx">' + esc(s.x) + '</p>' + (s.m || '');
+  b.innerHTML = '<div class="tpiprow">' + tourPip(s.cheer) + '<h2 id="tourTitle">' + esc(s.t) + '</h2></div>' + s.x.split('\n').map(function (p) { return '<p class="tx">' + esc(p) + '</p>'; }).join('') + (s.m || '');
   var d = ''; for (var i = 0; i < st.length; i++) d += '<i' + (i === TOUR.i ? ' class="on"' : '') + '></i>'; $('tourDots').innerHTML = d;
   if (anim2 !== false) fadeIn(b, 10);
   if (s.after) s.after();
@@ -4326,7 +4397,7 @@ nextQ();
 startDeck();
 showName();
 $('btnFeedback').hidden = !window.FC_FIREBASE;
-if (window.FC_FIREBASE && !savedName()) openGate(false);
+if (gateNeeded()) openGate(false);
 renderHome();
 $('appTitle').textContent = CUR.title;
 (function () {
@@ -4574,7 +4645,7 @@ setTimeout(showInstBar, 9000);
     inapp: /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok|Snapchat|Twitter/i.test(ua),
     ios: /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
     android: /android/i.test(ua), samsung: /SamsungBrowser/i.test(ua), firefox: /Firefox|FxiOS/i.test(ua),
-    iosSafari: /iphone|ipad|ipod/i.test(ua) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/i.test(ua)
+    iosSafari: (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/i.test(ua), ipad: /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   };
   var card = document.createElement('div'); card.className = 'getapp'; card.id = 'getApp'; card.hidden = true;
   sw.parentNode.insertBefore(card, sw);
@@ -4594,7 +4665,7 @@ setTimeout(showInstBar, 9000);
       s = [L('Tap the ' + DOTS + ' menu or the share button at the corner.', 'I-tap ang ' + DOTS + ' menu o share button sa sulok.'), L('Choose <b>Open in browser</b> (Safari on iPhone, Chrome on Android).', 'Piliin ang <b>Open in browser</b> (Safari sa iPhone, Chrome sa Android).'), L('Open this page again, then tap <b>Get the app</b>.', 'Buksan ulit ang page na ito, tapos i-tap ang <b>Kunin ang app</b>.')];
     } else if (ENV.ios) {
       if (!ENV.iosSafari) note = L('Tip: if you do not see Add to Home Screen, open this page in Safari.', 'Tip: kung walang Add to Home Screen, buksan ang page na ito sa Safari.');
-      s = [L('Tap the Share button ' + SHARE + ' (bottom of Safari, or top right in Chrome).', 'I-tap ang Share button ' + SHARE + ' (sa ibaba ng Safari, o sa taas kanan sa Chrome).'), L('Scroll down and tap <b>Add to Home Screen</b>.', 'Mag-scroll pababa at i-tap ang <b>Add to Home Screen</b>.'), L('Tap <b>Add</b>. The app icon appears on your home screen.', 'I-tap ang <b>Add</b>. Lalabas ang app icon sa home screen mo.')];
+      s = [(ENV.ipad ? L('Tap the Share button ' + SHARE + ' at the top right, next to the address bar. If you do not see it, tap the three dots first.', 'I-tap ang Share button ' + SHARE + ' sa taas kanan, katabi ng address bar. Kung wala, i-tap muna ang tatlong tuldok.') : L('Tap the Share button ' + SHARE + ' (bottom of Safari, or top right in Chrome).', 'I-tap ang Share button ' + SHARE + ' (sa ibaba ng Safari, o sa taas kanan sa Chrome).')), L('Scroll down and tap <b>Add to Home Screen</b>.', 'Mag-scroll pababa at i-tap ang <b>Add to Home Screen</b>.'), L('Tap <b>Add</b>. The app icon appears on your home screen.', 'I-tap ang <b>Add</b>. Lalabas ang app icon sa home screen mo.')];
     } else if (ENV.android) {
       if (ENV.samsung) s = [L('Tap the menu ' + '\u2630' + ' at the bottom right.', 'I-tap ang menu \u2630 sa ibaba kanan.'), L('Tap <b>Add page to</b>, then <b>Home screen</b>.', 'I-tap ang <b>Add page to</b>, tapos <b>Home screen</b>.'), L('Tap <b>Add</b>.', 'I-tap ang <b>Add</b>.')];
       else s = [L('Tap the ' + DOTS + ' menu at the top right of your browser.', 'I-tap ang ' + DOTS + ' menu sa taas kanan ng browser mo.'), L('Tap <b>Install app</b> (or <b>Add to Home screen</b>).', 'I-tap ang <b>Install app</b> (o <b>Add to Home screen</b>).'), L('Tap <b>Install</b>. The icon appears with your other apps.', 'I-tap ang <b>Install</b>. Lalabas ang icon kasama ng iba mong apps.')];
@@ -4692,7 +4763,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   setTimeout(function () { var c = document.body.classList; if (c.contains('gateopen') || c.contains('touropen') || c.contains('modeopen')) return; try { if (m[1] === 'mid') { setMode('lecture'); renderHome(); exOpen(); } else setMode(m[1]); } catch (e) {} }, 2200);
 })();
 musicSync();
-if (!(window.FC_FIREBASE && !savedName())) setTimeout(function () { maybeMode(maybeTour); }, 1800);
+if (!gateNeeded()) setTimeout(function () { maybeMode(maybeTour); }, 1800);
 /* ---------- a surprise for one name: a laughing cat points at them, now and then ---------- */
 var CAT_SVG = '<img class="ct-img" alt="" src="data:image/jpeg;base64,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">';
 function maybeCat(force) {
@@ -4727,10 +4798,51 @@ function closeCat() {
 window.addEventListener('fc-name', function () { setTimeout(maybeCat, 2600); });
 setTimeout(maybeCat, 3200);
 Mascot.sync();
-if (CFG.mascot !== false) { Mascot.build(); if (!(window.FC_FIREBASE && !savedName())) setTimeout(Mascot.hello, 3600); }
+if (CFG.mascot !== false) { Mascot.build(); if (!gateNeeded()) setTimeout(Mascot.hello, 3600); }
 </script>
 
 <script type="module">
+
+/* ---------- messages from the owner ---------- */
+window.fcChat = (function () {
+  var msgs = [], send = null, fab = document.getElementById('chatFab'), ov = document.getElementById('chatOv'), th = document.getElementById('chatTh'), inp = document.getElementById('chatIn');
+  function seen() { try { return +localStorage.getItem('fc-chat-seen') || 0; } catch (e) { return 0; } }
+  function setSeen(t) { try { localStorage.setItem('fc-chat-seen', String(t)); } catch (e) {} }
+  function lastAdmin() { var t = 0; msgs.forEach(function (m) { if (m.from === 'admin' && m.at > t) t = m.at; }); return t; }
+  function unread() { return lastAdmin() > seen(); }
+  function labels() {
+    document.getElementById('chatT').textContent = L('Message from the owner', 'Mensahe mula sa owner');
+    document.getElementById('chatX').textContent = L('Close', 'Isara');
+    document.getElementById('chatGo').textContent = L('Send', 'Ipadala');
+    inp.placeholder = L('Write a reply…', 'Mag-reply dito…'); fab.setAttribute('aria-label', L('Messages', 'Mga mensahe'));
+  }
+  function draw() {
+    th.textContent = '';
+    msgs.slice(-30).forEach(function (m) { var b = document.createElement('div'); b.className = 'cb ' + (m.from === 'admin' ? 'a' : 'u'); b.textContent = m.text; th.appendChild(b); });
+    th.scrollTop = th.scrollHeight;
+  }
+  function busy() { var c = document.body.classList; return c.contains('gateopen') || c.contains('examopen') || c.contains('touropen') || c.contains('modeopen') || document.getElementById('splash'); }
+  function open() { labels(); draw(); ov.hidden = false; setSeen(lastAdmin() || Date.now()); document.getElementById('chatDot').hidden = true; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60); }
+  function close() { ov.hidden = true; }
+  function refresh(autoOpen) {
+    fab.hidden = !msgs.length; document.getElementById('chatDot').hidden = !unread();
+    if (!ov.hidden) { draw(); setSeen(lastAdmin() || seen()); document.getElementById('chatDot').hidden = true; }
+    else if (autoOpen && unread()) { (function tryOpen() { if (busy()) setTimeout(tryOpen, 4000); else if (unread()) open(); })(); }
+  }
+  fab.addEventListener('click', open);
+  document.getElementById('chatX').addEventListener('click', close);
+  ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close(); });
+  function go() { var t = inp.value.trim(); if (!t || !send) return; send(t); inp.value = ''; }
+  document.getElementById('chatGo').addEventListener('click', go);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  return {
+    set: function (list, first) { msgs = list.sort(function (a, b) { return a.at - b.at; }); refresh(true); },
+    setSender: function (fn) { send = fn; },
+    _open: open
+  };
+})();
+
 /* Online list: sends a small "I am here" signal (name + where) to Firebase. Does nothing unless FC_FIREBASE is set. */
 (async function () {
   var cfg = window.FC_FIREBASE; if (!cfg) return;
@@ -4740,6 +4852,32 @@ if (CFG.mascot !== false) { Mascot.build(); if (!(window.FC_FIREBASE && !savedNa
     var app = A.initializeApp(cfg), auth = Au.getAuth(app), db = D.getDatabase(app);
     try { if (auth.authStateReady) await auth.authStateReady(); } catch (e) {}
     var cu = auth.currentUser || (await Au.signInAnonymously(auth)).user, me = D.ref(db, 'presence/' + cu.uid);
+
+    window.fcVerifyInvite = async function (code, nm) {
+      var key = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ''); key = key.slice(0, 4) + '-' + key.slice(4, 8);
+      try {
+        var ir = D.ref(db, 'invites/' + key), snap = await D.get(ir), inv = snap.val();
+        if (!inv || typeof inv.name !== 'string') return { ok: false, err: 'bad' };
+        if (inv.revoked === true) return { ok: false, err: 'revoked' };
+        function norm(x) { return String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+        if (norm(inv.name) !== norm(nm)) return { ok: false, err: 'name' };
+        var dv = inv.devices || {};
+        if (!dv[cu.uid]) {
+          if (Object.keys(dv).length >= 1) return { ok: false, err: 'used' };
+          try { await D.set(D.ref(db, 'invites/' + key + '/devices/' + cu.uid), D.serverTimestamp()); } catch (e) { return { ok: false, err: 'used' }; }
+        }
+        return { ok: true, name: inv.name, code: key };
+      } catch (e) { return { ok: false, err: 'offline' }; }
+    };
+    /* re-check a saved code: if the owner revoked it or reset the device, ask for the code again */
+    (async function () {
+      try {
+        if (!window.FC_REQUIRE_CODE) return;
+        var sc = localStorage.getItem('fc-code'); if (!sc) return;
+        var sn = await D.get(D.ref(db, 'invites/' + sc)), inv = sn.val();
+        if (!inv || inv.revoked === true || !(inv.devices && inv.devices[cu.uid])) { localStorage.removeItem('fc-code'); localStorage.removeItem('fc-name'); location.reload(); }
+      } catch (e) { /* offline: keep working */ }
+    })();
     var started = false, timer = null;
     function name() { try { return (localStorage.getItem('fc-name') || '').trim(); } catch (e) { return ''; } }
     function where() { try { return String(window.fcWhere ? window.fcWhere() : '').slice(0, 60); } catch (e) { return ''; } }
@@ -4760,6 +4898,15 @@ if (CFG.mascot !== false) { Mascot.build(); if (!(window.FC_FIREBASE && !savedNa
       });
       timer = setInterval(function () { beat(false); }, 25000);
     }
+
+    try {
+      var chatRef = D.ref(db, 'chat/' + cu.uid);
+      D.onValue(chatRef, function (snap) {
+        var v = snap.val() || {}, list = Object.keys(v).map(function (k) { var m = v[k] || {}; return { from: m.from === 'admin' ? 'admin' : 'user', text: String(m.text || '').slice(0, 500), at: typeof m.at === 'number' ? m.at : Date.now() }; }).filter(function (m) { return m.text; });
+        window.fcChat.set(list);
+      }, function () {});
+      window.fcChat.setSender(function (t) { D.push(chatRef, { from: 'user', text: String(t).slice(0, 500), at: D.serverTimestamp(), name: name() }).catch(function () {}); });
+    } catch (e) {}
     window.fcSendFeedback = async function (p) {
       var rec = { msg: String(p.msg || '').slice(0, 600), at: D.serverTimestamp(), where: where(), name: name() };
       if (p.rating >= 1 && p.rating <= 5) rec.rating = p.rating | 0;
