@@ -91,6 +91,26 @@ ul { list-style: none; margin: 0; padding: 0; }
 .empty { color: var(--muted); padding: 10px 0; margin: 0; }
 .chev { color: var(--muted); transition: transform .2s; } .person.open .chev { transform: rotate(90deg); }
 [hidden] { display: none !important; }
+
+.chatov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,14,25,.55)}
+.chatov[hidden]{display:none}
+.chatbox{width:min(100%,480px);max-height:90vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.chathd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.chathd b{flex:1;font-size:1.02rem}.chathd small{color:var(--muted)}
+.chatth{flex:1;min-height:180px;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cb{max-width:82%;padding:8px 12px;border-radius:14px;font-size:.93rem;line-height:1.4;word-break:break-word;white-space:pre-wrap}
+.cb.a{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.cb.u{align-self:flex-start;background:var(--chip);border-bottom-left-radius:4px}
+.cb small{display:block;opacity:.65;font-size:.72rem;margin-top:2px}
+.chatnone{color:var(--muted);text-align:center;margin:auto;font-size:.9rem}
+.chatft{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.chatft textarea{flex:1;font:inherit;font-size:.95rem;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:none;min-height:42px;max-height:110px}
+.chatnote{padding:0 16px 10px;color:var(--muted);font-size:.78rem}
+.msgdot{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;font-size:.72rem;font-weight:700;text-align:center;margin-left:6px}
+
+.invrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.invrow:last-child{border-bottom:0}.invrow .nm{font-weight:600}.invrow code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;letter-spacing:.06em;background:var(--chip);padding:2px 8px;border-radius:7px}
+.invrow .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.invform{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.invform input{flex:1 1 180px;min-width:0;font:inherit;font-size:.95rem;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pill.warn{background:rgba(245,158,11,.18);color:#b45309}.pill.bad{background:rgba(225,29,72,.14);color:#be123c}
 </style>
 </head>
 <body>
@@ -104,7 +124,8 @@ ul { list-style: none; margin: 0; padding: 0; }
     <button class="btn primary" id="btnIn" style="margin-top:10px">Sign in with Google</button>
   </div>
   <div id="board" hidden style="display:flex;flex-direction:column;gap:16px">
-    <div class="stats">
+    <div class="chatov" id="chatov" hidden role="dialog" aria-modal="true" aria-label="Chat"><div class="chatbox"><div class="chathd"><b id="chatTitle">Chat</b><small id="chatSt"></small><button class="btn sm" type="button" id="chatClose">Close</button></div><div class="chatth" id="chatTh"></div><div class="chatnote" id="chatNote"></div><div class="chatft"><textarea id="chatIn" rows="1" maxlength="500" placeholder="Write a message…" aria-label="Message"></textarea><button class="btn primary" type="button" id="chatSend">Send</button></div></div></div>
+<div class="stats">
       <div class="stat on"><b id="nOnline">0</b><span class="lbl">Online now</span></div>
       <div class="stat away"><b id="nAway">0</b><span class="lbl">Away</span></div>
       <div class="stat"><b id="nToday">0</b><span class="lbl">Seen today</span></div>
@@ -116,6 +137,7 @@ ul { list-style: none; margin: 0; padding: 0; }
       <button class="tab" role="tab" id="tabOv" aria-selected="true" data-tab="ov">Overview</button>
       <button class="tab" role="tab" id="tabLive" aria-selected="false" data-tab="live">Live</button>
       <button class="tab" role="tab" id="tabAll" aria-selected="false" data-tab="all">People</button>
+      <button class="tab" role="tab" id="tabInv" aria-selected="false" data-tab="inv">Invites</button>
       <button class="tab" role="tab" id="tabFb" aria-selected="false" data-tab="fb">Feedback <span class="badge" id="fbBadge" hidden>0</span></button>
     </div>
     <section id="paneOv" role="tabpanel" style="display:flex;flex-direction:column;gap:16px">
@@ -140,6 +162,12 @@ ul { list-style: none; margin: 0; padding: 0; }
       </div>
       <ul id="listAll"></ul><p class="empty" id="emptyAll">Nobody matches.</p>
       <div class="row" style="margin-top:10px"><span class="lbl" id="countAll"></span><button class="btn danger" id="btnClear">Clear offline people</button></div>
+    </section>
+    <section class="card" id="paneInv" role="tabpanel" hidden>
+      <p class="lbl" style="margin:0 0 10px">Type a person's name to make their invite code. They need the code and that exact name to get in, and it locks to the first device they use.</p>
+      <form class="invform" id="invForm"><input id="invName" type="text" maxlength="30" placeholder="Person's name, e.g. Maria Santos" aria-label="Person's name"><button class="btn primary" type="submit">Create code</button></form>
+      <div class="tool"><button class="btn" type="button" id="btnInvAll">Create codes for everyone already on the list</button></div>
+      <div id="listInv"></div><p class="empty" id="emptyInv">No invites yet.</p>
     </section>
     <section class="card" id="paneFb" role="tabpanel" hidden>
       <div class="tool">
@@ -173,7 +201,7 @@ function download(name, rows) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-var state = { presence: {}, feedback: {}, tab: 'ov', open: {} };
+var state = { presence: {}, feedback: {}, chat: {}, invites: {}, inv: null, sendMsg: null, tab: 'ov', open: {} };
 window.__admin = state;
 
 function people() {
@@ -229,6 +257,7 @@ function personRow(p, now) {
   if (p.tot.d) { var a = el('span', 'pill ' + accCls(p.acc), pct(p.tot.r, p.tot.d) + '% accuracy'); meta.appendChild(a); meta.appendChild(el('span', '', p.tot.d + ' answered')); if (p.tot.b) meta.appendChild(el('span', '', 'best streak ' + p.tot.b)); }
   else meta.appendChild(el('span', '', 'No answers yet'));
   if (p.idle) meta.appendChild(el('span', '', 'inactive'));
+  var mb = el('button', 'btn sm', 'Message'); mb.type = 'button'; mb.setAttribute('data-act', 'msg'); mb.setAttribute('data-n', p.name.toLowerCase()); var un = chatUnread(p.name.toLowerCase()); if (un) mb.appendChild(el('span', 'msgdot', String(un))); meta.appendChild(mb);
   li.appendChild(meta);
   var det = el('div', 'det');
   var gs = groupProg(p);
@@ -288,6 +317,7 @@ function feedbackList() {
   return Object.keys(state.feedback).map(function (k) { var f = state.feedback[k] || {}; f.k = k; return f; }).filter(function (f) { return typeof f.msg === 'string'; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
 }
 function render() {
+  try { renderInv(); } catch (e) {}
   var now = Date.now(), all = people(), sod = new Date(); sod.setHours(0, 0, 0, 0);
   var on = all.filter(function (p) { return p.status === 'on'; }), away = all.filter(function (p) { return p.status === 'away'; });
   $('nOnline').textContent = on.length; $('nAway').textContent = away.length; $('nTotal').textContent = all.length;
@@ -327,9 +357,85 @@ function render() {
   });
   $('emptyFb').hidden = shown.length > 0; $('emptyFb').textContent = $('fbFilter').value === 'unread' ? 'No unread feedback.' : 'No feedback yet.';
 }
+
+/* ---------- chat with a person ---------- */
+var CH = { name: '', open: false };
+function chatSeenMap() { try { return JSON.parse(localStorage.getItem('adm-chat-seen') || '{}') || {}; } catch (e) { return {}; } }
+function chatKeysFor(name) { var p = people().filter(function (x) { return x.name.toLowerCase() === name; })[0]; return p ? p.keys : []; }
+function chatMsgs(name) {
+  var out = []; chatKeysFor(name).forEach(function (k) { var t = state.chat[k] || {}; Object.keys(t).forEach(function (id) { var m = t[id]; if (m && typeof m.text === 'string') out.push({ id: id, k: k, from: m.from, text: m.text, at: typeof m.at === 'number' ? m.at : Date.now() }); }); });
+  return out.sort(function (a, b) { return a.at - b.at; });
+}
+function chatUnread(name) { var seen = chatSeenMap()[name] || 0; return chatMsgs(name).filter(function (m) { return m.from === 'user' && m.at > seen; }).length; }
+function chatMarkSeen(name) { var s = chatSeenMap(); s[name] = Date.now(); try { localStorage.setItem('adm-chat-seen', JSON.stringify(s)); } catch (e) {} }
+function chatTargets(name) {
+  var ps = people().filter(function (x) { return x.name.toLowerCase() === name; })[0]; if (!ps) return [];
+  var live = ps.keys.filter(function (k) { var r = state.presence[k] || {}; return r.online === true && Date.now() - (r.last || 0) < FRESH; });
+  if (live.length) return live;
+  var best = ps.keys.slice().sort(function (a, b) { return ((state.presence[b] || {}).last || 0) - ((state.presence[a] || {}).last || 0); })[0];
+  return best ? [best] : [];
+}
+function renderChat() {
+  if (!CH.open) return;
+  var th = $('chatTh'), msgs = chatMsgs(CH.name), atBottom = th.scrollHeight - th.scrollTop - th.clientHeight < 60 || !th.childNodes.length;
+  th.textContent = '';
+  if (!msgs.length) th.appendChild(el('div', 'chatnone', 'No messages yet. Write the first one below.'));
+  msgs.forEach(function (m) { var b = el('div', 'cb ' + (m.from === 'admin' ? 'a' : 'u'), m.text); b.appendChild(el('small', '', dt(m.at))); th.appendChild(b); });
+  if (atBottom) th.scrollTop = th.scrollHeight;
+  var p = people().filter(function (x) { return x.name.toLowerCase() === CH.name; })[0];
+  $('chatSt').textContent = p ? (p.status === 'on' ? 'Online' : p.status === 'away' ? 'Away' : 'Offline') : '';
+  $('chatNote').textContent = p && p.status === 'off' ? 'They are offline. They will see your message the next time they open the site.' : '';
+  chatMarkSeen(CH.name);
+}
+function openChat(name) { CH.name = name; CH.open = true; var p = people().filter(function (x) { return x.name.toLowerCase() === name; })[0]; $('chatTitle').textContent = p ? p.name : name; $('chatov').hidden = false; $('chatTh').textContent = ''; renderChat(); setTimeout(function () { try { $('chatIn').focus(); } catch (e) {} }, 50); render(); }
+function closeChat() { CH.open = false; $('chatov').hidden = true; render(); }
+$('chatClose').addEventListener('click', closeChat);
+$('chatov').addEventListener('click', function (e) { if (e.target === $('chatov')) closeChat(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && CH.open) closeChat(); });
+$('chatSend').addEventListener('click', function () { var t = $('chatIn').value.trim(); if (!t || !state.sendMsg) return; state.sendMsg(chatTargets(CH.name), t); $('chatIn').value = ''; });
+$('chatIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chatSend').click(); } });
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-act="msg"]'); if (b) openChat(b.getAttribute('data-n')); });
+
+/* ---------- invite codes ---------- */
+var CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function genCode() { var a = new Uint8Array(8), out = ''; (window.crypto || window.msCrypto).getRandomValues(a); for (var i = 0; i < 8; i++) out += CODE_CH[a[i] % CODE_CH.length]; return out.slice(0, 4) + '-' + out.slice(4); }
+function siteUrl() { return location.href.replace(/admin\.html.*$/, '').replace(/[?#].*$/, ''); }
+function inviteList() { return Object.keys(state.invites).map(function (k) { var v = state.invites[k] || {}; v.code = k; v.nDev = v.devices ? Object.keys(v.devices).length : 0; return v; }).filter(function (v) { return typeof v.name === 'string'; }).sort(function (a, b) { return (b.created || 0) - (a.created || 0); }); }
+function renderInv() {
+  var box = $('listInv'); if (!box) return; box.textContent = '';
+  var list = inviteList(); $('emptyInv').hidden = list.length > 0;
+  list.forEach(function (v) {
+    var r = el('div', 'invrow'), l = el('div', ''); l.appendChild(el('span', 'nm', v.name)); l.appendChild(document.createTextNode('  ')); l.appendChild(el('code', '', v.code));
+    r.appendChild(l);
+    var st = v.revoked ? el('span', 'pill bad', 'Revoked') : v.nDev ? el('span', 'pill', 'In use on 1 device') : el('span', 'pill warn', 'Not used yet'); r.appendChild(st);
+    var a = el('div', 'acts');
+    [['copy', 'Copy invite message'], ['reset', 'Reset device'], ['revoke', v.revoked ? 'Restore' : 'Revoke'], ['del', 'Delete']].forEach(function (x) { var b = el('button', 'btn sm' + (x[0] === 'del' ? ' danger' : ''), x[1]); b.type = 'button'; b.setAttribute('data-ia', x[0]); b.setAttribute('data-c', v.code); if (x[0] === 'reset' && !v.nDev) b.disabled = true; a.appendChild(b); });
+    r.appendChild(a); box.appendChild(r);
+  });
+}
+$('invForm').addEventListener('submit', function (e) { e.preventDefault(); var n = $('invName').value.replace(/\s+/g, ' ').trim(); if (!n || !state.inv) return; state.inv.create(n); $('invName').value = ''; });
+$('btnInvAll').addEventListener('click', function () {
+  if (!state.inv) return; var have = {}; inviteList().forEach(function (v) { have[v.name.toLowerCase()] = 1; });
+  var todo = people().filter(function (p) { return !have[p.name.toLowerCase()]; });
+  if (!todo.length) { alert('Everyone on the list already has a code.'); return; }
+  if (confirm('Create codes for ' + todo.length + ' people on the list?')) todo.forEach(function (p) { state.inv.create(p.name); });
+});
+$('listInv').addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button[data-ia]'); if (!b || !state.inv) return;
+  var act = b.getAttribute('data-ia'), c = b.getAttribute('data-c'), v = state.invites[c] || {};
+  if (act === 'copy') {
+    var msg = 'Hi ' + v.name + '! Here is your invite to Flight Command Practice.\n\nOpen: ' + siteUrl() + '\nName: ' + v.name + '\nCode: ' + c + '\n\nType your name and the code once. It locks to your device.';
+    var done = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy invite message'; }, 1500); };
+    try { navigator.clipboard.writeText(msg).then(done, function () { window.prompt('Copy this:', msg); }); } catch (er) { window.prompt('Copy this:', msg); }
+  }
+  if (act === 'reset' && confirm('Free this code so ' + v.name + ' can sign in again on a new device?')) state.inv.reset(c);
+  if (act === 'revoke') state.inv.revoke(c, !v.revoked);
+  if (act === 'del' && confirm('Delete the code for ' + v.name + '? They will be locked out.')) state.inv.del(c);
+});
+
 function setTab(t) {
   state.tab = t;
-  [['ov', 'Ov'], ['live', 'Live'], ['all', 'All'], ['fb', 'Fb']].forEach(function (x) { $('pane' + x[1]).hidden = x[0] !== t; $('tab' + x[1]).setAttribute('aria-selected', x[0] === t ? 'true' : 'false'); });
+  [['ov', 'Ov'], ['live', 'Live'], ['all', 'All'], ['inv', 'Inv'], ['fb', 'Fb']].forEach(function (x) { $('pane' + x[1]).hidden = x[0] !== t; $('tab' + x[1]).setAttribute('aria-selected', x[0] === t ? 'true' : 'false'); });
 }
 SUBJ.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('subjF').appendChild(o); });
 document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab'); if (b) setTab(b.getAttribute('data-tab')); });
@@ -371,6 +477,18 @@ $('btnFbCsv').addEventListener('click', function () {
       if (unsubs.length) return;
       unsubs.push(D.onValue(D.ref(db, 'presence'), function (s) { state.presence = s.val() || {}; render(); }, bad));
       unsubs.push(D.onValue(D.ref(db, 'feedback'), function (s) { state.feedback = s.val() || {}; render(); }, bad));
+      unsubs.push(D.onValue(D.ref(db, 'invites'), function (s) { state.invites = s.val() || {}; renderInv(); }, function () { /* invite rules not published yet */ }));
+      state.inv = {
+        create: function (name) {
+          var code = genCode(), n = 0; while (state.invites[code] && n++ < 20) code = genCode();
+          D.set(D.ref(db, 'invites/' + code), { name: name, created: D.serverTimestamp() }).catch(function () { say('Could not create the code. Publish the new database rules first.', true); });
+        },
+        reset: function (c) { D.remove(D.ref(db, 'invites/' + c + '/devices')); },
+        revoke: function (c, on) { D.update(D.ref(db, 'invites/' + c), { revoked: on ? true : null }); },
+        del: function (c) { D.remove(D.ref(db, 'invites/' + c)); }
+      };
+      unsubs.push(D.onValue(D.ref(db, 'chat'), function (s) { state.chat = s.val() || {}; render(); renderChat(); }, function () { /* chat rules not published yet */ }));
+      state.sendMsg = function (keys, text) { keys.forEach(function (k) { D.push(D.ref(db, 'chat/' + k), { from: 'admin', text: String(text).slice(0, 500), at: D.serverTimestamp() }).catch(function () { say('Could not send. Publish the new database rules first.', true); }); }); };
       tick = setInterval(render, 15000);
     }
     Au.onAuthStateChanged(auth, show);
