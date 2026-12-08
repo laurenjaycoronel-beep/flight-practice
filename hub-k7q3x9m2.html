@@ -225,15 +225,24 @@ state.checkAlerts = function (a) { return checkAlerts(a); };
 state.render = function () { render(); };
 window.__admin = state;
 
+var OBS = {}; try { OBS = JSON.parse(localStorage.getItem('hub-obs') || '{}') || {}; } catch (e) { OBS = {}; }
 function people() {
-  var now = Date.now(), rows = [];
+  var now = Date.now(), rows = [], obsDirty = false;
   Object.keys(state.presence).forEach(function (k) {
     var r = state.presence[k]; if (!r || typeof r.name !== 'string') return;
     var last = typeof r.last === 'number' ? r.last : 0, live = r.online === true && now - last < (r.away === true ? AWAY_FRESH : FRESH);
     if (live && typeof r.act === 'number' && r.act > 0 && now - r.act > 900000) live = false;
-    if (live && r.away === true) { var since = typeof r.awaySince === 'number' ? r.awaySince : (awayFirst[k] || (awayFirst[k] = now)); if (now - since > AWAY_MAX) live = false; } else { delete awayFirst[k]; }
-    rows.push({ k: k, name: r.name, where: r.where || '', last: (typeof r.act === 'number' && r.act > 0 && r.act < last ? r.act : last), first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
+    var noAct = typeof r.act !== 'number';
+    if (noAct) {
+      if (r.online === true && r.away !== true && now - last < FRESH) { OBS[k] = now; obsDirty = true; }
+      else if (r.away === true && !OBS[k]) { OBS[k] = now; obsDirty = true; }
+    }
+    if (live && r.away === true) { var since = typeof r.awaySince === 'number' ? r.awaySince : (OBS[k] || now); if (now - since > AWAY_MAX) live = false; }
+    var seen = typeof r.act === 'number' && r.act > 0 && r.act < last ? r.act : last;
+    if (noAct && OBS[k] && (r.away === true || r.online !== true)) seen = Math.min(seen, OBS[k]);
+    rows.push({ k: k, name: r.name, where: r.where || '', last: seen, first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
   });
+  if (obsDirty) { try { localStorage.setItem('hub-obs', JSON.stringify(OBS)); } catch (e) {} }
   return mergeByName(rows, now);
 }
 /* The same person can show up more than once (browser + installed app, cleared data, a second phone). Devices are merged by name. */
