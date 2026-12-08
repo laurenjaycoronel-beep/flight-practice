@@ -182,7 +182,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 <script type="module">
 var $ = function (id) { return document.getElementById(id); };
 var cfg = window.FC_FIREBASE, ADMIN = String(window.FC_ADMIN_EMAIL || '').toLowerCase(), SUBJ = window.FC_SUBJECTS || [];
-var FRESH = 180000, DAY = 86400000, TNAME = {}, TSUBJ = {};
+var FRESH = 180000, AWAY_FRESH = 90000, DAY = 86400000, TNAME = {}, TSUBJ = {};
 SUBJ.forEach(function (s) { Object.keys(s.ids).forEach(function (t) { TNAME[t] = s.ids[t]; TSUBJ[t] = s; }); });
 function say(t, bad) { $('status').textContent = t; $('status').className = bad ? 'err' : 'msg'; }
 function ago(ms) {
@@ -208,7 +208,7 @@ function people() {
   var now = Date.now(), rows = [];
   Object.keys(state.presence).forEach(function (k) {
     var r = state.presence[k]; if (!r || typeof r.name !== 'string') return;
-    var last = typeof r.last === 'number' ? r.last : 0, live = r.online === true && now - last < FRESH;
+    var last = typeof r.last === 'number' ? r.last : 0, live = r.online === true && now - last < (r.away === true ? AWAY_FRESH : FRESH);
     rows.push({ k: k, name: r.name, where: r.where || '', last: last, first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
   });
   return mergeByName(rows, now);
