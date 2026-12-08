@@ -424,7 +424,7 @@ $('listInv').addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('button[data-ia]'); if (!b || !state.inv) return;
   var act = b.getAttribute('data-ia'), c = b.getAttribute('data-c'), v = state.invites[c] || {};
   if (act === 'copy') {
-    var msg = 'Hi ' + v.name + '! Here is your invite to Flight Command Practice.\n\nOpen: ' + siteUrl() + '\nName: ' + v.name + '\nCode: ' + c + '\n\nType your name and the code once. It locks to your device.';
+    var msg = 'Hi ' + v.name + '! Here is your invite to Tourism Reviewer Hub.\n\nOpen: ' + siteUrl() + '\nName: ' + v.name + '\nCode: ' + c + '\n\nType your name and the code once. It locks to your device.';
     var done = function () { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy invite message'; }, 1500); };
     try { navigator.clipboard.writeText(msg).then(done, function () { window.prompt('Copy this:', msg); }); } catch (er) { window.prompt('Copy this:', msg); }
   }
