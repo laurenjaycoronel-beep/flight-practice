@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261208-180000">
+<meta name="fc-build" content="20261208-190000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -4968,10 +4968,12 @@ window.fcChat = (function () {
     function visible() { return document.visibilityState !== 'hidden'; }
     function num(k) { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } }
     var awaySince = 0;
+    var lastAct = Date.now();
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
     function beat(first) {
       var n = name(); if (!n) return;
       if (!visible()) { if (!awaySince) awaySince = Date.now(); } else awaySince = 0;
-      var data = { awaySince: awaySince || null, name: n, online: true, away: !visible(), where: where(), last: D.serverTimestamp(), visits: num('fc-visits'), first: num('fc-first') || Date.now() };
+      var data = { act: lastAct, awaySince: awaySince || null, name: n, online: true, away: !visible(), where: where(), last: D.serverTimestamp(), visits: num('fc-visits'), first: num('fc-first') || Date.now() };
       try { var pr = window.fcProgress ? window.fcProgress() : null; if (pr && Object.keys(pr).length) data.prog = pr; } catch (e) {}
       (first ? D.set(me, data) : D.update(me, data)).catch(function () {});
     }

@@ -209,8 +209,9 @@ function people() {
   Object.keys(state.presence).forEach(function (k) {
     var r = state.presence[k]; if (!r || typeof r.name !== 'string') return;
     var last = typeof r.last === 'number' ? r.last : 0, live = r.online === true && now - last < (r.away === true ? AWAY_FRESH : FRESH);
+    if (live && typeof r.act === 'number' && r.act > 0 && now - r.act > 900000) live = false;
     if (live && r.away === true) { var since = typeof r.awaySince === 'number' ? r.awaySince : (awayFirst[k] || (awayFirst[k] = now)); if (now - since > AWAY_MAX) live = false; } else { delete awayFirst[k]; }
-    rows.push({ k: k, name: r.name, where: r.where || '', last: last, first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
+    rows.push({ k: k, name: r.name, where: r.where || '', last: (typeof r.act === 'number' && r.act > 0 && r.act < last ? r.act : last), first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
   });
   return mergeByName(rows, now);
 }
