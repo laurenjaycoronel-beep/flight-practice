@@ -222,6 +222,7 @@ function download(name, rows) {
 }
 var state = { presence: {}, feedback: {}, chat: {}, invites: {}, inv: null, sendMsg: null, tab: 'ov', open: {} };
 state.checkAlerts = function (a) { return checkAlerts(a); };
+state.render = function () { render(); };
 window.__admin = state;
 
 function people() {
@@ -280,6 +281,7 @@ function personRow(p, now) {
   else meta.appendChild(el('span', '', 'No answers yet'));
   if (p.idle) meta.appendChild(el('span', '', 'inactive'));
   var mb = el('button', 'btn sm', 'Message'); mb.type = 'button'; mb.setAttribute('data-act', 'msg'); mb.setAttribute('data-n', p.name.toLowerCase()); var un = chatUnread(p.name.toLowerCase()); if (un) mb.appendChild(el('span', 'msgdot', String(un))); meta.appendChild(mb);
+  var mu = isMuted(p.name), mt = el('button', 'btn sm', mu ? 'Muted' : 'Mute alerts'); mt.type = 'button'; mt.setAttribute('data-act', 'mute'); mt.setAttribute('data-n', p.name.toLowerCase()); mt.setAttribute('aria-pressed', mu ? 'true' : 'false'); mt.title = mu ? 'Alerts for this person are off. Tap to turn them on.' : 'Stop alerts when this person uses the site'; if (mu) mt.style.opacity = '0.6'; meta.appendChild(mt);
   li.appendChild(meta);
   var det = el('div', 'det');
   var gs = groupProg(p);
@@ -502,6 +504,15 @@ function notify(title, body) {
   if (o.topic) { try { fetch('https://ntfy.sh/' + encodeURIComponent(o.topic.trim()), { method: 'POST', body: title + ': ' + body, headers: { Title: 'Tourism Reviewer Hub' } }).catch(function () {}); done = true; } catch (e) {} }
   return done;
 }
+function mutedList() { return String(alLoad().ignore || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean); }
+function isMuted(name) { return mutedList().indexOf(String(name).toLowerCase()) >= 0; }
+function toggleMute(name) {
+  var n = String(name).toLowerCase(), l = mutedList(), i = l.indexOf(n);
+  if (i >= 0) l.splice(i, 1); else l.push(n);
+  var o = alLoad(); o.ignore = l.join(', '); alSave(o);
+  try { $('alIgnore').value = o.ignore; } catch (e) {}
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-act="mute"]'); if (!b) return; toggleMute(b.getAttribute('data-n')); render(); });
 function checkAlerts(all) {
   var o = alLoad(), cur = {}, now = Date.now();
   all.forEach(function (p) { cur[p.name.toLowerCase()] = p.status; });
