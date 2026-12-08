@@ -1,5 +1,5 @@
 /* Flight Command Practice: offline support (v5).
-   The page tries the network first (up to 3 seconds) so people always get the newest version; with no signal or a slow one it opens the saved copy.
+   The page tries the network first (up to 2 seconds) so people always get the newest version; with no signal or a slow one it opens the saved copy.
    If a newer version arrives later, the open page is told so it can offer a Reload button.
    Other files from this site and the fonts: saved on first use, refreshed in the background. */
 var CACHE = 'fc-offline-v5';
@@ -40,7 +40,7 @@ self.addEventListener('fetch', function (e) {
       var net = fetch(url, { cache: 'no-cache' }).then(function (r) { if (!(r && r.ok)) throw new Error('bad'); c.put('index.html', r.clone()); return r; });
       var quiet = net.then(function (r) { return r; }, function () { return null; });
       e.waitUntil(quiet);
-      var wait = new Promise(function (res) { setTimeout(function () { res(null); }, 3000); });
+      var wait = new Promise(function (res) { setTimeout(function () { res(null); }, 2000); });
       return Promise.race([quiet, wait]).then(function (r) {
         if (r) return r;
         return c.match('index.html').then(function (hit) {
