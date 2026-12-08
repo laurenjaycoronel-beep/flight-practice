@@ -201,7 +201,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 <script type="module">
 var $ = function (id) { return document.getElementById(id); };
 var cfg = window.FC_FIREBASE, ADMIN = String(window.FC_ADMIN_EMAIL || '').toLowerCase(), SUBJ = window.FC_SUBJECTS || [];
-var FRESH = 180000, AWAY_FRESH = 90000, AWAY_MAX = 300000, awayFirst = {}, DAY = 86400000, TNAME = {}, TSUBJ = {};
+var FRESH = 180000, AWAY_FRESH = 90000, AWAY_MAX = 300000, HOLD_MS = 45000, HOLD = {}, awayFirst = {}, DAY = 86400000, TNAME = {}, TSUBJ = {};
 SUBJ.forEach(function (s) { Object.keys(s.ids).forEach(function (t) { TNAME[t] = s.ids[t]; TSUBJ[t] = s; }); });
 function say(t, bad) { $('status').textContent = t; $('status').className = bad ? 'err' : 'msg'; }
 function ago(ms) {
@@ -240,7 +240,11 @@ function people() {
     if (live && r.away === true) { var since = typeof r.awaySince === 'number' ? r.awaySince : (OBS[k] || now); if (now - since > AWAY_MAX) live = false; }
     var seen = typeof r.act === 'number' && r.act > 0 && r.act < last ? r.act : last;
     if (noAct && OBS[k] && (r.away === true || r.online !== true)) seen = Math.min(seen, OBS[k]);
-    rows.push({ k: k, name: r.name, where: r.where || '', last: seen, first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: live ? (r.away === true ? 'away' : 'on') : 'off' });
+    var st = live ? (r.away === true ? 'away' : 'on') : 'off';
+    /* short connection drops (bad wifi / data) flip online:false for a few seconds: keep the last live status for HOLD_MS so the list does not flicker */
+    if (st !== 'off') HOLD[k] = { st: st, t: now };
+    else if (r.online === false && HOLD[k] && now - HOLD[k].t < HOLD_MS) st = HOLD[k].st;
+    rows.push({ k: k, name: r.name, where: r.where || '', last: seen, first: r.first || 0, visits: r.visits | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: st });
   });
   if (obsDirty) { try { localStorage.setItem('hub-obs', JSON.stringify(OBS)); } catch (e) {} }
   return mergeByName(rows, now);
