@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261208-190000">
+<meta name="fc-build" content="20261208-210000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -764,6 +764,7 @@ kbd { font: inherit; font-size: 0.78rem; font-weight: 600; min-width: 24px; text
 .exgrid table { width: 100%; border-collapse: collapse; font-size: 0.8rem; line-height: 1.3; table-layout: fixed; }
 .exgrid th, .exgrid td { border: 1px solid var(--line); padding: 6px 2px; text-align: center; vertical-align: middle; font-family: inherit; white-space: normal; word-break: normal; overflow-wrap: normal; font-size: 0.62rem; letter-spacing: -0.01em; }
 .exgrid td.st { font-size: 0.8rem; overflow-wrap: anywhere; }
+@media (min-width: 600px) { .exgrid th, .exgrid td { font-size: 0.85rem; padding: 8px 6px; letter-spacing: 0; } .exgrid td.st { font-size: 0.95rem; } }
 .exgrid th { background: var(--surface); font-weight: 700; }
 .exgrid td.st, .exgrid th.st { text-align: left; width: 34%; }
 .exgrid td.okc, .exgrid th.okc { background: var(--good-bg); }
@@ -1809,7 +1810,7 @@ var TLD = {
 'Topic 4: coming soon': 'Topic 4: malapit na',
 'Not available yet. Check back later.': 'Hindi pa available. Bumalik ulit mamaya.',
 'Send feedback': 'Magpadala ng feedback',
-'Your reviewer for tourism class: Amadeus, Laws, Tour and Travel, and IT Era.': 'Practice ng mga command para sa mga aralin sa flight. Pagta-type lang ito; walang totoong flight data.',
+'Your reviewer for tourism class: Amadeus, Laws, Tour and Travel, and IT Era.': 'Reviewer mo sa tourism class: Amadeus, Laws, Tour and Travel, at IT Era.',
 'Answered': 'Nasagot',
 'Accuracy': 'Katumpakan',
 'What to practice': 'Anong pagpapraktisan',
@@ -4483,6 +4484,7 @@ $('btnFeedback').hidden = !window.FC_FIREBASE;
 if (gateNeeded()) openGate(false);
 renderHome();
 $('appTitle').textContent = CUR.title;
+try { var c = CUR; $('appSub').textContent = (courseMode(c) === 'legal' || courseMode(c) === 'tour' || courseMode(c) === 'it') ? L('Review questions and flashcards from your reviewer.', 'Review questions at flashcards mula sa reviewer mo.') : courseMode(c) === 'lecture' ? L('Review questions and flashcards from your lecture slides.', 'Review questions at flashcards mula sa lecture slides mo.') : L('Your reviewer for tourism class: Amadeus, Laws, Tour and Travel, and IT Era.', 'Reviewer mo sa tourism class: Amadeus, Laws, Tour and Travel, at IT Era.'); } catch (e) {}
 (function () {
   var m = (location.hash || '').match(/^#topic-(\w+)$/);
   if (m && COURSE.filter(function (x) { return x.id === m[1] && x.ready; })[0]) placeInd(true);
@@ -4804,6 +4806,16 @@ function syncNet(initial) {
 var MY_BUILD = ((document.querySelector('meta[name="fc-build"]') || {}).content) || '';
 var updBar = document.createElement('div'); updBar.className = 'instbar updbar'; updBar.hidden = true; updBar.setAttribute('role', 'status'); document.body.appendChild(updBar);
 var updShown = false, updOv = null;
+function hardReload() {
+  var done = false, go = function () { if (done) return; done = true; location.reload(); };
+  setTimeout(go, 2500);
+  try {
+    var jobs = [];
+    if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+    Promise.all(jobs).then(go, go);
+  } catch (e) { go(); }
+}
 function showUpd() {
   if (updShown) return;
   var c = document.body.classList; if (c.contains('gateopen') || c.contains('touropen') || c.contains('modeopen') || c.contains('examopen')) { setTimeout(showUpd, 4000); return; }
@@ -4812,7 +4824,7 @@ function showUpd() {
   updOv.innerHTML = '<div class="updcard"><h2 id="updT">' + L('Update required', 'Kailangan ang update') + '</h2><p>' + L('A new version is ready. Refresh to keep using the site with the latest questions and fixes. Your progress is saved.', 'May bagong version na. I-refresh para magamit ang pinakabagong tanong at ayos. Naka-save ang progress mo.') + '</p><button class="btn primary" type="button" id="updGo">' + L('Refresh now', 'I-refresh na') + '</button></div>';
   document.body.appendChild(updOv);
   try { wrapEl().inert = true; } catch (e) {}
-  document.getElementById('updGo').addEventListener('click', function () { try { saveMisses(); } catch (er) {} location.reload(); });
+  document.getElementById('updGo').addEventListener('click', function () { try { saveMisses(); } catch (er) {} hardReload(); });
   setTimeout(function () { try { document.getElementById('updGo').focus(); } catch (e) {} }, 60);
 }
 if ('serviceWorker' in navigator) {
@@ -4989,6 +5001,12 @@ window.fcChat = (function () {
     }
 
     try {
+      D.onValue(D.ref(db, 'config/forceRefresh'), function (snap) {
+        var v = snap.val(), at = v && typeof v.at === 'number' ? v.at : 0, seen = null;
+        try { seen = localStorage.getItem('fc-force-seen'); } catch (e) {}
+        if (seen === null) { try { localStorage.setItem('fc-force-seen', String(at)); } catch (e) {} return; }
+        if (at > +seen) { try { localStorage.setItem('fc-force-seen', String(at)); } catch (e) {} showUpd(); }
+      }, function () {});
       var chatRef = D.ref(db, 'chat/' + cu.uid);
       D.onValue(chatRef, function (snap) {
         var v = snap.val() || {}, list = Object.keys(v).map(function (k) { var m = v[k] || {}; return { from: m.from === 'admin' ? 'admin' : 'user', text: String(m.text || '').slice(0, 500), at: typeof m.at === 'number' ? m.at : Date.now() }; }).filter(function (m) { return m.text; });
