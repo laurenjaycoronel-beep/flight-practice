@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<title>Admin</title>
+<title>Hub Admin</title>
+<link rel="manifest" href="hub-manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1a1d24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hub Admin">
 <script>
 /* ===== SETTINGS ===== */
 window.FC_FIREBASE = {
@@ -138,6 +143,7 @@ ul { list-style: none; margin: 0; padding: 0; }
       <button class="tab" role="tab" id="tabLive" aria-selected="false" data-tab="live">Live</button>
       <button class="tab" role="tab" id="tabAll" aria-selected="false" data-tab="all">People</button>
       <button class="tab" role="tab" id="tabInv" aria-selected="false" data-tab="inv">Invites</button>
+      <button class="tab" role="tab" id="tabTools" aria-selected="false" data-tab="tools">Tools</button>
       <button class="tab" role="tab" id="tabFb" aria-selected="false" data-tab="fb">Feedback <span class="badge" id="fbBadge" hidden>0</span></button>
     </div>
     <section id="paneOv" role="tabpanel" style="display:flex;flex-direction:column;gap:16px">
@@ -151,6 +157,19 @@ ul { list-style: none; margin: 0; padding: 0; }
     <section class="card" id="paneLive" role="tabpanel" hidden>
       <div class="lbl">Online now</div><ul id="listOn"></ul><p class="empty" id="emptyOn">Nobody is online right now.</p>
       <div class="lbl" style="margin-top:14px">Away (tab in the background)</div><ul id="listAway"></ul><p class="empty" id="emptyAway">Nobody is away.</p>
+    </section>
+    <section class="card" id="paneTools" role="tabpanel" hidden>
+      <h2>Phone alerts</h2>
+      <p class="sub" style="margin:-6px 0 10px">Get a notification when someone starts using the site. This works while this page is open (in a tab, or installed as an app).</p>
+      <label class="row" style="gap:8px"><input type="checkbox" id="alOn"> <span>Alert me when someone starts using the site</span></label>
+      <div class="tool" style="margin-top:10px"><input type="text" id="alIgnore" placeholder="Names to ignore, separated by commas (e.g. jay, admin)" aria-label="Names to ignore"></div>
+      <div class="tool"><input type="text" id="alTopic" placeholder="ntfy topic for your phone (optional, a long private word)" aria-label="ntfy topic"></div>
+      <p class="sub" style="margin:0 0 8px">For alerts that buzz a locked phone, install the free ntfy app, subscribe to the same topic, and keep this page open on your computer.</p>
+      <div class="tool"><button class="btn" type="button" id="alTest">Send a test alert</button><span class="lbl" id="alMsg"></span></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <h2>Force refresh</h2>
+      <p class="sub" style="margin:-6px 0 10px">Makes every copy of the site that is open (and updated to the latest version) ask the person to refresh now.</p>
+      <div class="tool"><button class="btn danger" type="button" id="btnForce">Force refresh everyone</button><span class="lbl" id="forceMsg"></span></div>
     </section>
     <section class="card" id="paneAll" role="tabpanel" hidden>
       <div class="tool">
@@ -202,6 +221,7 @@ function download(name, rows) {
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 var state = { presence: {}, feedback: {}, chat: {}, invites: {}, inv: null, sendMsg: null, tab: 'ov', open: {} };
+state.checkAlerts = function (a) { return checkAlerts(a); };
 window.__admin = state;
 
 function people() {
@@ -321,6 +341,7 @@ function feedbackList() {
 function render() {
   try { renderInv(); } catch (e) {}
   var now = Date.now(), all = people(), sod = new Date(); sod.setHours(0, 0, 0, 0);
+  try { checkAlerts(all); } catch (e) {}
   var on = all.filter(function (p) { return p.status === 'on'; }), away = all.filter(function (p) { return p.status === 'away'; });
   $('nOnline').textContent = on.length; $('nAway').textContent = away.length; $('nTotal').textContent = all.length;
   $('nToday').textContent = all.filter(function (p) { return p.last >= sod.getTime() || p.status !== 'off'; }).length;
@@ -437,7 +458,7 @@ $('listInv').addEventListener('click', function (e) {
 
 function setTab(t) {
   state.tab = t;
-  [['ov', 'Ov'], ['live', 'Live'], ['all', 'All'], ['inv', 'Inv'], ['fb', 'Fb']].forEach(function (x) { $('pane' + x[1]).hidden = x[0] !== t; $('tab' + x[1]).setAttribute('aria-selected', x[0] === t ? 'true' : 'false'); });
+  [['ov', 'Ov'], ['live', 'Live'], ['all', 'All'], ['inv', 'Inv'], ['tools', 'Tools'], ['fb', 'Fb']].forEach(function (x) { $('pane' + x[1]).hidden = x[0] !== t; $('tab' + x[1]).setAttribute('aria-selected', x[0] === t ? 'true' : 'false'); });
 }
 SUBJ.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('subjF').appendChild(o); });
 document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab'); if (b) setTab(b.getAttribute('data-tab')); });
@@ -463,6 +484,56 @@ $('btnFbCsv').addEventListener('click', function () {
   feedbackList().forEach(function (f) { rows.push([f.at ? new Date(f.at).toISOString() : '', f.name || '', f.rating || '', f.where || '', f.msg, f.read ? 'yes' : 'no']); });
   download('feedback.csv', rows);
 });
+
+/* ---- phone alerts ---- */
+var ALK = 'hub-alerts', prevSt = null, lastAl = {};
+function alLoad() { try { return Object.assign({ on: false, ignore: 'admin', topic: '' }, JSON.parse(localStorage.getItem(ALK) || '{}')); } catch (e) { return { on: false, ignore: 'admin', topic: '' }; } }
+function alSave(o) { try { localStorage.setItem(ALK, JSON.stringify(o)); } catch (e) {} }
+function alSay(t) { $('alMsg').textContent = t; }
+function notify(title, body) {
+  var o = alLoad(), done = false;
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      var show = function (reg) { if (reg && reg.showNotification) reg.showNotification(title, { body: body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'hub-use', renotify: true, data: { url: location.pathname.split('/').pop() || './' } }); else new Notification(title, { body: body, icon: 'icon-192.png' }); };
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(show, function () { show(null); }); else show(null);
+      done = true;
+    }
+  } catch (e) {}
+  if (o.topic) { try { fetch('https://ntfy.sh/' + encodeURIComponent(o.topic.trim()), { method: 'POST', body: title + ': ' + body, headers: { Title: 'Tourism Reviewer Hub' } }).catch(function () {}); done = true; } catch (e) {} }
+  return done;
+}
+function checkAlerts(all) {
+  var o = alLoad(), cur = {}, now = Date.now();
+  all.forEach(function (p) { cur[p.name.toLowerCase()] = p.status; });
+  if (prevSt === null) { prevSt = cur; return; }
+  if (o.on) {
+    var skip = String(o.ignore || '').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    all.forEach(function (p) {
+      var n = p.name.toLowerCase();
+      if (p.status !== 'on' || prevSt[n] === 'on' || skip.indexOf(n) >= 0) return;
+      if (lastAl[n] && now - lastAl[n] < 600000) return;
+      lastAl[n] = now;
+      notify(p.name + ' is using the site', (p.where ? p.where : 'Just opened it') + (prevSt[n] === undefined ? ' (first time)' : ''));
+    });
+  }
+  prevSt = cur;
+}
+(function () {
+  var o = alLoad(); $('alOn').checked = !!o.on; $('alIgnore').value = o.ignore || ''; $('alTopic').value = o.topic || '';
+  function save() { var n = alLoad(); n.on = $('alOn').checked; n.ignore = $('alIgnore').value; n.topic = $('alTopic').value.trim(); alSave(n); }
+  $('alOn').addEventListener('change', function () {
+    save();
+    if ($('alOn').checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(function (r) { alSay(r === 'granted' ? 'Notifications are on.' : 'Notifications are blocked in this browser. The ntfy topic still works.'); });
+    else alSay($('alOn').checked ? 'Alerts are on.' : 'Alerts are off.');
+  });
+  $('alIgnore').addEventListener('change', save); $('alTopic').addEventListener('change', save);
+  $('alTest').addEventListener('click', function () {
+    save();
+    if ('Notification' in window && Notification.permission === 'default') { Notification.requestPermission().then(function () { alSay(notify('Test alert', 'This is how alerts will look.') ? 'Test sent.' : 'Nothing to send to: allow notifications or add an ntfy topic.'); }); return; }
+    alSay(notify('Test alert', 'This is how alerts will look.') ? 'Test sent.' : 'Nothing to send to: allow notifications or add an ntfy topic.');
+  });
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+})();
 
 (async function () {
   if (!cfg) { say('Not set up yet: paste the Firebase config at the top of this file.', true); $('btnIn').hidden = true; return; }
@@ -491,9 +562,15 @@ $('btnFbCsv').addEventListener('click', function () {
       };
       unsubs.push(D.onValue(D.ref(db, 'chat'), function (s) { state.chat = s.val() || {}; render(); renderChat(); }, function () { /* chat rules not published yet */ }));
       state.sendMsg = function (keys, text) { keys.forEach(function (k) { D.push(D.ref(db, 'chat/' + k), { from: 'admin', text: String(text).slice(0, 500), at: D.serverTimestamp() }).catch(function () { say('Could not send. Publish the new database rules first.', true); }); }); };
+      state.force = function () { return D.set(D.ref(db, 'config/forceRefresh'), { at: Date.now() }); };
       tick = setInterval(render, 15000);
     }
     Au.onAuthStateChanged(auth, show);
+    $('btnForce').onclick = function () {
+      if (!confirm('Ask everyone who has the site open to refresh now?')) return;
+      if (!state.force) return;
+      state.force().then(function () { $('forceMsg').textContent = 'Sent. Open copies will show "Refresh now".'; }).catch(function () { $('forceMsg').textContent = 'Could not send. Publish the new database rules first.'; });
+    };
     $('btnIn').onclick = function () { say('Opening Google sign-in…'); Au.signInWithPopup(auth, new Au.GoogleAuthProvider()).catch(function (e) { say('Sign-in failed: ' + (e && e.code || e), true); }); };
     $('btnOut').onclick = function () { Au.signOut(auth); say('Signed out.'); };
     $('btnClear').onclick = function () {

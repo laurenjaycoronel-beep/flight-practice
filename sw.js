@@ -1,8 +1,8 @@
-/* Flight Command Practice: offline support (v4).
-   The page opens instantly from the saved copy (even with no signal), then checks for a newer one in the background.
-   If a newer version arrived, the open page is told so it can offer a Reload button.
+/* Flight Command Practice: offline support (v5).
+   The page tries the network first (up to 3 seconds) so people always get the newest version; with no signal or a slow one it opens the saved copy.
+   If a newer version arrives later, the open page is told so it can offer a Reload button.
    Other files from this site and the fonts: saved on first use, refreshed in the background. */
-var CACHE = 'fc-offline-v4';
+var CACHE = 'fc-offline-v5';
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
@@ -36,11 +36,17 @@ self.addEventListener('fetch', function (e) {
   var isApp = /\/(index\.html)?$/.test(u.pathname);
   if (req.mode === 'navigate' && u.origin === location.origin && isApp) {
     e.respondWith(caches.open(CACHE).then(function (c) {
-      return c.match('index.html').then(function (hit) {
-        var bg = refreshPage(c, new URL('index.html', self.registration.scope).href).catch(function () {});
-        e.waitUntil(bg);
-        if (hit) return hit;
-        return fetch(req).catch(function () { return caches.match('./'); });
+      var url = new URL('index.html', self.registration.scope).href;
+      var net = fetch(url, { cache: 'no-cache' }).then(function (r) { if (!(r && r.ok)) throw new Error('bad'); c.put('index.html', r.clone()); return r; });
+      var quiet = net.then(function (r) { return r; }, function () { return null; });
+      e.waitUntil(quiet);
+      var wait = new Promise(function (res) { setTimeout(function () { res(null); }, 3000); });
+      return Promise.race([quiet, wait]).then(function (r) {
+        if (r) return r;
+        return c.match('index.html').then(function (hit) {
+          if (hit) return hit;
+          return quiet.then(function (r2) { return r2 || caches.match('./') || fetch(req); });
+        });
       });
     }));
     return;
@@ -59,4 +65,13 @@ self.addEventListener('message', function (e) {
   if (!e.data || e.data.type !== 'check') return;
   var src = e.source;
   e.waitUntil(caches.open(CACHE).then(function (c) { return refreshPage(c, 'index.html', src); }).catch(function () { return tell({ type: 'fc-build', build: '', checked: true, failed: true }, src); }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if (cs[i].url.indexOf(target.replace(/^\.\//, '')) >= 0 && 'focus' in cs[i]) return cs[i].focus(); }
+    return self.clients.openWindow(target);
+  }));
 });
