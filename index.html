@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261210-110000">
+<meta name="fc-build" content="20261210-120000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -140,6 +140,34 @@ body.gatefirst .wrap { visibility: hidden; }
 .sheet ul.notes ul.subl { margin: 6px 0 2px; padding-left: 20px; list-style: disc; }
 .sheet ul.notes ul.subl li { margin: 3px 0; }
 .sheet ul.notes ul.subl ul.subl { list-style: circle; margin-top: 4px; }
+.ltrbox { margin: 8px 0 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px 14px 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ltrbox h3 { margin: 0 0 4px; font-size: 1rem; }
+.ltrbox .ltrsub { margin: 0 0 10px; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+.ltrtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.ltrtabs button { font: inherit; font-size: .8rem; padding: 6px 12px; min-height: 34px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.ltrtabs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.lpart { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 14px; margin: 0 0 10px; transition: opacity .2s; }
+.ltrbox[data-focus]:not([data-focus="all"]) .lpart:not([data-p]) { opacity: 1; }
+.ltrbox[data-focus="open"] .lpart:not([data-p="open"]), .ltrbox[data-focus="salut"] .lpart:not([data-p="salut"]), .ltrbox[data-focus="body"] .lpart:not([data-p="body"]), .ltrbox[data-focus="close"] .lpart:not([data-p="close"]) { opacity: .28; }
+.lpart .ltag { align-self: start; font-weight: 600; font-size: .78rem; line-height: 1.25; padding: 7px 9px; border-radius: 8px; }
+.lpart .ltag small { display: block; font-weight: 400; font-size: .72rem; margin-top: 2px; opacity: .9; }
+.lpart .lbody { border-left: 3px solid var(--lc); padding: 2px 0 2px 12px; font-size: .92rem; line-height: 1.55; min-width: 0; overflow-wrap: anywhere; }
+.lpart .ltag { background: color-mix(in srgb, var(--lc) 16%, transparent); color: var(--ink); border: 1px solid color-mix(in srgb, var(--lc) 45%, transparent); }
+.lpart[data-p="open"] { --lc: var(--accent); }
+.lpart[data-p="salut"] { --lc: var(--good); }
+.lpart[data-p="body"] { --lc: #b7791f; }
+.lpart[data-p="close"] { --lc: var(--bad); }
+.lpart .lbody p { margin: 0; }
+.lpart .lbody .note { color: var(--muted); font-size: .8rem; }
+.lpart .lbody .pn { display: block; margin: 8px 0 2px; font-size: .74rem; font-weight: 600; color: var(--muted); text-transform: none; }
+.lpart .lbody .pn:first-child { margin-top: 0; }
+.lgap { display: inline-block; margin: 6px 0; padding: 2px 9px; font-size: .72rem; color: var(--muted); border: 1px dashed var(--muted); border-radius: 6px; }
+.lpunct { font-weight: 700; color: var(--lc); background: color-mix(in srgb, var(--lc) 18%, transparent); border-radius: 3px; padding: 0 3px; }
+.lsig { margin: 6px 0; padding: 8px 10px; border: 1px dashed var(--muted); border-radius: 8px; color: var(--muted); font-size: .78rem; }
+.ltrfoot { margin: 6px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+@media (max-width: 560px) { .lpart { grid-template-columns: minmax(0, 1fr); gap: 6px 0; } .lpart .ltag { justify-self: start; } .lpart .ltag small { display: inline; margin-left: 6px; } }
+@media print { .ltrtabs { display: none; } .ltrbox[data-focus] .lpart { opacity: 1 !important; } }
+
 .sheet ul.notes b { font-weight: 700; color: var(--accent); }
 .mcards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 @media (max-width: 520px) { .mcards { grid-template-columns: 1fr; } }
@@ -1679,8 +1707,25 @@ function lecBold(t, lg) {
   out += esc(rest.slice(last));
   return head + out.replace(/<\/b>(\s*)<b>/g, '$1');
 }
+
+function commLetter() {
+  var P = function (c, t, s, body) { return '<div class="lpart" data-p="' + c + '"><div class="ltag">' + t + '<small>' + s + '</small></div><div class="lbody">' + body + '</div></div>'; };
+  var gap = function (n) { return '<span class="lgap">' + n + '</span>'; };
+  return '<div class="ltrbox" data-focus="all"><h3>Sample letter: see every part in place</h3><p class="ltrsub">The request letter from your Lesson 2 PDF, laid out the way it is written. Tap a part to highlight it.</p>' +
+    '<div class="ltrtabs" role="group" aria-label="Highlight a part"><button type="button" data-lf="all" aria-pressed="true">All parts</button><button type="button" data-lf="open" aria-pressed="false">Opening</button><button type="button" data-lf="salut" aria-pressed="false">Salutation</button><button type="button" data-lf="body" aria-pressed="false">Body</button><button type="button" data-lf="close" aria-pressed="false">Closing</button></div>' +
+    P('open', '1. Opening', 'sender, date, receiver', '<p>Adrian Poul T. Blando <span class="note">(sender)</span></p><p>August 07, 2025 <span class="note">(full date)</span></p>' + gap('1 blank line') + '<p>Rachelle G. Lopez-Maglalang <span class="note">(receiver)</span></p><p>Faculty, BA Communication</p><p>National University – Clark</p>') +
+    P('salut', '2. Salutation', 'Dear + title + last name + colon', '<p>Dear Professor Lopez-Maglalang<span class="lpunct">:</span></p>') +
+    P('body', '3. Body', 'intro, details, call to action', '<span class="pn">Paragraph 1 · Introduction: who you are and the purpose</span><p>I am writing to formally request additional instructional materials and teaching resources for the upcoming academic quarter. As we continue to enhance the quality of our instruction, it is essential that our classrooms are equipped with updated and engaging materials to support student learning. Specifically, I am requesting digital and printed resources for our Grade 7 and Grade 8 Mandarin classes, including workbooks, visual aids, and interactive learning tools.</p>' + gap('1 blank line') + '<span class="pn">Paragraph 2 · Supporting details</span><p>The availability of these resources will greatly improve lesson delivery, help address the varying proficiency levels of our students, and promote a more interactive learning environment. In addition, I would like to inquire about any upcoming professional development opportunities related to technology integration in language teaching, as this would allow me to strengthen my instructional approach and better support student outcomes.</p>' + gap('1 blank line') + '<span class="pn">Paragraph 3 · Final paragraph: main point and call to action</span><p>I respectfully request that the needed materials and any related information be made available by September 2, 2025, to allow sufficient time for preparation. Should you require any further details or clarification, please feel free to contact me. I appreciate your attention to this request and your continued commitment to quality education.</p>') +
+    P('close', '4. Closing', 'sign-off, signature, name', gap('2 blank lines') + '<p>Best regards<span class="lpunct">,</span> <span class="note">(sign-off + comma)</span></p><div class="lsig">[space for your signature]</div><p>Adrian Poul T. Blando <span class="note">(name)</span></p><p>Faculty, BA Communication <span class="note">(position)</span></p><p>National University – Clark</p>') +
+    '<p class="ltrfoot">Sample text and layout from your Lesson 2 PDF. The colon after the salutation and the comma after the sign-off are highlighted because they are the easiest marks to mix up.</p></div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('.ltrtabs button[data-lf]') : null; if (!b) return;
+  var box = b.closest('.ltrbox'), f = b.getAttribute('data-lf'); box.setAttribute('data-focus', f);
+  Array.prototype.forEach.call(box.querySelectorAll('.ltrtabs button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+});
 function lecSheet(lid) {
-  var d = LECT[lid], h = '<div class="sheetblock" data-topic="' + lid + '" hidden><h2 class="topichead">' + esc(d.tag + ': ' + d.name) + '</h2>';
+  var d = LECT[lid], h = '<div class="sheetblock" data-topic="' + lid + '" hidden><h2 class="topichead">' + esc(d.tag + ': ' + d.name) + '</h2>' + (lid === 'c2' ? commLetter() : '');
   d.notes.forEach(function (n) { h += '<h2>' + esc(n[0]) + '</h2><ul class="notes">' + n[1].map(function (x) { return '<li class="lecli"' + (d.legal ? ' data-lg="1"' : '') + ' data-en="' + esc(x[0]).replace(/"/g, '&quot;') + '" data-tl="' + esc(x[1] || x[0]).replace(/"/g, '&quot;') + '">' + lecBold(x[0], d.legal) + '</li>'; }).join('') + '</ul>'; });
   return h + '</div>';
 }
