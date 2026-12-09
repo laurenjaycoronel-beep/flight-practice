@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261209-120000">
+<meta name="fc-build" content="20261209-124500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -3650,7 +3650,7 @@ function maybeGreet() {
 $('home').querySelector('.hero h1').addEventListener('click', function () { if (!flying) fly(); });
 
 /* ---------- topics ---------- */
-(function () { var h = ''; LEC_IDS.concat(LEGAL_IDS, TOUR_IDS, IT_IDS).forEach(function (id) { h += lecSheet(id); }); var host = document.getElementById('sheet'); if (host) host.insertAdjacentHTML('beforeend', h); })();
+(function () { var h = ''; LEC_IDS.concat(LEGAL_IDS, TOUR_IDS, IT_IDS, COMM_IDS).forEach(function (id) { h += lecSheet(id); }); var host = document.getElementById('sheet'); if (host) host.insertAdjacentHTML('beforeend', h); })();
 function applySheetTopic() {
   Array.prototype.forEach.call(document.querySelectorAll('.sheetblock'), function (el) { el.hidden = el.getAttribute('data-topic') !== CUR.id; });
 }
