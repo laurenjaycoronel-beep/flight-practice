@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261209-064500">
+<meta name="fc-build" content="20261209-072000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -2529,7 +2529,17 @@ function celebrate(host) {
 function advance() { if (S.sessionEnd) showSummary(); else nextQ(); }
 function progKey(id) { return 'fc-prog-' + id; }
 function loadProg(id) { var o = { d: 0, r: 0, b: 0 }; try { var v = JSON.parse(store.get(progKey(id)) || '{}'); if (v && typeof v === 'object') { o.d = v.d | 0; o.r = v.r | 0; o.b = v.b | 0; } } catch (e) {} return o; }
-function bumpProg(ok) { var g = loadProg(CUR.id); g.d++; if (ok) g.r++; if (S.streak > g.b) g.b = S.streak; store.set(progKey(CUR.id), JSON.stringify(g)); }
+function bumpProg(ok) { var g = loadProg(CUR.id); g.d++; if (ok) g.r++; if (S.streak > g.b) g.b = S.streak; store.set(progKey(CUR.id), JSON.stringify(g)); try { window.fcPing && window.fcPing(); } catch (e) {} }
+var MOD_TOPIC = { m1: 'i1', m2: 'i1', m3: 'i2', m5: 'i3', m4: 'i4', m6: 'i4' };
+function examTopic(q) {
+  var m = /^([a-z]\d+)-/.exec(String(q.id)), t = m ? m[1] : (q.l ? MOD_TOPIC[q.l] : '');
+  return t && COURSE.some(function (c) { return c.id === t && c.ready; }) ? t : '';
+}
+function bumpExamProg(q, ok) {
+  var t = examTopic(q); if (!t) return;
+  var g = loadProg(t); g.d++; if (ok) g.r++; store.set(progKey(t), JSON.stringify(g));
+  try { window.fcPing && window.fcPing(); } catch (e) {}
+}
 function saveMisses() { store.set(missKey(), JSON.stringify(S.misses.slice(0, 40))); }
 function sameQ(a, b) { return a.text === b.text && a.answers[0] === b.answers[0]; }
 function breakdown(q, st) {
@@ -3074,6 +3084,7 @@ function exPick(k) {
   try { catTap(); } catch (e) {}
   var q = EX.qs[EX.i]; if (!q || k < 0 || k >= q.o.length) return;
   if (EX.mode === 'practice' && EX.ans.hasOwnProperty(q.id)) return;
+  if (!EX.ans.hasOwnProperty(q.id) && !EX.review) { try { bumpExamProg(q, q.o[k] === q.a); } catch (e) {} }
   EX.ans[q.id] = q.o[k];
   if (EX.mode === 'practice') playSound(q.o[k] === q.a ? 'ok' : 'no'); else playSound('mid');
   exSaveRun(); exPickUI(q, q.o[k]);
@@ -3335,6 +3346,12 @@ $('settingsBody').addEventListener('click', function (e) {
   if (e.target && e.target.id === 'btnTour') { closeSettings(); setTimeout(function () { openTour(true); }, 450); }
 });
 window.fcWhere = function () {
+  try {
+    if (EX && EX.open) {
+      var nm = { lec: 'Lecture review exam', legal: 'Law review exam', tour: 'Tour review exam', it: 'IT review exam', itmid: 'IT Midterm exam', itq: 'IT quick practice' }[EXG] || 'Exam';
+      return nm + (EX.bot ? ' (Question Bot)' : '') + (EX.view !== 'intro' && EX.qs && EX.qs.length ? ' ' + Math.min(EX.i + 1, EX.qs.length) + '/' + EX.qs.length : '');
+    }
+  } catch (e) {}
   if (document.documentElement.getAttribute('data-view') === 'home') return 'Topic screen';
   return CUR.title + ' - ' + ['Learn', 'Drill', 'Flashcards', 'Cheat sheet'][tabIndex()];
 };
@@ -4962,6 +4979,7 @@ window.fcChat = (function () {
   try {
     var V = '10.14.1', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
     var A = await import(B + 'firebase-app.js'), Au = await import(B + 'firebase-auth.js'), D = await import(B + 'firebase-database.js');
+    try { if (localStorage.getItem('fc-lp') === '1' && typeof D.forceLongPolling === 'function') D.forceLongPolling(); } catch (e) {}
     var app = A.initializeApp(cfg), auth = Au.getAuth(app), db = D.getDatabase(app);
     try { if (auth.authStateReady) await auth.authStateReady(); } catch (e) {}
     var cu = auth.currentUser || (await Au.signInAnonymously(auth)).user, me = D.ref(db, 'presence/' + cu.uid);
@@ -5008,8 +5026,18 @@ window.fcChat = (function () {
     }
     function start() {
       if (started || !name()) return; started = true;
+      var wasUp = false, drops = [], pingT = 0;
+      window.fcPing = function () { if (pingT) return; pingT = setTimeout(function () { pingT = 0; beat(false); }, 3000); };
       D.onValue(D.ref(db, '.info/connected'), function (snap) {
-        if (snap.val() !== true) return;
+        if (snap.val() !== true) {
+          if (wasUp) {
+            wasUp = false; var tn = Date.now(); drops = drops.filter(function (x) { return tn - x < 120000; }); drops.push(tn);
+            /* a connection that keeps dropping (blocked websockets on some wifi): switch this device to long polling once */
+            if (drops.length >= 4) { try { if (!localStorage.getItem('fc-lp')) { localStorage.setItem('fc-lp', '1'); location.reload(); } } catch (e) {} }
+          }
+          return;
+        }
+        wasUp = true;
         D.onDisconnect(me).update({ online: false, away: false, last: D.serverTimestamp() }).catch(function () {});
         beat(true);
       });
