@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261209-060000">
+<meta name="fc-build" content="20261209-064500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -1640,14 +1640,17 @@ function legSub(it) {
   return legBold1(it, true);
 }
 function legBold(t) {
+  var mh = /^(\*\*[^*]+\*\*|[^:;*]{1,120}):;;\s*/.exec(t);
+  if (mh) return '<b>' + esc(mh[1].replace(/\*\*/g, '')) + ':</b><ul class="subl">' + t.slice(mh[0].length).split(';;').map(function (p) { return '<li>' + legSub(p.trim()) + '</li>'; }).join('') + '</ul>';
   var c = t.indexOf(': '), rest, parts = null;
   if (c > 0 && c <= 120 && !/^[a-z]/.test(t)) {
     rest = t.slice(c + 2);
     if (rest.indexOf(';;') >= 0) parts = rest.split(';;');
     if (parts && parts.length >= 2) {
-      return '<b>' + esc(t.slice(0, c + 1)) + '</b><ul class="subl">' + parts.map(function (p) { return '<li>' + legSub(p.trim()) + '</li>'; }).join('') + '</ul>';
+      return '<b>' + esc(t.slice(0, c + 1).replace(/\*\*/g, '')) + '</b><ul class="subl">' + parts.map(function (p) { return '<li>' + legSub(p.trim()) + '</li>'; }).join('') + '</ul>';
     }
   }
+  if (t.indexOf(';;') >= 0) { var pp = t.split(';;'); return legBold1(pp[0].trim()) + '<ul class="subl">' + pp.slice(1).map(function (p) { return '<li>' + legSub(p.trim()) + '</li>'; }).join('') + '</ul>'; }
   return legBold1(t);
 }
 function legBold1(t, noHead) {
