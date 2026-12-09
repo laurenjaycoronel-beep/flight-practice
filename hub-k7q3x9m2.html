@@ -96,6 +96,28 @@ ul { list-style: none; margin: 0; padding: 0; }
 .empty { color: var(--muted); padding: 10px 0; margin: 0; }
 .chev { color: var(--muted); transition: transform .2s; } .person.open .chev { transform: rotate(90deg); }
 [hidden] { display: none !important; }
+/* phone and tablet fit */
+.pacts { display: flex; gap: 8px; flex-basis: 100%; margin-top: 6px; }
+.tool input[type=text] { flex: 1 1 100%; min-width: 0; font: inherit; font-size: .9rem; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+label.row.chk { flex-wrap: nowrap; justify-content: flex-start; align-items: flex-start; gap: 12px; cursor: pointer; }
+label.row.chk input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+.tabs { scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 560px) {
+  .wrap { padding: 14px 12px 56px; gap: 14px; }
+  .tabs { gap: 0; margin: 0 -12px; padding: 0 6px; }
+  .tab { padding: 10px 6px; font-size: .85rem; }
+  .stat b { font-size: 1.55rem; }
+  .meta { padding-left: 20px; }
+  .tool select { flex: 1 1 140px; min-width: 0; }
+}
+@media (pointer: coarse), (hover: none) {
+  .btn { min-height: 42px; padding: 8px 15px; }
+  .btn.sm { min-height: 38px; padding: 6px 13px; font-size: .84rem; }
+  .tool input[type=search], .tool select, .tool input[type=text] { min-height: 44px; font-size: 16px; }
+  .tab { min-height: 44px; }
+  .ph { padding: 4px 0; }
+}
+
 
 .chatov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,14,25,.55)}
 .chatov[hidden]{display:none}
@@ -161,9 +183,9 @@ ul { list-style: none; margin: 0; padding: 0; }
     <section class="card" id="paneTools" role="tabpanel" hidden>
       <h2>Phone alerts</h2>
       <p class="sub" style="margin:-6px 0 10px">Get a notification when someone starts using the site. This works while this page is open (in a tab, or installed as an app).</p>
-      <label class="row" style="gap:8px"><input type="checkbox" id="alOn"> <span>Alert me when someone starts using the site</span></label>
-      <div class="tool" style="margin-top:10px"><input type="text" id="alIgnore" placeholder="Names to ignore, separated by commas (e.g. jay, admin)" aria-label="Names to ignore"></div>
-      <div class="tool"><input type="text" id="alTopic" placeholder="ntfy topic for your phone (optional, a long private word)" aria-label="ntfy topic"></div>
+      <label class="row chk"><input type="checkbox" id="alOn"> <span>Alert me when someone starts using the site</span></label>
+      <div class="tool" style="margin-top:10px"><input type="text" id="alIgnore" placeholder="Names to ignore (jay, admin)" aria-label="Names to ignore"></div>
+      <div class="tool"><input type="text" id="alTopic" placeholder="ntfy topic (optional)" aria-label="ntfy topic"></div>
       <p class="sub" style="margin:0 0 8px">For alerts that buzz a locked phone, install the free ntfy app, subscribe to the same topic, and keep this page open on your computer.</p>
       <div class="tool"><button class="btn" type="button" id="alTest">Send a test alert</button><span class="lbl" id="alMsg"></span></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
@@ -223,8 +245,10 @@ function download(name, rows) {
 var state = { presence: {}, feedback: {}, chat: {}, invites: {}, inv: null, sendMsg: null, tab: 'ov', open: {} };
 state.checkAlerts = function (a) { return checkAlerts(a); };
 state.render = function () { render(); };
+state.people = function () { return people(); }; state.hold = HOLD;
 window.__admin = state;
 
+var LASTMAX = {}; try { LASTMAX = JSON.parse(localStorage.getItem('hub-lastmax') || '{}') || {}; } catch (e) { LASTMAX = {}; }
 var OBS = {}; try { OBS = JSON.parse(localStorage.getItem('hub-obs') || '{}') || {}; } catch (e) { OBS = {}; }
 function people() {
   var now = Date.now(), rows = [], obsDirty = false;
@@ -267,6 +291,9 @@ function mergeByName(rows, now) {
   });
   return order.map(function (key) {
     var m = map[key], tot = { d: 0, r: 0, b: 0 };
+    /* last seen can only move forward: a device that drops, reconnects or is replaced must not make the time jump back to "2 hours ago" */
+    var pv = LASTMAX[key] || 0;
+    if (m.last < pv) m.last = pv; else if (m.last > pv) { LASTMAX[key] = m.last; try { localStorage.setItem('hub-lastmax', JSON.stringify(LASTMAX)); } catch (e) {} }
     Object.keys(m.prog).forEach(function (t) { var g = m.prog[t]; tot.d += g.d; tot.r += g.r; if (g.b > tot.b) tot.b = g.b; });
     m.tot = tot; m.acc = tot.d ? tot.r / tot.d : -1; m.idle = m.status === 'off' && m.last && now - m.last > 7 * DAY; return m;
   });
@@ -293,8 +320,8 @@ function personRow(p, now) {
   if (p.tot.d) { var a = el('span', 'pill ' + accCls(p.acc), pct(p.tot.r, p.tot.d) + '% accuracy'); meta.appendChild(a); meta.appendChild(el('span', '', p.tot.d + ' answered')); if (p.tot.b) meta.appendChild(el('span', '', 'best streak ' + p.tot.b)); }
   else meta.appendChild(el('span', '', 'No answers yet'));
   if (p.idle) meta.appendChild(el('span', '', 'inactive'));
-  var mb = el('button', 'btn sm', 'Message'); mb.type = 'button'; mb.setAttribute('data-act', 'msg'); mb.setAttribute('data-n', p.name.toLowerCase()); var un = chatUnread(p.name.toLowerCase()); if (un) mb.appendChild(el('span', 'msgdot', String(un))); meta.appendChild(mb);
-  var mu = isMuted(p.name), mt = el('button', 'btn sm', mu ? 'Muted' : 'Mute alerts'); mt.type = 'button'; mt.setAttribute('data-act', 'mute'); mt.setAttribute('data-n', p.name.toLowerCase()); mt.setAttribute('aria-pressed', mu ? 'true' : 'false'); mt.title = mu ? 'Alerts for this person are off. Tap to turn them on.' : 'Stop alerts when this person uses the site'; if (mu) mt.style.opacity = '0.6'; meta.appendChild(mt);
+  var mb = el('button', 'btn sm', 'Message'); mb.type = 'button'; mb.setAttribute('data-act', 'msg'); mb.setAttribute('data-n', p.name.toLowerCase()); var un = chatUnread(p.name.toLowerCase()); if (un) mb.appendChild(el('span', 'msgdot', String(un))); var pa = el('div', 'pacts'); pa.appendChild(mb);
+  var mu = isMuted(p.name), mt = el('button', 'btn sm', mu ? 'Muted' : 'Mute alerts'); mt.type = 'button'; mt.setAttribute('data-act', 'mute'); mt.setAttribute('data-n', p.name.toLowerCase()); mt.setAttribute('aria-pressed', mu ? 'true' : 'false'); mt.title = mu ? 'Alerts for this person are off. Tap to turn them on.' : 'Stop alerts when this person uses the site'; if (mu) mt.style.opacity = '0.6'; pa.appendChild(mt); meta.appendChild(pa);
   li.appendChild(meta);
   var det = el('div', 'det');
   var gs = groupProg(p);
@@ -309,6 +336,7 @@ function personRow(p, now) {
   });
   var info = el('div', 'meta'); info.style.paddingLeft = '0';
   if (p.first) info.appendChild(el('span', '', 'First seen ' + dt(p.first)));
+  if (p.devices > 1) info.appendChild(el('span', '', p.devices + ' devices'));
   if (p.last) info.appendChild(el('span', '', 'Last seen ' + dt(p.last)));
   info.appendChild(el('span', '', p.visits + (p.visits === 1 ? ' visit' : ' visits')));
   if (p.devices > 1) info.appendChild(el('span', '', p.devices + ' devices'));
@@ -476,7 +504,7 @@ function setTab(t) {
   [['ov', 'Ov'], ['live', 'Live'], ['all', 'All'], ['inv', 'Inv'], ['tools', 'Tools'], ['fb', 'Fb']].forEach(function (x) { $('pane' + x[1]).hidden = x[0] !== t; $('tab' + x[1]).setAttribute('aria-selected', x[0] === t ? 'true' : 'false'); });
 }
 SUBJ.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('subjF').appendChild(o); });
-document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab'); if (b) setTab(b.getAttribute('data-tab')); });
+document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab'); if (b) { setTab(b.getAttribute('data-tab')); try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (er) {} } });
 ['q'].forEach(function (i) { $(i).addEventListener('input', render); });
 ['sort', 'subjF', 'statF', 'fbFilter'].forEach(function (i) { $(i).addEventListener('change', render); });
 function toggleOpen(e) {
