@@ -28,6 +28,7 @@ window.FC_SUBJECTS = [
   { id: 'lecture', name: 'Lecture', ids: { l1: 'Lecture 1: Tourism and Hospitality Industry', l2: 'Lecture 2: Business Tools and Technologies', l3: 'Lecture 3: General Application of IT', l4: 'Lecture 4: IT in the Hotel Industry' } },
   { id: 'legal', name: 'Tourism and Hospitality Laws', ids: { g1: 'Legal 1: Fundamentals of Law', g2: 'Legal 2: Sources of Law', g3: 'Legal 3: Government Powers and Structure', g4: 'Legal 4: DOT and RA 9593', g5: 'Legal 5: National and Local Governments', g6: 'Legal 6: Common Carriers', g7: 'Legal 7: Transportation, Traffic and Shipping' } },
   { id: 'tour', name: 'Tour and Travel Management', ids: { r1: 'Tour 1: Tour and Travel Business', r2: 'Tour 2: Operation of Travel Agency', r3: 'Tour 3: Tour Packaging and Itinerary' } },
+  { id: 'micro', name: 'Micro Perspective of Tourism and Hospitality', ids: { p1: 'Micro 1: Content coming soon' } },
   { id: 'it', name: 'Living in the IT Era', ids: { i1: 'IT 1: Technology Basics', i2: 'IT 2: Digital Citizenship', i3: 'IT 3: Information Management', i4: 'IT 4: Content Creation' } },
   { id: 'comm', name: 'Advanced Communication', ids: { c1: 'Comm 1: Personality Traits and Dress Code', c2: 'Comm 2: Business Letters and Correspondence', c3: 'Comm 3: Principles of Interview and Mock Interview' } }
 ];
@@ -254,7 +255,7 @@ function download(name, rows) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-var state = { presence: {}, feedback: {}, chat: {}, invites: {}, inv: null, sendMsg: null, tab: 'ov', open: {} };
+var state = { presence: {}, feedback: {}, chat: {}, access: {}, invites: {}, inv: null, sendMsg: null, tab: 'ov', open: {} };
 state.checkAlerts = function (a) { return checkAlerts(a); };
 state.render = function () { render(); };
 state.people = function () { return people(); }; state.hold = HOLD;
@@ -333,7 +334,7 @@ function personRow(p, now) {
   else meta.appendChild(el('span', '', 'No answers yet'));
   if (p.idle) meta.appendChild(el('span', '', 'inactive'));
   var mb = el('button', 'btn sm', 'Message'); mb.type = 'button'; mb.setAttribute('data-act', 'msg'); mb.setAttribute('data-n', p.name.toLowerCase()); var un = chatUnread(p.name.toLowerCase()); if (un) mb.appendChild(el('span', 'msgdot', String(un))); var pa = el('div', 'pacts'); pa.appendChild(mb);
-  var mu = isMuted(p.name), mt = el('button', 'btn sm', mu ? 'Muted' : 'Mute alerts'); mt.type = 'button'; mt.setAttribute('data-act', 'mute'); mt.setAttribute('data-n', p.name.toLowerCase()); mt.setAttribute('aria-pressed', mu ? 'true' : 'false'); mt.title = mu ? 'Alerts for this person are off. Tap to turn them on.' : 'Stop alerts when this person uses the site'; if (mu) mt.style.opacity = '0.6'; pa.appendChild(mt); meta.appendChild(pa);
+  var mu = isMuted(p.name), mt = el('button', 'btn sm', mu ? 'Muted' : 'Mute alerts'); mt.type = 'button'; mt.setAttribute('data-act', 'mute'); mt.setAttribute('data-n', p.name.toLowerCase()); mt.setAttribute('aria-pressed', mu ? 'true' : 'false'); mt.title = mu ? 'Alerts for this person are off. Tap to turn them on.' : 'Stop alerts when this person uses the site'; if (mu) mt.style.opacity = '0.6'; pa.appendChild(mt); var ak = String(p.name).trim().toLowerCase().replace(/[.$#\[\]\/]/g, '_'), mo = state.access && state.access[ak] === true, mcb = el('button', 'btn sm', mo ? 'Micro: on' : 'Micro: off'); mcb.type = 'button'; mcb.setAttribute('data-act', 'micro'); mcb.setAttribute('data-k', ak); mcb.setAttribute('aria-pressed', mo ? 'true' : 'false'); mcb.title = 'Show the hidden Micro Perspective subject to this person'; pa.appendChild(mcb); meta.appendChild(pa);
   li.appendChild(meta);
   var det = el('div', 'det');
   var gs = groupProg(p);
@@ -565,6 +566,7 @@ function toggleMute(name) {
   var o = alLoad(); o.ignore = l.join(', '); alSave(o);
   try { $('alIgnore').value = o.ignore; } catch (e) {}
 }
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-act="micro"]'); if (!b || !state.setAccess) return; var k = b.getAttribute('data-k'), on = state.access[k] !== true; state.setAccess(k, on).catch(function () { say('Could not change access. Publish the new database rules first.', true); }); });
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-act="mute"]'); if (!b) return; toggleMute(b.getAttribute('data-n')); render(); });
 function checkAlerts(all) {
   var o = alLoad(), cur = {}, now = Date.now();
@@ -624,6 +626,8 @@ function checkAlerts(all) {
         revoke: function (c, on) { D.update(D.ref(db, 'invites/' + c), { revoked: on ? true : null }); },
         del: function (c) { D.remove(D.ref(db, 'invites/' + c)); }
       };
+      unsubs.push(D.onValue(D.ref(db, 'access/micro'), function (s) { state.access = s.val() || {}; render(); }, function () { /* rules not published yet */ }));
+      state.setAccess = function (k, on) { var r = D.ref(db, 'access/micro/' + k); return on ? D.set(r, true) : D.remove(r); };
       unsubs.push(D.onValue(D.ref(db, 'chat'), function (s) { state.chat = s.val() || {}; render(); renderChat(); }, function () { /* chat rules not published yet */ }));
       state.sendMsg = function (keys, text) { keys.forEach(function (k) { D.push(D.ref(db, 'chat/' + k), { from: 'admin', text: String(text).slice(0, 500), at: D.serverTimestamp() }).catch(function () { say('Could not send. Publish the new database rules first.', true); }); }); };
       state.announce = function (text) { var now = Date.now(); return D.set(D.ref(db, 'config/announce'), { id: now, text: String(text).slice(0, 500), at: now }); };
