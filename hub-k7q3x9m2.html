@@ -195,6 +195,12 @@ label.row.chk input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; ac
       <p class="sub" style="margin:0 0 8px">For alerts that buzz a locked phone, install the free ntfy app, subscribe to the same topic, and keep this page open on your computer.</p>
       <div class="tool"><button class="btn" type="button" id="alTest">Send a test alert</button><span class="lbl" id="alMsg"></span></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <h2>Announcement to everyone</h2>
+      <p class="sub" style="margin:-6px 0 10px">Shows a pop-up on every copy of the site that is open now, and for anyone who opens it later. Each person sees it once. Up to 500 characters.</p>
+      <div class="tool"><textarea id="annText" rows="3" maxlength="500" placeholder="Write your message to everyone" aria-label="Announcement text" style="width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical"></textarea></div>
+      <div class="tool"><button class="btn" type="button" id="annSend">Send to everyone</button><button class="btn" type="button" id="annClear">Remove announcement</button><span class="lbl" id="annMsg"></span></div>
+      <p class="sub" id="annCur" style="margin:0 0 6px"></p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
       <h2>Force refresh</h2>
       <p class="sub" style="margin:-6px 0 10px">Makes every copy of the site that is open (and updated to the latest version) ask the person to refresh now.</p>
       <div class="tool"><button class="btn danger" type="button" id="btnForce">Force refresh everyone</button><span class="lbl" id="forceMsg"></span></div>
@@ -620,10 +626,24 @@ function checkAlerts(all) {
       };
       unsubs.push(D.onValue(D.ref(db, 'chat'), function (s) { state.chat = s.val() || {}; render(); renderChat(); }, function () { /* chat rules not published yet */ }));
       state.sendMsg = function (keys, text) { keys.forEach(function (k) { D.push(D.ref(db, 'chat/' + k), { from: 'admin', text: String(text).slice(0, 500), at: D.serverTimestamp() }).catch(function () { say('Could not send. Publish the new database rules first.', true); }); }); };
+      state.announce = function (text) { var now = Date.now(); return D.set(D.ref(db, 'config/announce'), { id: now, text: String(text).slice(0, 500), at: now }); };
+      state.annClear = function () { return D.remove(D.ref(db, 'config/announce')); };
+      unsubs.push(D.onValue(D.ref(db, 'config/announce'), function (s) { var v = s.val(); $('annCur').textContent = v && v.text ? 'Live now: ' + v.text : 'No announcement is live.'; }, function () {}));
       state.force = function () { return D.set(D.ref(db, 'config/forceRefresh'), { at: Date.now() }); };
       tick = setInterval(render, 15000);
     }
     Au.onAuthStateChanged(auth, show);
+    $('annSend').onclick = function () {
+      var t = $('annText').value.trim(), m = $('annMsg');
+      if (!t) { m.textContent = 'Write a message first.'; return; }
+      if (!state.announce) return;
+      if (!confirm('Send this to everyone?')) return;
+      state.announce(t).then(function () { $('annText').value = ''; m.textContent = 'Sent.'; }).catch(function () { m.textContent = 'Could not send. Publish the new database rules first.'; });
+    };
+    $('annClear').onclick = function () {
+      if (!state.annClear) return;
+      state.annClear().then(function () { $('annMsg').textContent = 'Removed.'; }).catch(function () { $('annMsg').textContent = 'Could not remove. Publish the new database rules first.'; });
+    };
     $('btnForce').onclick = function () {
       if (!confirm('Ask everyone who has the site open to refresh now?')) return;
       if (!state.force) return;

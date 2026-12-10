@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261210-140000">
+<meta name="fc-build" content="20261210-150000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -5029,6 +5029,31 @@ window.fcChat = (function () {
   };
 })();
 
+
+window.fcAnnounce = (function () {
+  var el = null;
+  function busy() { var c = document.body.classList; return c.contains('gateopen') || c.contains('examopen') || c.contains('touropen') || c.contains('modeopen') || document.getElementById('splash'); }
+  function remove() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; }
+  function show(id, text) {
+    if (el) return;
+    (function tryShow() {
+      if (busy()) { setTimeout(tryShow, 4000); return; }
+      if (el) return;
+      el = document.createElement('div'); el.className = 'chatov annov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+      var box = document.createElement('div'); box.className = 'chatbox';
+      var hd = document.createElement('div'); hd.className = 'chathd'; var t = document.createElement('b'); t.textContent = L('Announcement', 'Anunsyo'); hd.appendChild(t);
+      var body = document.createElement('div'); body.style.cssText = 'padding:16px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:1rem'; body.textContent = text;
+      var ft = document.createElement('div'); ft.className = 'chatft'; ft.style.justifyContent = 'flex-end';
+      var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = L('Got it', 'Sige'); ft.appendChild(ok);
+      box.appendChild(hd); box.appendChild(body); box.appendChild(ft); el.appendChild(box); document.body.appendChild(el);
+      function done() { try { localStorage.setItem('fc-ann-seen', String(id)); } catch (e) {} remove(); }
+      ok.addEventListener('click', done); el.addEventListener('click', function (e) { if (e.target === el) done(); });
+      setTimeout(function () { try { ok.focus(); } catch (e) {} }, 60);
+    })();
+  }
+  return { show: show, clear: remove };
+})();
+
 /* Online list: sends a small "I am here" signal (name + where) to Firebase. Does nothing unless FC_FIREBASE is set. */
 (async function () {
   var cfg = window.FC_FIREBASE; if (!cfg) return;
@@ -5107,6 +5132,14 @@ window.fcChat = (function () {
         try { seen = localStorage.getItem('fc-force-seen'); } catch (e) {}
         if (seen === null) { try { localStorage.setItem('fc-force-seen', String(at)); } catch (e) {} return; }
         if (at > +seen) { try { localStorage.setItem('fc-force-seen', String(at)); } catch (e) {} showUpd(); }
+      }, function () {});
+      D.onValue(D.ref(db, 'config/announce'), function (snap) {
+        var v = snap.val();
+        if (!v || typeof v.text !== 'string' || !v.text) { window.fcAnnounce.clear(); return; }
+        var id = +v.id || +v.at || 0, seen = 0;
+        try { seen = +localStorage.getItem('fc-ann-seen') || 0; } catch (e) {}
+        if (!id || id <= seen || Date.now() - id > 7 * 86400000) return;
+        window.fcAnnounce.show(id, v.text.slice(0, 500));
       }, function () {});
       var chatRef = D.ref(db, 'chat/' + cu.uid);
       D.onValue(chatRef, function (snap) {
