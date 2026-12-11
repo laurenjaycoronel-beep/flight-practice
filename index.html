@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261211-174000">
+<meta name="fc-build" content="20261211-200000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -471,6 +471,42 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 .ln-conf { position: absolute; inset: 0; pointer-events: none; }
 .ln-conf i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: lnconf 1.6s ease-in forwards; }
 @keyframes lnconf { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(260px) rotate(540deg); } }
+
+/* profile */
+.xpchip { font: inherit; font-size: 0.8rem; font-weight: 700; margin: 6px 0 2px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); cursor: pointer; font-variant-numeric: tabular-nums; }
+.xpchip:hover { border-color: var(--accent); }
+.prof { gap: 10px; padding: 14px; display: flex; flex-direction: column; }
+.prof-top { display: flex; align-items: center; gap: 12px; }
+.prof-av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; font-weight: 800; background: var(--accent); color: #fff; }
+.prof-nm { font-weight: 700; font-size: 1.05rem; }
+.prof-lv { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+.prof-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.prof-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .6s cubic-bezier(.2,.7,.2,1); }
+.prof-sub { font-size: 0.78rem; color: var(--muted); margin-top: -4px; }
+.prof-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.prof-grid div { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 10px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; }
+.prof-grid b { font-size: 1.05rem; }
+.prof-grid span { font-size: 0.68rem; color: var(--muted); }
+.prof-bh { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.prof-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.prof-b { text-align: center; padding: 8px 2px; border-radius: 10px; border: 1px dashed var(--line); opacity: 0.5; font-size: 0.66rem; line-height: 1.2; transition: opacity .3s, transform .3s; }
+.prof-b i { display: block; font-style: normal; font-size: 1.3rem; }
+.prof-b.on { opacity: 1; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.prof-b.on i { color: #e8a317; }
+
+.prof-edit { margin-left: auto; }
+.prof-av { font-size: 1.5rem; }
+.prof-ed { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, transparent); animation: rise .28s cubic-bezier(.2,.7,.2,1) both; }
+.prof-l { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+.prof-l input { font: inherit; font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--ink); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.pf-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-pick { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); font-size: 1.2rem; cursor: pointer; display: grid; place-items: center; color: var(--ink); font-weight: 700; transition: transform .15s, border-color .2s; }
+.pf-pick:active { transform: scale(.9); }
+.pf-pick.on { border-color: var(--accent); transform: scale(1.06); }
+.pf-col { border-radius: 50%; }
+.pf-col.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.prof-av.has-img { background-size: cover; background-position: center; }
+.pf-photo { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .jsonly { display: contents; }
@@ -979,6 +1015,7 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
 <section id="home" class="jsonly-block" aria-label="Topic selection">
   <div class="hero">
     <p class="greet" id="greet"></p>
+    <button type="button" class="xpchip" id="xpChip" aria-label="Open your profile"></button>
     <h1>Applied Business Tools and Technology</h1>
     <p class="sub" id="heroSub">Choose a topic to practice. Typing practice only; no live flight data.</p>
   </div>
@@ -2267,7 +2304,7 @@ var SET_UI = [
     { key: 'notes', label: '"From your notes" labels', sw: true } ] }
 ];
 function renderSettings() {
-  var h = '';
+  var h = '<div class="setgroup" id="profGroup">' + profileHtml() + '</div>';
   SET_UI.forEach(function (g) {
     if (g.custom) { h += '<div class="setgroup"><h2>' + TR(g.title) + '</h2><div class="setcard">' + g.custom() + '</div></div>'; return; }
     h += '<div class="setgroup"><h2>' + TR(g.title) + '</h2><div class="setcard">';
@@ -2648,7 +2685,7 @@ function celebrate(host) {
 function advance() { if (S.sessionEnd) showSummary(); else nextQ(); }
 function progKey(id) { return 'fc-prog-' + id; }
 function loadProg(id) { var o = { d: 0, r: 0, b: 0 }; try { var v = JSON.parse(store.get(progKey(id)) || '{}'); if (v && typeof v === 'object') { o.d = v.d | 0; o.r = v.r | 0; o.b = v.b | 0; } } catch (e) {} return o; }
-function bumpProg(ok) { var g = loadProg(CUR.id); g.d++; if (ok) g.r++; if (S.streak > g.b) g.b = S.streak; store.set(progKey(CUR.id), JSON.stringify(g)); try { window.fcPing && window.fcPing(); } catch (e) {} }
+function bumpProg(ok) { if (ok) { try { xpAdd(3); lnStreakTouch(); } catch (e) {} } var g = loadProg(CUR.id); g.d++; if (ok) g.r++; if (S.streak > g.b) g.b = S.streak; store.set(progKey(CUR.id), JSON.stringify(g)); try { window.fcPing && window.fcPing(); } catch (e) {} }
 var MOD_TOPIC = { m1: 'i1', m2: 'i1', m3: 'i2', m5: 'i3', m4: 'i4', m6: 'i4' };
 function examTopic(q) {
   var m = /^([a-z]\d+)-/.exec(String(q.id)), t = m ? m[1] : (q.l ? MOD_TOPIC[q.l] : '');
@@ -3193,6 +3230,7 @@ function exResHtml() {
 function exFinish() {
   var r = exScore(); EX.view = 'res'; store.set(EX_KEY, '');
   if (!EX.review && !EX.bot) { var b = exBest(); if (!b || r.s > b.s) store.set(EXC[EXG].best, JSON.stringify({ s: r.s, t: r.t, at: Date.now() })); }
+  if (!EX.review && !EX.bot && r.t) { try { xpAdd(r.s / r.t >= 0.8 ? 25 : 10); lnStreakTouch(); } catch (e) {} }
   exRender(true); $('exam').scrollTop = 0;
   Array.prototype.forEach.call($('exBody').querySelectorAll('.exbr .bar i'), function (el, i) { var w = el.style.width; anim(el, [{ width: '0%' }, { width: w }], { duration: 700, delay: 250 + i * 80, easing: EASE, fill: 'backwards' }); });
   var big = document.querySelector('.exscore .big');
@@ -3203,7 +3241,7 @@ function exPick(k) {
   try { catTap(); } catch (e) {}
   var q = EX.qs[EX.i]; if (!q || k < 0 || k >= q.o.length) return;
   if (EX.mode === 'practice' && EX.ans.hasOwnProperty(q.id)) return;
-  if (!EX.ans.hasOwnProperty(q.id) && !EX.review) { try { bumpExamProg(q, q.o[k] === q.a); } catch (e) {} }
+  if (!EX.ans.hasOwnProperty(q.id) && !EX.review) { try { bumpExamProg(q, q.o[k] === q.a); if (q.o[k] === q.a) xpAdd(2); } catch (e) {} }
   EX.ans[q.id] = q.o[k];
   if (EX.mode === 'practice') playSound(q.o[k] === q.a ? 'ok' : 'no'); else playSound('mid');
   exSaveRun(); exPickUI(q, q.o[k]);
@@ -3353,6 +3391,8 @@ function wrapEl() { return document.querySelector('.wrap'); }
 function openSettings() {
   if (setOpen) return;
   setOpen = true; setReturn = document.activeElement;
+  PROF_EDIT = false;
+  try { var pgp = $('profGroup'); if (pgp) pgp.innerHTML = profileHtml(); } catch (e) {}
   document.body.classList.add('setopen');
   $('settings').setAttribute('aria-hidden', 'false');
   try { wrapEl().inert = true; } catch (e) {}
@@ -4253,15 +4293,92 @@ function learnChunks(lid) {
   }
   LN_CACHE[lid] = chunks; return chunks;
 }
+/* ---------- profile: XP, level, streak, badges ---------- */
+var LVL_T = ['Passenger', 'Check-in Agent', 'Navigator', 'First Officer', 'Captain', 'Ace of the Skies'];
+function xpGet() { return parseInt(store.get('fc-xp') || '0', 10) || 0; }
+function xpLevel(xp) { return Math.floor(Math.sqrt(Math.max(0, xp) / 50)) + 1; }
+function xpFloor(lv) { return 50 * (lv - 1) * (lv - 1); }
+function lvTitle(lv) { return LVL_T[Math.min(LVL_T.length - 1, Math.floor((lv - 1) / 2))]; }
+function xpAdd(n) {
+  if (!n) return; var before = xpLevel(xpGet());
+  store.set('fc-xp', String(xpGet() + n));
+  var after = xpLevel(xpGet());
+  try { xpChipUpdate(); } catch (e) {}
+  if (after > before) { try { playSound('win'); Mascot.say(L('Level up! You are now level ' + after + ': ' + lvTitle(after), 'Level up! Level ' + after + ' ka na: ' + lvTitle(after)), 'wave', { ms: 3600, chance: 1 }); } catch (e) {} }
+  try { window.fcPing && window.fcPing(); } catch (e) {}
+}
+function profStreak() { var o; try { o = JSON.parse(store.get('fc-streak') || 'null') || {}; } catch (e) { o = {}; } return { now: lnStreakGet(), best: Math.max(o.best || 0, o.n || 0) }; }
+function profTotals() { var d = 0, r = 0; try { var p = window.fcProgress(); Object.keys(p).forEach(function (k) { d += p[k].d; r += p[k].r; }); } catch (e) {} return { d: d, r: r }; }
+function profLessons() { var done = 0, perfect = 0, all = 0; COURSE.forEach(function (c) { if (!c.ready || !learnOK(c)) return; all++; var s = lnLoad(c.id); if (s.done) { done++; if (s.total && s.right >= s.total) perfect++; } }); return { done: done, perfect: perfect, all: all }; }
+function profBadges() {
+  var t = profTotals(), ls = profLessons(), st = profStreak(), lv = xpLevel(xpGet());
+  return [
+    ['First lesson', 'Finish any Learn lesson', ls.done >= 1], ['Three lessons', 'Finish 3 Learn lessons', ls.done >= 3], ['Perfect lesson', 'Get every answer right in a lesson', ls.perfect >= 1],
+    ['100 answers', 'Answer 100 questions', t.d >= 100], ['500 answers', 'Answer 500 questions', t.d >= 500],
+    ['3-day streak', 'Study 3 days in a row', st.best >= 3], ['7-day streak', 'Study 7 days in a row', st.best >= 7], ['Level 5', 'Reach level 5', lv >= 5]
+  ];
+}
+var PROF_EDIT = false, PF_EMO = ['\u2708\uFE0F', '\uD83C\uDF0D', '\uD83C\uDFDD\uFE0F', '\uD83C\uDFE8', '\uD83D\uDDFA\uFE0F', '\uD83E\uDDF3', '\uD83C\uDF1F', '\uD83D\uDE80', '\uD83D\uDC26', '\uD83C\uDF34', '\u2615', '\uD83C\uDFAF'], PF_COL = ['#2f5bd8', '#16a34a', '#e11d48', '#9333ea', '#ea580c', '#0891b2'];
+function profGet() { var o; try { o = JSON.parse(store.get('fc-prof') || 'null') || {}; } catch (e) { o = {}; } return { e: o.e || '', c: o.c || PF_COL[0], n: String(o.n || '').slice(0, 20) }; }
+function profSet(k, v) { var o = profGet(); o[k] = v; store.set('fc-prof', JSON.stringify(o)); }
+function profRefresh() { var g = $('profGroup'); if (g) g.innerHTML = profileHtml(); }
+function profileHtml() {
+  var xp = xpGet(), lv = xpLevel(xp), lo = xpFloor(lv), hi = xpFloor(lv + 1), pc = Math.round((xp - lo) / (hi - lo) * 100), t = profTotals(), st = profStreak(), ls = profLessons(), pimg = store.get('fc-pfimg') || '', pf = profGet(), nm = pf.n || savedName() || L('Student', 'Student');
+  var bd = profBadges(), got = bd.filter(function (b) { return b[2]; }).length;
+  return '<h2>' + L('Your profile', 'Iyong profile') + '</h2><div class="setcard prof"><div class="prof-top"><div class="prof-av' + (pimg ? ' has-img' : '') + '" style="background:' + pf.c + (pimg ? ';background-image:url(' + pimg + ')' : '') + '">' + (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '</div><div class="prof-id"><div class="prof-nm">' + esc(nm) + '</div><div class="prof-lv">' + L('Level ', 'Level ') + lv + ' · ' + esc(lvTitle(lv)) + '</div></div><button type="button" class="btn sm prof-edit" data-pf="edit">' + (PROF_EDIT ? L('Done', 'Tapos') : L('Edit', 'I-edit')) + '</button></div>' + (PROF_EDIT ? profEditHtml(pf) : '') +
+    '<div class="prof-bar"><i style="width:' + pc + '%"></i></div><div class="prof-sub">' + xp + ' XP · ' + (hi - xp) + L(' XP to level ', ' XP papunta sa level ') + (lv + 1) + '</div>' +
+    '<div class="prof-grid"><div><b>' + xp + '</b><span>XP</span></div><div><b>' + st.now + '</b><span>' + L('day streak', 'araw streak') + '</span></div><div><b>' + ls.done + '/' + ls.all + '</b><span>' + L('lessons', 'lessons') + '</span></div><div><b>' + (t.d ? Math.round(t.r / t.d * 100) + '%' : '–') + '</b><span>' + L('accuracy', 'accuracy') + '</span></div></div>' +
+    '<div class="prof-bh">' + L('Badges', 'Badges') + ' ' + got + '/' + bd.length + '</div><div class="prof-badges">' + bd.map(function (b) { return '<div class="prof-b' + (b[2] ? ' on' : '') + '" title="' + esc(TR(b[1])) + '"><i>' + (b[2] ? '★' : '☆') + '</i><span>' + esc(TR(b[0])) + '</span></div>'; }).join('') + '</div></div>';
+}
+function profPick() {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none'; document.body.appendChild(inp);
+  inp.addEventListener('change', function () {
+    var file = inp.files && inp.files[0]; document.body.removeChild(inp); if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var S2 = 160, c = document.createElement('canvas'); c.width = c.height = S2; var x = c.getContext('2d'), m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2;
+          x.drawImage(im, sx, sy, m, m, 0, 0, S2, S2); store.set('fc-pfimg', c.toDataURL('image/jpeg', 0.82)); profRefresh(); try { playSound('ok'); } catch (e2) {}
+        } catch (e) {}
+      };
+      im.onerror = function () { try { Mascot.say(L('That file did not open as a photo. Try a JPG or PNG.', 'Hindi nabuksan ang file. Subukan ang JPG o PNG.'), 'wave', { ms: 3200, chance: 1 }); } catch (e) {} };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+  inp.click();
+}
+function profEditHtml(pf) {
+  return '<div class="prof-ed"><label class="prof-l">' + L('Nickname', 'Palayaw') + '<input type="text" id="pfNick" maxlength="20" value="' + esc(pf.n) + '" placeholder="' + esc(savedName() || '') + '" autocomplete="off"></label>' +
+    '<div class="pf-photo"><button type="button" class="btn sm" data-pf="photo">' + L('Upload a photo', 'Mag-upload ng litrato') + '</button>' + (store.get('fc-pfimg') ? '<button type="button" class="btn sm" data-pf="nophoto">' + L('Remove photo', 'Alisin ang litrato') + '</button>' : '') + '</div><div class="prof-l">' + L('Avatar', 'Avatar') + '</div><div class="pf-row">' + ['' ].concat(PF_EMO).map(function (e) { return '<button type="button" class="pf-pick' + (pf.e === e ? ' on' : '') + '" data-pf="emo" data-v="' + e + '" aria-label="avatar">' + (e || 'Aa') + '</button>'; }).join('') + '</div>' +
+    '<div class="prof-l">' + L('Color', 'Kulay') + '</div><div class="pf-row">' + PF_COL.map(function (c) { return '<button type="button" class="pf-pick pf-col' + (pf.c === c ? ' on' : '') + '" data-pf="col" data-v="' + c + '" style="background:' + c + '" aria-label="color"></button>'; }).join('') + '</div></div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-pf]') : null; if (!b) return;
+  var a = b.getAttribute('data-pf');
+  if (a === 'photo') { profPick(); return; }
+  if (a === 'nophoto') store.set('fc-pfimg', '');
+  else if (a === 'edit') PROF_EDIT = !PROF_EDIT; else if (a === 'emo') { profSet('e', b.getAttribute('data-v')); store.set('fc-pfimg', ''); } else if (a === 'col') profSet('c', b.getAttribute('data-v'));
+  try { playSound('up'); } catch (x) {}
+  profRefresh();
+});
+document.addEventListener('change', function (e) { if (e.target && e.target.id === 'pfNick') { profSet('n', e.target.value.trim().slice(0, 20)); profRefresh(); } });
+function xpChipUpdate() {
+  var c = $('xpChip'); if (!c) return; var xp = xpGet(), lv = xpLevel(xp), sk = lnStreakGet();
+  c.textContent = (sk ? '🔥 ' + sk + '  ·  ' : '') + 'Lv ' + lv + ' · ' + xp + ' XP';
+}
+window.fcProfile = function () { var xp = xpGet(); return { xp: xp, lv: xpLevel(xp), st: lnStreakGet() }; };
 function lnKey(id) { return 'fc-learn3-' + id; }
 function lnLoad(id) { try { return JSON.parse(store.get(lnKey(id)) || 'null') || {}; } catch (e) { return {}; } }
 function lnSave() { if (!LN) return; store.set(lnKey(LN.id), JSON.stringify({ b: LN.step === 'done' ? 0 : LN.bdone, right: LN.right, total: LN.total, done: LN.step === 'done' })); }
 var LN_STEPS = {}, LN_LEFT = {};
 function lnDay(t) { return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
 function lnStreakGet() { var o; try { o = JSON.parse(store.get('fc-streak') || 'null') || {}; } catch (e) { o = {}; } if (!o.d) return 0; return (o.d === lnDay(new Date()) || o.d === lnDay(new Date(Date.now() - 864e5))) ? (o.n || 0) : 0; }
-function lnStreakTouch() { var o; try { o = JSON.parse(store.get('fc-streak') || 'null') || {}; } catch (e) { o = {}; } var t = lnDay(new Date()); if (o.d === t) return; o.n = o.d === lnDay(new Date(Date.now() - 864e5)) ? (o.n || 0) + 1 : 1; o.d = t; store.set('fc-streak', JSON.stringify(o)); }
-function lnXpGet() { return parseInt(store.get('fc-xp') || '0', 10) || 0; }
-function lnXpAdd(n) { LN.xp = (LN.xp || 0) + n; store.set('fc-xp', String(lnXpGet() + n)); }
+function lnStreakTouch() { var o; try { o = JSON.parse(store.get('fc-streak') || 'null') || {}; } catch (e) { o = {}; } var t = lnDay(new Date()); if (o.d === t) return; o.n = o.d === lnDay(new Date(Date.now() - 864e5)) ? (o.n || 0) + 1 : 1; o.d = t; o.best = Math.max(o.best || 0, o.n); store.set('fc-streak', JSON.stringify(o)); }
+function lnXpGet() { return xpGet(); }
+function lnXpAdd(n) { LN.xp = (LN.xp || 0) + n; xpAdd(n); }
 function lnPairs(c) {
   var out = [], seen = {};
   c.lines.forEach(function (l) {
@@ -4454,6 +4571,9 @@ function learnSync(c) {
   if (!ok) { if ($('r-learn').checked) selectTab('drill', true); return; }
   if (!LN || LN.id !== c.id) learnStart(c.id);
 }
+$('xpChip').addEventListener('click', function () { playSound('open'); openSettings(); });
+xpChipUpdate();
+var _rhX = renderHome; renderHome = function () { var r = _rhX.apply(this, arguments); try { xpChipUpdate(); } catch (e) {} return r; };
 var _alLn = applyLang; applyLang = function () { var r = _alLn.apply(this, arguments); try { learnRender(); } catch (e) {} return r; };
 
 /* ---------- phone helpers ---------- */
@@ -5332,6 +5452,7 @@ window.fcAnnounce = (function () {
       var n = name(); if (!n) return;
       if (!visible()) { if (!awaySince) awaySince = Date.now(); } else awaySince = 0;
       var data = { act: lastAct, awaySince: awaySince || null, name: n, online: true, away: !visible(), where: where(), last: D.serverTimestamp(), visits: num('fc-visits'), first: num('fc-first') || Date.now() };
+      try { if (window.fcProfile) { var pf = window.fcProfile(); data.xp = pf.xp; data.lv = pf.lv; data.sk = pf.st; } } catch (e) {}
       try { var pr = window.fcProgress ? window.fcProgress() : null; if (pr && Object.keys(pr).length) data.prog = pr; } catch (e) {}
       (first ? D.set(me, data) : D.update(me, data)).catch(function () {});
     }
