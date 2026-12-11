@@ -281,7 +281,7 @@ function people() {
     /* short connection drops (bad wifi / data) flip online:false for a few seconds: keep the last live status for HOLD_MS so the list does not flicker */
     if (st !== 'off') HOLD[k] = { st: st, t: now };
     else if (r.online === false && HOLD[k] && now - HOLD[k].t < HOLD_MS) st = HOLD[k].st;
-    rows.push({ k: k, name: r.name, where: r.where || '', last: seen, first: r.first || 0, visits: r.visits | 0, xp: r.xp | 0, lv: r.lv | 0, sk: r.sk | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: st });
+    rows.push({ k: k, name: r.name, where: r.where || '', last: seen, first: r.first || 0, visits: r.visits | 0, dv: String(r.dv || '').slice(0, 30), xp: r.xp | 0, lv: r.lv | 0, sk: r.sk | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: st });
   });
   if (obsDirty) { try { localStorage.setItem('hub-obs', JSON.stringify(OBS)); } catch (e) {} }
   return mergeByName(rows, now);
@@ -291,9 +291,9 @@ function mergeByName(rows, now) {
   var map = {}, order = [], rank = { on: 3, away: 2, off: 1 };
   rows.forEach(function (p) {
     var key = p.name.trim().toLowerCase(), m = map[key];
-    if (!m) { map[key] = m = { keys: [], name: p.name.trim(), where: '', last: 0, first: 0, visits: 0, xp: 0, lv: 0, sk: 0, prog: {}, status: 'off', devices: 0 }; order.push(key); }
+    if (!m) { map[key] = m = { keys: [], name: p.name.trim(), where: '', last: 0, first: 0, visits: 0, xp: 0, lv: 0, sk: 0, dv: '', prog: {}, status: 'off', devices: 0 }; order.push(key); }
     m.devices++; m.keys.push(p.k);
-    if (p.last >= m.last) { m.last = p.last; if (rank[p.status] >= rank[m.status] || !m.where) m.where = p.where; }
+    if (p.last >= m.last) { m.last = p.last; if (p.dv) m.dv = p.dv; if (rank[p.status] >= rank[m.status] || !m.where) m.where = p.where; }
     if (rank[p.status] > rank[m.status]) { m.status = p.status; m.where = p.where; }
     if (p.first && (!m.first || p.first < m.first)) m.first = p.first;
     m.visits += p.visits; m.xp = Math.max(m.xp, p.xp); m.lv = Math.max(m.lv, p.lv); m.sk = Math.max(m.sk, p.sk);
@@ -332,6 +332,7 @@ function personRow(p, now) {
   if (p.where && p.status !== 'off') meta.appendChild(el('span', '', p.where));
   if (p.tot.d) { var a = el('span', 'pill ' + accCls(p.acc), pct(p.tot.r, p.tot.d) + '% accuracy'); meta.appendChild(a); meta.appendChild(el('span', '', p.tot.d + ' answered')); if (p.tot.b) meta.appendChild(el('span', '', 'best streak ' + p.tot.b)); }
   else meta.appendChild(el('span', '', 'No answers yet'));
+  if (p.dv && p.status !== 'off') meta.appendChild(el('span', 'pill', p.dv));
   if (p.xp) meta.appendChild(el('span', 'pill', 'Lv ' + p.lv + ' \u00B7 ' + p.xp + ' XP' + (p.sk ? ' \u00B7 ' + p.sk + '-day streak' : '')));
   if (p.idle) meta.appendChild(el('span', '', 'inactive'));
   var mb = el('button', 'btn sm', 'Message'); mb.type = 'button'; mb.setAttribute('data-act', 'msg'); mb.setAttribute('data-n', p.name.toLowerCase()); var un = chatUnread(p.name.toLowerCase()); if (un) mb.appendChild(el('span', 'msgdot', String(un))); var pa = el('div', 'pacts'); pa.appendChild(mb);
