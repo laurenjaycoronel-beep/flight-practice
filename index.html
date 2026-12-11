@@ -528,16 +528,29 @@ html[data-device="phone"] #lnAct { position: sticky; bottom: 0; padding: 10px 0 
 html[data-device="phone"] #lnAct .btn { flex: 1 1 auto; min-height: 50px; }
 html[data-device="tablet"] .wrap { max-width: 900px; }
 .ln-kb { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+.ln-side { display: none; }
+@media (min-width: 1100px) and (hover: hover) { .ln-side { display: flex; } }
+.lns { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 22px rgba(15,23,42,.06); }
+.lns h4 { margin: 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.lns-row { display: flex; align-items: center; gap: 10px; }
+.lns-row .prof-av { width: 42px; height: 42px; font-size: 1.2rem; flex: none; }
+.lns-big { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.lns-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lns-stats div { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 10px; padding: 8px; text-align: center; display: flex; flex-direction: column; }
+.lns-stats b { font-size: 1.1rem; } .lns-stats span { font-size: 0.7rem; color: var(--muted); }
+.lns p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
 @media (min-width: 1100px) and (hover: hover) {
-  html { font-size: 112.5%; } html[data-size="s"] { font-size: 100%; } html[data-size="l"] { font-size: 130%; }
-  .wrap { max-width: 72rem; padding-left: 28px; padding-right: 28px; gap: 20px; }
+  html { font-size: 118%; } html[data-size="s"] { font-size: 105%; } html[data-size="l"] { font-size: 135%; }
+  .wrap { max-width: 78rem; padding-left: 32px; padding-right: 32px; gap: 22px; }
   .hero h1 { font-size: 2.3rem; letter-spacing: -0.02em; }
   .hero .sub { font-size: 1.05rem; max-width: 720px; }
   .tgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
   .tgrid .midcard { grid-column: span 2; }
   .tcard { padding: 22px 20px; min-height: 190px; }
   .tcard:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14); }
-  #learn .ln { max-width: 46rem; margin: 0 auto; }
+  #learn .ln { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; grid-template-areas: "top side" "body side" "act side" "kb side"; column-gap: 28px; row-gap: 12px; align-items: start; max-width: none; }
+  #learn .ln-top { grid-area: top; } #learn #lnBody { grid-area: body; } #learn #lnAct { grid-area: act; } #learn #lnKb { grid-area: kb; display: none; }
+  #learn .ln-side { grid-area: side; grid-row: 1 / span 4; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
   #learn { background: transparent; border: 0; padding: 0; box-shadow: none; }
   #learn .ln-card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; box-shadow: 0 6px 22px rgba(15,23,42,.07); }
   #learn .ln-again { border-left-color: var(--bad); }
@@ -553,7 +566,7 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
   #cards .jsonly > .actions { justify-content: center; }
   #cards .jsonly > .progress { text-align: center; }
 }
-@media (min-width: 1600px) and (hover: hover) { html { font-size: 125%; } html[data-size="s"] { font-size: 110%; } html[data-size="l"] { font-size: 145%; } .wrap { max-width: 70rem; } .tgrid { gap: 22px; } }
+@media (min-width: 1600px) and (hover: hover) { html { font-size: 137.5%; } html[data-size="s"] { font-size: 120%; } html[data-size="l"] { font-size: 155%; } .wrap { max-width: 78rem; } .tgrid { gap: 24px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .jsonly { display: contents; }
@@ -1105,6 +1118,7 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
       <div id="lnBody"></div>
       <div class="ln-act" id="lnAct"></div>
       <div class="ln-kb" id="lnKb"></div>
+      <aside class="ln-side" id="lnSide"></aside>
     </div>
   </section>
 
@@ -4542,7 +4556,16 @@ function lnAct(act, el) {
   else if (act === 'pmiss') { selectTab('drill'); S.starMode = false; S.missMode = true; nextQ(); }
   else if (act === 'drill') selectTab('drill');
 }
-function lnTop() { try { $('lnKb').textContent = L('Tip: press 1\u20134 to answer and Enter to continue.', 'Tip: pindutin ang 1\u20134 para sumagot at Enter para magpatuloy.'); } catch (e) {} try { var sk = lnStreakGet(); $('lnXp').textContent = (sk ? '🔥 ' + sk + '  ·  ' : '') + lnXpGet() + ' XP'; } catch (e) {} }
+function lnSide() {
+  var el = $('lnSide'); if (!el || !LN) return;
+  var xp = xpGet(), lv = xpLevel(xp), lo = xpFloor(lv), hi = xpFloor(lv + 1), pc = Math.round((xp - lo) / (hi - lo) * 100), pf = profGet(), nm = pf.n || savedName() || L('Student', 'Student'), pimg = store.get('fc-pfimg') || '', sk = lnStreakGet();
+  var acc = LN.total ? Math.round(LN.right / LN.total * 100) + '%' : '\u2013';
+  el.innerHTML = '<div class="lns"><div class="lns-row"><div class="prof-av' + (pimg ? ' has-img' : '') + '" style="background:' + pf.c + (pimg ? ';background-image:url(' + pimg + ')' : '') + '">' + (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '</div><div><b>' + esc(nm) + '</b><div class="prof-lv">' + L('Level ', 'Level ') + lv + ' \u00B7 ' + esc(lvTitle(lv)) + '</div></div></div>' +
+    '<div class="prof-bar"><i style="width:' + pc + '%"></i></div><div class="prof-sub">' + (hi - xp) + L(' XP to level ', ' XP papunta sa level ') + (lv + 1) + '</div></div>' +
+    '<div class="lns"><h4>' + L('This lesson', 'Ang lesson na ito') + '</h4><div class="lns-stats"><div><b>+' + (LN.xp || 0) + '</b><span>XP</span></div><div><b>' + acc + '</b><span>' + L('accuracy', 'accuracy') + '</span></div><div><b>' + Math.min(LN.bdone, LN.base) + '/' + LN.base + '</b><span>' + L('steps', 'steps') + '</span></div><div><b>' + sk + '</b><span>' + L('day streak', 'araw streak') + '</span></div></div></div>' +
+    '<div class="lns"><h4>' + L('Shortcuts', 'Shortcuts') + '</h4><p>' + L('Press 1\u20134 to pick an answer and Enter to continue.', 'Pindutin ang 1\u20134 para sumagot at Enter para magpatuloy.') + '</p></div>';
+}
+function lnTop() { try { lnSide(); } catch (e) {} try { $('lnKb').textContent = L('Tip: press 1\u20134 to answer and Enter to continue.', 'Tip: pindutin ang 1\u20134 para sumagot at Enter para magpatuloy.'); } catch (e) {} try { var sk = lnStreakGet(); $('lnXp').textContent = (sk ? '🔥 ' + sk + '  ·  ' : '') + lnXpGet() + ' XP'; } catch (e) {} }
 function learnRender() {
   if (!LN || !$('lnBody')) return;
   var d = lnSrc(LN.id), n = LN.base, st = LN.step, h = '', a = '', pct = 0, cnt = '', s = LN.steps[LN.s];
