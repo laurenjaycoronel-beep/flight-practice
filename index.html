@@ -518,6 +518,7 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 .pf-photo { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- device-aware layout ---------- */
+html[data-size="s"] { font-size: 88%; } html[data-size="l"] { font-size: 116%; }
 html[data-input="touch"] .tcard:hover, html[data-input="touch"] .midcard:hover { transform: none; }
 html[data-device="phone"] .ln-kb, html[data-input="touch"] .ln-kb { display: none; }
 html[data-device="phone"] .tcard, html[data-device="phone"] .midcard { backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -528,14 +529,15 @@ html[data-device="phone"] #lnAct .btn { flex: 1 1 auto; min-height: 50px; }
 html[data-device="tablet"] .wrap { max-width: 900px; }
 .ln-kb { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
 @media (min-width: 1100px) and (hover: hover) {
-  .wrap { max-width: 1180px; padding-left: 28px; padding-right: 28px; gap: 20px; }
-  .hero h1 { font-size: 2.5rem; letter-spacing: -0.02em; }
+  html { font-size: 112.5%; } html[data-size="s"] { font-size: 100%; } html[data-size="l"] { font-size: 130%; }
+  .wrap { max-width: 72rem; padding-left: 28px; padding-right: 28px; gap: 20px; }
+  .hero h1 { font-size: 2.3rem; letter-spacing: -0.02em; }
   .hero .sub { font-size: 1.05rem; max-width: 720px; }
   .tgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-  .midcard { grid-column: span 2; }
+  .tgrid .midcard { grid-column: span 2; }
   .tcard { padding: 22px 20px; min-height: 190px; }
   .tcard:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14); }
-  #learn .ln { max-width: 780px; margin: 0 auto; }
+  #learn .ln { max-width: 46rem; margin: 0 auto; }
   #learn { background: transparent; border: 0; padding: 0; box-shadow: none; }
   #learn .ln-card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; box-shadow: 0 6px 22px rgba(15,23,42,.07); }
   #learn .ln-again { border-left-color: var(--bad); }
@@ -545,9 +547,13 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
   .ln-card { padding: 26px 30px; }
   .ln-opts { gap: 10px; }
   #learn .ln-act .btn { padding: 11px 26px; font-size: 1.02rem; }
-  .exwrap { max-width: 860px; }
+  .exwrap { max-width: 50rem; }
+  #cards .jsonly > #card, #cards .jsonly > .actions, #cards .jsonly > .bar, #cards .jsonly > .progress { max-width: 48rem; margin-left: auto; margin-right: auto; width: 100%; }
+  #cards .jsonly > #card { min-height: 240px; text-align: center; display: flex; flex-direction: column; justify-content: center; font-size: 1.15rem; }
+  #cards .jsonly > .actions { justify-content: center; }
+  #cards .jsonly > .progress { text-align: center; }
 }
-@media (min-width: 1500px) { .wrap { max-width: 1320px; } .tgrid { gap: 22px; } }
+@media (min-width: 1600px) and (hover: hover) { html { font-size: 125%; } html[data-size="s"] { font-size: 110%; } html[data-size="l"] { font-size: 145%; } .wrap { max-width: 70rem; } .tgrid { gap: 22px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .jsonly { display: contents; }
@@ -2226,7 +2232,7 @@ function applyAppearance() {
   if (CFG.theme === 'light' || CFG.theme === 'dark') ROOT.setAttribute('data-theme', CFG.theme);
   else if (ORIG_THEME) ROOT.setAttribute('data-theme', ORIG_THEME);
   else ROOT.removeAttribute('data-theme');
-  ROOT.style.fontSize = { s: '88%', m: '100%', l: '116%' }[CFG.size] || '100%';
+  ROOT.style.fontSize = ''; ROOT.setAttribute('data-size', CFG.size === 's' || CFG.size === 'l' ? CFG.size : 'm');
   ROOT.setAttribute('data-motion', (CFG.motion && !CFG.saver) ? 'on' : 'off');
   if (CFG.pal && CFG.pal !== 'sky') ROOT.setAttribute('data-pal', CFG.pal); else ROOT.removeAttribute('data-pal');
   syncTheme();
