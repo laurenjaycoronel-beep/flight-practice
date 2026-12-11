@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261211-150000">
+<meta name="fc-build" content="20261211-174000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -447,6 +447,30 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 .ln-primary, .btn.primary { transition: background-color .2s ease, transform .15s ease, box-shadow .25s ease, filter .2s ease; }
 .btn:active, .ln-primary:active { transform: scale(.97); }
 @media (hover: none) { .tcard:hover { transform: none; } }
+
+/* learn path */
+.ln-xp { font-size: 0.8rem; font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ln-new { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); margin: 2px 0 8px; }
+.ln-teach .notes { font-size: 1.05rem; line-height: 1.55; }
+.ln-again { border-left-color: var(--bad); }
+.ln-again .ln-kicker { color: var(--bad); }
+.ln-back { margin-top: 4px; font-size: 0.85rem; opacity: 0.85; }
+.ln-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ln-col { display: flex; flex-direction: column; gap: 8px; }
+.ln-tile { font: inherit; font-size: 0.92rem; text-align: left; padding: 11px 12px; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; line-height: 1.3; }
+.ln-tile:hover:not([disabled]) { border-color: var(--accent); }
+.ln-tile.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); transform: scale(1.02); }
+.ln-tile.ok { background: var(--good-bg); border-color: var(--good); opacity: 0.75; transform: scale(0.97); }
+.ln-tile.bad { background: var(--bad-bg); border-color: var(--bad); animation: lnshake .35s ease; }
+@keyframes lnshake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.ln-reward { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 4px; }
+.ln-reward span { padding: 8px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: 0.9rem; }
+.ln-reward b { font-size: 1.15rem; color: var(--accent); }
+.ln-donec { position: relative; overflow: hidden; }
+.ln-donec .ln-big { animation: optpop .6s cubic-bezier(.2,.7,.2,1); }
+.ln-conf { position: absolute; inset: 0; pointer-events: none; }
+.ln-conf i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: lnconf 1.6s ease-in forwards; }
+@keyframes lnconf { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(260px) rotate(540deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .jsonly { display: contents; }
@@ -993,7 +1017,7 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
   <!-- LEARN -->
   <section class="panel" id="learn" aria-live="polite">
     <div class="ln">
-      <div class="ln-top"><div class="ln-bar"><i id="lnFill"></i></div><span class="ln-count" id="lnCount"></span></div>
+      <div class="ln-top"><div class="ln-bar"><i id="lnFill"></i></div><span class="ln-count" id="lnCount"></span><span class="ln-xp" id="lnXp"></span></div>
       <div id="lnBody"></div>
       <div class="ln-act" id="lnAct"></div>
     </div>
@@ -3460,9 +3484,9 @@ window.fcWhere = function () {
     if (cl.contains('modeopen')) return 'Choosing Lab or Lecture';
     if (document.documentElement.getAttribute('data-view') === 'home') return 'Home: ' + (SUBJ[MODE] || 'subjects');
     var tb = tabIndex(), tn = ['Learn', 'Drill', 'Flashcards', 'Cheat sheet'][tb], extra = '';
-    if (tb === 0 && typeof LN !== 'undefined' && LN && LN.ch) {
-      var cn = LN.ch.length;
-      extra = LN.step === 'intro' ? ' (start)' : LN.step === 'done' ? ' (finished)' : ' card ' + Math.min(LN.i + 1, cn) + '/' + cn + (LN.step === 'check' ? ' quick check' : ' reading');
+    if (tb === 0 && typeof LN !== 'undefined' && LN && LN.steps) {
+      var cn = LN.base, cs = LN.steps[LN.s];
+      extra = LN.step === 'intro' ? ' (start)' : LN.step === 'done' ? ' (finished)' : ' step ' + Math.min(LN.bdone + 1, cn) + '/' + cn + (cs && cs.t === 'teach' ? ' reading' : cs && cs.t === 'match' ? ' matching' : ' quick check');
     } else if (tb === 1) {
       extra = S.missMode ? ' (practising misses)' : S.starMode ? ' (starred)' : '';
     }
@@ -4229,92 +4253,187 @@ function learnChunks(lid) {
   }
   LN_CACHE[lid] = chunks; return chunks;
 }
-function lnKey(id) { return 'fc-learn2-' + id; }
+function lnKey(id) { return 'fc-learn3-' + id; }
 function lnLoad(id) { try { return JSON.parse(store.get(lnKey(id)) || 'null') || {}; } catch (e) { return {}; } }
-function lnSave() { if (!LN) return; store.set(lnKey(LN.id), JSON.stringify({ i: LN.i, right: LN.right, total: LN.total, done: LN.step === 'done' })); }
+function lnSave() { if (!LN) return; store.set(lnKey(LN.id), JSON.stringify({ b: LN.step === 'done' ? 0 : LN.bdone, right: LN.right, total: LN.total, done: LN.step === 'done' })); }
+var LN_STEPS = {}, LN_LEFT = {};
+function lnDay(t) { return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
+function lnStreakGet() { var o; try { o = JSON.parse(store.get('fc-streak') || 'null') || {}; } catch (e) { o = {}; } if (!o.d) return 0; return (o.d === lnDay(new Date()) || o.d === lnDay(new Date(Date.now() - 864e5))) ? (o.n || 0) : 0; }
+function lnStreakTouch() { var o; try { o = JSON.parse(store.get('fc-streak') || 'null') || {}; } catch (e) { o = {}; } var t = lnDay(new Date()); if (o.d === t) return; o.n = o.d === lnDay(new Date(Date.now() - 864e5)) ? (o.n || 0) + 1 : 1; o.d = t; store.set('fc-streak', JSON.stringify(o)); }
+function lnXpGet() { return parseInt(store.get('fc-xp') || '0', 10) || 0; }
+function lnXpAdd(n) { LN.xp = (LN.xp || 0) + n; store.set('fc-xp', String(lnXpGet() + n)); }
+function lnPairs(c) {
+  var out = [], seen = {};
+  c.lines.forEach(function (l) {
+    function cut(t) { var m = /^\*\*([^*]{1,40})\*\*\s*:\s*(.+)$/.exec(String(t || '')); if (!m) return null; var x = m[2].split(';;')[0].split('||')[0].replace(/\s*\((Example|Halimbawa):.*$/, '').replace(/\*\*/g, '').trim(); return x.length >= 3 && x.length <= 80 ? [m[1].trim(), x] : null; }
+    var en = cut(l[0]); if (!en || seen[en[1]] || seen[en[0]]) return; seen[en[1]] = seen[en[0]] = 1;
+    var tl = cut(l[1] || l[0]) || en; out.push([en[0], en[1], tl[0], tl[1]]);
+  });
+  return out;
+}
+function lnBuild(lid) {
+  if (LN_STEPS[lid]) return LN_STEPS[lid];
+  var ch = learnChunks(lid), steps = [], qn = 0;
+  function qstep(it, title, mix) { var a = String(it[2]).trim(), w = a.split(/\s+/).length; qn++; return { t: 'q', it: it, r: 0, title: title, mix: mix ? 1 : 0, typ: (qn % 3 === 0 && w <= 3 && a.length <= 28) ? 1 : 0 }; }
+  ch.forEach(function (c) {
+    if (c.mix) { c.qs.forEach(function (it) { steps.push(qstep(it, c.title, 1)); }); return; }
+    var groups = [], cur = [], w = 0;
+    c.lines.forEach(function (l) {
+      var x = 1 + (String(l[0]).split(';;').length - 1) + (String(l[0]).split('||').length - 1);
+      if (cur.length && (cur.length >= 2 || w + x > 3)) { groups.push(cur); cur = []; w = 0; }
+      cur.push(l); w += x;
+    });
+    if (cur.length) groups.push(cur);
+    var per = groups.map(function () { return []; });
+    c.qs.forEach(function (it) {
+      var qt = lnToks(it[1] + ' ' + it[2] + ' ' + (it[4] || '')), an = lnClean(it[2]).trim(), best = groups.length - 1, bs = -1;
+      groups.forEach(function (g, gi) {
+        var tx = g.map(function (l) { return l[0]; }).join(' '), set = lnToks(tx), s = 0, k;
+        for (k in qt) if (set[k]) s++;
+        if (an.length >= 3 && lnClean(tx).indexOf(' ' + an + ' ') >= 0) s += 3;
+        if (s > bs) { bs = s; best = gi; }
+      });
+      per[best].push(it);
+    });
+    for (var gi = 0; gi < per.length - 1; gi++) while (per[gi].length > 2) per[gi + 1].unshift(per[gi].pop());
+    groups.forEach(function (g, gi) {
+      steps.push({ t: 'teach', lines: g, title: c.title });
+      per[gi].forEach(function (it) { steps.push(qstep(it, c.title, 0)); });
+    });
+    var pr = lnPairs(c); if (pr.length >= 4) steps.push({ t: 'match', pairs: lshuf(pr.slice()).slice(0, 4), title: c.title });
+  });
+  var used = {}; steps.forEach(function (x) { if (x.t === 'q') used[x.it[1]] = 1; });
+  LN_LEFT[lid] = lshuf(lnSrc(lid).items.filter(function (it) { return !used[it[1]]; }));
+  LN_STEPS[lid] = steps; return steps;
+}
 function learnStart(id) {
-  var sv = lnLoad(id);
-  LN = { id: id, ch: learnChunks(id), i: 0, step: 'intro', right: 0, total: 0, missed: [], badc: {}, q: null, res: null, saved: sv };
+  var sv = lnLoad(id), steps = lnBuild(id);
+  LN = { more: 0, id: id, steps: steps.slice(), base: steps.length, s: 0, bdone: 0, step: 'intro', right: 0, total: 0, xp: 0, missed: [], badc: {}, q: null, res: null, m: null, saved: sv };
   learnRender();
 }
 function lnNoteHtml(l, d) { return CFG.lang === 'tl' ? lecBold(l[1] || l[0], d.legal) : lecBold(l[0], d.legal); }
 function lnBtn(label, cls, act) { return '<button type="button" class="btn ' + cls + '" data-ln="' + act + '">' + esc(label) + '</button>'; }
-function learnRender() {
-  if (!LN || !$('lnBody')) return;
-  var d = lnSrc(LN.id), n = LN.ch.length, ch = LN.ch[LN.i], h = '', a = '', pct, cnt;
-  if (LN.step === 'intro') {
-    var sv = LN.saved || {}, mins = Math.max(2, Math.round(n * 0.75));
-    pct = sv.done ? 100 : Math.round((sv.i || 0) / n * 100); cnt = sv.done ? L('Done', 'Tapos na') : (sv.i ? L('Card ' + (sv.i + 1) + ' of ' + n, 'Card ' + (sv.i + 1) + ' sa ' + n) : '');
-    h = '<div class="ln-card"><div class="ln-kicker">' + L('Lesson', 'Lesson') + '</div><h3>' + esc(CUR.title) + '</h3><p>' + L(n + ' short cards, about ' + mins + ' minutes. Read a card, answer a quick check, then move on. Anything missed is saved so it can be practiced after.', n + ' maikling cards, mga ' + mins + ' minuto. Basahin ang card, sagutin ang quick check, tapos susunod. Ang mga namali ay naka-save para ma-practice pagkatapos.') + '</p>' +
-      (sv.done ? '<p><b>' + L('Last time: ', 'Huling beses: ') + sv.right + '/' + sv.total + '</b></p>' : '') + '</div>';
-    if (sv.i && !sv.done) a = lnBtn(L('Continue from card ' + (sv.i + 1), 'Magpatuloy sa card ' + (sv.i + 1)), 'primary ln-primary', 'cont') + lnBtn(L('Start over', 'Ulitin mula umpisa'), '', 'start');
-    else a = lnBtn(sv.done ? L('Review the lesson again', 'Ulitin ang lesson') : L('Start the lesson', 'Simulan ang lesson'), 'primary ln-primary', 'start');
-  } else if (LN.step === 'read') {
-    pct = Math.round(LN.i / n * 100); cnt = L('Card ' + (LN.i + 1) + ' of ' + n, 'Card ' + (LN.i + 1) + ' sa ' + n);
-    if (ch.mix) h = '<div class="ln-card ln-mixc"><div class="ln-steps"><span class="on">' + L('Final check', 'Huling check') + '</span></div><h3>' + L('Mixed check', 'Pinaghalong check') + '</h3><p>' + L('A few questions from across the whole lesson, to see what stuck. Cards you missed earlier come back here.', 'Ilang tanong mula sa buong lesson para makita kung ano ang tumatak. Dito babalik ang mga namali mo kanina.') + '</p></div>';
-    else h = '<div class="ln-card"><div class="ln-steps"><span class="on">' + L('1 Read', '1 Basahin') + '</span><span>' + L('2 Check', '2 Check') + '</span>' + (ch.part ? '<em>' + L('part ', 'bahagi ') + ch.part + '/' + ch.parts + '</em>' : '') + '</div><h3>' + esc(ch.title) + '</h3><div class="sheet"><ul class="notes">' +
-      ch.lines.map(function (l) { return '<li>' + lnNoteHtml(l, d) + '</li>'; }).join('') + '</ul></div></div>';
-    a = (LN.i > 0 ? lnBtn(L('Back', 'Balik'), '', 'back') : '') + lnBtn(ch.qs.length ? (ch.mix ? L('Start the check', 'Simulan ang check') : L('Quick check', 'Quick check') + ' (' + ch.qs.length + ')') : (LN.i === n - 1 ? L('Finish', 'Tapusin') : L('Next card', 'Susunod')), 'primary ln-primary', 'readdone');
-  } else if (LN.step === 'check') {
-    var q = LN.q, tot = ch.qs.length; pct = Math.round((LN.i + 0.5) / n * 100); cnt = L('Card ' + (LN.i + 1) + ' of ' + n, 'Card ' + (LN.i + 1) + ' sa ' + n);
-    h = '<div class="ln-card"><div class="ln-steps"><span>' + L('1 Read', '1 Basahin') + '</span><span class="on">' + L('2 Check', '2 Check') + ' ' + (LN.qi + 1) + '/' + tot + '</span></div><div class="ln-q">' + esc(qTx(q)) + '</div>';
-    if (q.kind === 'id') {
-      h += '<div class="ln-id"><input id="lnIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(L('Type the answer', 'I-type ang sagot')) + '"' + (LN.res ? ' disabled value="' + esc(LN.res.typed) + '"' : '') + '>' + (LN.res ? '' : lnBtn(L('Check', 'I-check'), 'primary', 'idcheck')) + '</div>';
-    } else {
-      h += '<div class="ln-opts">' + q.options.map(function (o, i) {
-        var cl = 'mcopt' + (LN.res ? (o === q.answers[0] ? ' ok' : (o === LN.res.typed ? ' no' : ' dim')) : '');
-        return '<button type="button" class="' + cl + '" data-ln="opt" data-i="' + i + '"' + (LN.res ? ' disabled' : '') + '><b>' + String.fromCharCode(65 + i) + '</b><span>' + esc(o) + '</span></button>';
-      }).join('') + '</div>';
+function lnPrep() {
+  var s = LN.steps[LN.s]; LN.q = null; LN.res = null; LN.m = null;
+  if (!s) return;
+  if (s.t === 'q') {
+    var q = lecQ(LN.id, s.it[0], s.it);
+    if (LNLAB[LN.id]) { var lc = COURSE.filter(function (x) { return x.id === LN.id; })[0]; if (lc && lc.topics && lc.topics.length) q.topic = lc.topics[0].id; }
+    if (s.typ && !s.r && idOK(q)) {
+      var a = String(q.answers[0]).trim(), nw = a.split(/\s+/).length, hh = L('Starts with "' + a.charAt(0).toUpperCase() + '" and has ' + nw + ' word' + (nw === 1 ? '' : 's') + '. ', 'Nagsisimula sa "' + a.charAt(0).toUpperCase() + '" at may ' + nw + ' salita. ');
+      q.kind = 'id'; q.hint = hh;
     }
-    if (LN.res) {
-      h += '<div class="result ln-fb ' + (LN.res.ok ? 'ok' : 'no') + '"><b>' + (LN.res.ok ? L('Correct!', 'Tama!') : L('Not quite. The answer is: ', 'Hindi pa. Ang sagot ay: ') + esc(q.answers[0])) + '</b>' + (qWhy(q) ? '<div>' + esc(qWhy(q)) + '</div>' : '') + '</div>';
-      a = (LN.res.ok ? '' : lnBtn(L('Review the card', 'Balikan ang card'), '', 'review')) + lnBtn(LN.qi < tot - 1 ? L('Next question', 'Susunod na tanong') : (LN.i === n - 1 ? L('Finish', 'Tapusin') : L('Next card', 'Susunod na card')), 'primary ln-primary', 'cont2');
-    }
-    h += '</div>';
-  } else {
-    pct = 100; cnt = L('Done', 'Tapos na');
-    var pc = LN.total ? Math.round(LN.right / LN.total * 100) : 100;
-    h = '<div class="ln-card"><div class="ln-kicker">' + L('Lesson complete', 'Tapos na ang lesson') + '</div><div class="ln-big">' + (LN.total ? LN.right + '/' + LN.total : '✓') + '</div><p>' + (LN.total ? L(pc + '% on the quick checks. ', pc + '% sa mga quick check. ') : '') + (LN.missed.length ? L('These ones need another look:', 'Ang mga ito ay kailangan pang balikan:') : L('Nothing missed. Nice work!', 'Walang namali. Magaling!')) + '</p>' +
-      (Object.keys(LN.badc || {}).length ? '<p class="ln-recap"><b>' + L('Re-read these cards: ', 'Basahin ulit ang mga card na ito: ') + '</b>' + Object.keys(LN.badc).map(esc).join(' · ') + '</p>' : '') + LN.missed.slice(0, 8).map(function (q) { return '<div class="ln-miss">' + esc(qTx(q)) + '<br><b>' + esc(q.answers[0]) + '</b></div>'; }).join('') + '</div>';
-    a = (LN.missed.length ? lnBtn(L('Practice the missed ones', 'I-practice ang mga namali'), 'primary ln-primary', 'pmiss') : lnBtn(L('Go to Drill', 'Pumunta sa Drill'), 'primary ln-primary', 'drill')) + (LN.missed.length ? lnBtn(L('Go to Drill', 'Pumunta sa Drill'), '', 'drill') : '') + lnBtn(L('Review the lesson again', 'Ulitin ang lesson'), '', 'start');
+    LN.q = q;
+  } else if (s.t === 'match') {
+    LN.m = { L: s.pairs.map(function (p, i) { return i; }), R: lshuf(s.pairs.map(function (p, i) { return i; })), sel: -1, done: {}, errs: 0, bad: -1 };
   }
-  $('lnFill').style.width = pct + '%'; $('lnCount').textContent = cnt || '';
-  $('lnBody').innerHTML = h; $('lnAct').innerHTML = a;
-  if (LN.step === 'check' && LN.q && LN.q.kind === 'id' && !LN.res) { var inp = $('lnIn'); if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30); }
-  var lk = LN.id + '|' + LN.step + '|' + LN.i + '|' + (LN.qi || 0);
-  if (lk !== window.__lnKey) { window.__lnKey = lk; fadeIn($('lnBody'), 10); }
-  else { var fb = $('lnBody').querySelector('.ln-fb'); if (fb) fadeIn(fb, 6); }
-}
-function lnQuestion() {
-  var ch = LN.ch[LN.i], it = ch.qs[LN.qi]; LN.q = styleQ(lecQ(LN.id, it[0], it)); LN.res = null;
-  if (LNLAB[LN.id]) { var lc = COURSE.filter(function (x) { return x.id === LN.id; })[0]; if (lc && lc.topics && lc.topics.length) { LN.q.topic = lc.topics[0].id; } }
 }
 function lnAnswer(typed, ok) {
-  var q = LN.q; LN.res = { ok: ok, typed: typed }; LN.total++;
-  if (ok) { LN.right++; S.misses = S.misses.filter(function (m) { return !sameQ(m, q); }); }
-  else { LN.missed.push(q); (LN.badc = LN.badc || {})[LN.ch[LN.i].title] = 1; if (!S.misses.some(function (m) { return sameQ(m, q); })) S.misses.unshift(q); }
+  var q = LN.q, s = LN.steps[LN.s]; LN.res = { ok: ok, typed: typed }; LN.total++;
+  lnStreakTouch();
+  if (ok) { LN.right++; lnXpAdd(s.r ? 5 : 10); S.misses = S.misses.filter(function (m) { return !sameQ(m, q); }); }
+  else {
+    LN.missed.push(q); (LN.badc = LN.badc || {})[s.title] = 1; if (!S.misses.some(function (m) { return sameQ(m, q); })) S.misses.unshift(q);
+    if (s.r < 2) LN.steps.splice(Math.min(LN.s + 1 + 3, LN.steps.length), 0, { t: 'q', it: s.it, r: s.r + 1, title: s.title, mix: s.mix, typ: 0 });
+  }
   saveMisses(); try { noteMiss(q, ok); } catch (e) {}
   try { playSound(ok ? 'ok' : 'no'); } catch (e) {}
   updateStats(); learnRender();
 }
 function lnGoNext() {
-  var n = LN.ch.length;
-  if (LN.i >= n - 1) { LN.step = 'done'; lnSave(); learnRender(); return; }
-  LN.i++; LN.step = 'read'; lnSave(); learnRender();
+  var s = LN.steps[LN.s]; if (s && !s.r) LN.bdone++;
+  LN.s++;
+  if (LN.s >= LN.steps.length) { LN.step = 'done'; if (!LN.more) lnXpAdd(20); lnStreakTouch(); lnSave(); learnRender(); return; }
+  lnPrep(); lnSave(); learnRender();
+}
+function lnMatchTap(side, idx) {
+  var m = LN.m, s = LN.steps[LN.s]; if (!m || m.done[side + idx]) return;
+  if (side === 'L') { m.sel = m.sel === idx ? -1 : idx; m.bad = -1; learnRender(); return; }
+  if (m.sel < 0) return;
+  if (m.sel === idx) { m.done['L' + idx] = 1; m.done['R' + idx] = 1; m.sel = -1; m.bad = -1; try { playSound('ok'); } catch (e) {} }
+  else { m.errs++; m.bad = idx; m.sel = -1; try { playSound('no'); } catch (e) {} }
+  if (Object.keys(m.done).length === s.pairs.length * 2) {
+    LN.total++; if (!m.errs) { LN.right++; lnXpAdd(10); } else { lnXpAdd(5); LN.badc[s.title] = 1; }
+    lnStreakTouch(); m.fin = true;
+  }
+  learnRender();
 }
 function lnAct(act, el) {
   if (!LN) return;
-  var ch = LN.ch[LN.i];
-  if (act === 'start') { LN.i = 0; LN.right = 0; LN.total = 0; LN.missed = []; LN.badc = {}; LN.step = 'read'; lnSave(); learnRender(); }
-  else if (act === 'cont') { var sv = LN.saved || {}; LN.i = Math.min(sv.i || 0, LN.ch.length - 1); LN.right = sv.right || 0; LN.total = sv.total || 0; LN.step = 'read'; learnRender(); }
-  else if (act === 'back') { if (LN.i > 0) { LN.i--; LN.step = 'read'; lnSave(); learnRender(); } }
-  else if (act === 'readdone') { if (ch.qs.length) { LN.qi = 0; lnQuestion(); LN.step = 'check'; learnRender(); } else lnGoNext(); }
+  if (act === 'start') { LN.s = 0; LN.bdone = 0; LN.right = 0; LN.total = 0; LN.xp = 0; LN.more = 0; LN.lp = 0; LN.missed = []; LN.badc = {}; LN.steps = LN_STEPS[LN.id].slice(); LN.base = LN.steps.length; LN.step = 'run'; lnPrep(); lnSave(); learnRender(); }
+  else if (act === 'cont') { var sv = LN.saved || {}; LN.s = Math.min(sv.b || 0, LN.steps.length - 1); LN.bdone = LN.s; LN.right = sv.right || 0; LN.total = sv.total || 0; LN.step = 'run'; lnPrep(); learnRender(); }
+  else if (act === 'back') { if (LN.s > 0 && LN.steps[LN.s - 1] && LN.steps[LN.s - 1].t === 'teach') { LN.s--; LN.bdone = Math.max(0, LN.bdone - 1); lnPrep(); learnRender(); } }
+  else if (act === 'next') lnGoNext();
+  else if (act === 'more') {
+    var lf = LN_LEFT[LN.id] || [], take = lf.slice(LN.lp || 0, (LN.lp || 0) + 10); if (!take.length) return; LN.lp = (LN.lp || 0) + take.length;
+    LN.more = (LN.more || 0) + 1; var at = LN.steps.length;
+    take.forEach(function (it) { LN.steps.push({ t: 'q', it: it, r: 0, title: L('Bonus round', 'Bonus round'), mix: 1, typ: 0 }); });
+    LN.base = LN.steps.length - LN.steps.filter(function (x) { return x.r; }).length; LN.s = at; LN.step = 'run'; lnPrep(); learnRender();
+  }
   else if (act === 'opt') { if (LN.res) return; var o = LN.q.options[+el.getAttribute('data-i')]; lnAnswer(o, o === LN.q.answers[0]); }
   else if (act === 'idcheck') { if (LN.res) return; var inp = $('lnIn'), v = inp ? inp.value.trim() : ''; if (!v) { if (inp) inp.focus(); return; } lnAnswer(v, idMatch(v, LN.q.answers[0])); }
-  else if (act === 'cont2') { if (LN.qi < ch.qs.length - 1) { LN.qi++; lnQuestion(); learnRender(); } else lnGoNext(); }
-  else if (act === 'review') { LN.step = 'read'; learnRender(); }
+  else if (act === 'mL') lnMatchTap('L', +el.getAttribute('data-i'));
+  else if (act === 'mR') lnMatchTap('R', +el.getAttribute('data-i'));
   else if (act === 'pmiss') { selectTab('drill'); S.starMode = false; S.missMode = true; nextQ(); }
   else if (act === 'drill') selectTab('drill');
+}
+function lnTop() { try { var sk = lnStreakGet(); $('lnXp').textContent = (sk ? '🔥 ' + sk + '  ·  ' : '') + lnXpGet() + ' XP'; } catch (e) {} }
+function learnRender() {
+  if (!LN || !$('lnBody')) return;
+  var d = lnSrc(LN.id), n = LN.base, st = LN.step, h = '', a = '', pct = 0, cnt = '', s = LN.steps[LN.s];
+  if (st === 'intro') {
+    var sv = LN.saved || {}, mins = Math.max(2, Math.round(n * 0.3));
+    pct = sv.done ? 100 : Math.round((sv.b || 0) / n * 100); cnt = sv.done ? L('Done', 'Tapos na') : (sv.b ? L('Step ' + (sv.b + 1) + ' of ' + n, 'Step ' + (sv.b + 1) + ' sa ' + n) : '');
+    h = '<div class="ln-card"><div class="ln-kicker">' + L('Lesson', 'Lesson') + '</div><h3>' + esc(CUR.title) + '</h3><p>' + L(n + ' small steps, about ' + mins + ' minutes. Learn one little thing, answer right away, and anything you miss comes back a few steps later.', n + ' maliliit na steps, mga ' + mins + ' minuto. Matuto ng isang maliit na bagay, sagutin agad, at babalik ang namali mo pagkalipas ng ilang steps.') + '</p>' +
+      (sv.done ? '<p><b>' + L('Last time: ', 'Huling beses: ') + sv.right + '/' + sv.total + '</b></p>' : '') + '</div>';
+    if (sv.b && !sv.done) a = lnBtn(L('Continue from step ' + (sv.b + 1), 'Magpatuloy sa step ' + (sv.b + 1)), 'primary ln-primary', 'cont') + lnBtn(L('Start over', 'Ulitin mula umpisa'), '', 'start');
+    else a = lnBtn(sv.done ? L('Do the lesson again', 'Ulitin ang lesson') : L('Start the lesson', 'Simulan ang lesson'), 'primary ln-primary', 'start');
+  } else if (st === 'run' && s) {
+    pct = Math.round(LN.bdone / n * 100); cnt = L('Step ' + Math.min(LN.bdone + 1, n) + ' of ' + n, 'Step ' + Math.min(LN.bdone + 1, n) + ' sa ' + n);
+    if (s.t === 'teach') {
+      h = '<div class="ln-card ln-teach"><div class="ln-kicker">' + esc(s.title) + '</div><div class="ln-new">' + L('Something new', 'Bago') + '</div><div class="sheet"><ul class="notes">' + s.lines.map(function (l) { return '<li>' + lnNoteHtml(l, d) + '</li>'; }).join('') + '</ul></div></div>';
+      var pv = LN.steps[LN.s - 1];
+      a = (pv && pv.t === 'teach' ? lnBtn(L('Back', 'Balik'), '', 'back') : '') + lnBtn(L('Got it', 'Gets ko'), 'primary ln-primary', 'next');
+    } else if (s.t === 'match') {
+      var m = LN.m, tl = CFG.lang === 'tl';
+      h = '<div class="ln-card ln-matchc"><div class="ln-kicker">' + L('Match them up', 'I-match') + '</div><div class="ln-q">' + L('Tap a term, then tap what it means.', 'Pindutin ang term, tapos ang kahulugan nito.') + '</div><div class="ln-match"><div class="ln-col">' +
+        m.L.map(function (i) { var p = s.pairs[i], c = 'ln-tile' + (m.done['L' + i] ? ' ok' : (m.sel === i ? ' sel' : '')); return '<button type="button" class="' + c + '" data-ln="mL" data-i="' + i + '"' + (m.done['L' + i] ? ' disabled' : '') + '>' + esc(tl ? p[2] : p[0]) + '</button>'; }).join('') +
+        '</div><div class="ln-col">' + m.R.map(function (i) { var p = s.pairs[i], c = 'ln-tile' + (m.done['R' + i] ? ' ok' : (m.bad === i ? ' bad' : '')); return '<button type="button" class="' + c + '" data-ln="mR" data-i="' + i + '"' + (m.done['R' + i] ? ' disabled' : '') + '>' + esc(tl ? p[3] : p[1]) + '</button>'; }).join('') + '</div></div>' +
+        (m.fin ? '<div class="result ln-fb ok"><b>' + (m.errs ? L('All matched. A few tries, and that is how it sticks.', 'Na-match lahat. Ilang subok, ganyan talaga tumatatak.') : L('Perfect match!', 'Perpektong match!')) + '</b></div>' : '') + '</div>';
+      a = m.fin ? lnBtn(L('Continue', 'Magpatuloy'), 'primary ln-primary', 'next') : '';
+    } else {
+      var q = LN.q;
+      h = '<div class="ln-card ln-qc' + (s.r ? ' ln-again' : '') + '"><div class="ln-kicker">' + (s.r ? L('Let us try that again', 'Subukan ulit natin') : s.mix ? L('Final check', 'Huling check') : L('Quick check', 'Quick check')) + '</div><div class="ln-q">' + esc(qTx(q)) + '</div>';
+      if (q.kind === 'id') {
+        h += '<div class="ln-id"><input id="lnIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(L('Type the answer', 'I-type ang sagot')) + '"' + (LN.res ? ' disabled value="' + esc(LN.res.typed) + '"' : '') + '>' + (LN.res ? '' : lnBtn(L('Check', 'I-check'), 'primary', 'idcheck')) + '</div>';
+      } else {
+        h += '<div class="ln-opts">' + q.options.map(function (o, i) {
+          var cl = 'mcopt' + (LN.res ? (o === q.answers[0] ? ' ok' : (o === LN.res.typed ? ' no' : ' dim')) : '');
+          return '<button type="button" class="' + cl + '" data-ln="opt" data-i="' + i + '"' + (LN.res ? ' disabled' : '') + '><b>' + String.fromCharCode(65 + i) + '</b><span>' + esc(o) + '</span></button>';
+        }).join('') + '</div>';
+      }
+      if (LN.res) {
+        h += '<div class="result ln-fb ' + (LN.res.ok ? 'ok' : 'no') + '"><b>' + (LN.res.ok ? L('Correct! +' + (s.r ? 5 : 10) + ' XP', 'Tama! +' + (s.r ? 5 : 10) + ' XP') : L('Not quite. The answer is: ', 'Hindi pa. Ang sagot ay: ') + esc(q.answers[0])) + '</b>' + (qWhy(q) ? '<div>' + esc(qWhy(q)) + '</div>' : '') + (LN.res.ok ? '' : '<div class="ln-back">' + L('This one comes back in a few steps.', 'Babalik ito pagkalipas ng ilang steps.') + '</div>') + '</div>';
+        a = lnBtn(LN.s >= LN.steps.length - 1 ? L('Finish', 'Tapusin') : L('Continue', 'Magpatuloy'), 'primary ln-primary', 'next');
+      }
+      h += '</div>';
+    }
+  } else {
+    pct = 100; cnt = L('Done', 'Tapos na');
+    var pc = LN.total ? Math.round(LN.right / LN.total * 100) : 100, conf = '';
+    if (pc >= 70) for (var ci = 0; ci < 18; ci++) conf += '<i style="left:' + (4 + ci * 5.3) + '%;animation-delay:' + ((ci % 6) * 0.07) + 's;background:var(--' + (ci % 3 ? 'accent' : 'good') + ')"></i>';
+    h = '<div class="ln-card ln-donec"><div class="ln-conf" aria-hidden="true">' + conf + '</div><div class="ln-kicker">' + L('Lesson complete', 'Tapos na ang lesson') + '</div><div class="ln-big">' + (LN.total ? LN.right + '/' + LN.total : '✓') + '</div>' +
+      '<p>' + (pc >= 90 ? L('Amazing. This one is locked in.', 'Ang galing. Tandang-tanda mo na ito.') : pc >= 70 ? L('Nice work. A bit more practice and it sticks.', 'Magaling. Konting practice pa at tatatak na.') : L('Good start. Do it once more and it will click.', 'Magandang simula. Ulitin ng isa pa at tatatak na.')) + '</p>' +
+      '<div class="ln-reward"><span><b>+' + (LN.xp || 0) + '</b> XP</span><span><b>' + lnStreakGet() + '</b> ' + L('day streak', 'araw na streak') + '</span></div>' +
+      (Object.keys(LN.badc || {}).length ? '<p class="ln-recap"><b>' + L('Worth a re-read: ', 'Basahin ulit: ') + '</b>' + Object.keys(LN.badc).map(esc).join(' · ') + '</p>' : '') + '</div>';
+    a = (LN.missed.length ? lnBtn(L('Practice the missed ones', 'I-practice ang mga namali'), 'primary ln-primary', 'pmiss') : lnBtn(L('Go to Drill', 'Pumunta sa Drill'), 'primary ln-primary', 'drill')) + ((((LN_LEFT[LN.id] || []).length - (LN.lp || 0)) > 0) ? lnBtn(L('Bonus round (' + Math.min(10, LN_LEFT[LN.id].length - (LN.lp || 0)) + ' more questions)', 'Bonus round (' + Math.min(10, LN_LEFT[LN.id].length - (LN.lp || 0)) + ' pang tanong)'), '', 'more') : '') + lnBtn(L('Do it again', 'Ulitin'), '', 'start');
+  }
+  $('lnFill').style.width = pct + '%'; $('lnCount').textContent = cnt || ''; lnTop();
+  $('lnBody').innerHTML = h; $('lnAct').innerHTML = a;
+  if (st === 'run' && LN.q && LN.q.kind === 'id' && !LN.res) { var inp = $('lnIn'); if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30); }
+  var lk = LN.id + '|' + st + '|' + LN.s + '|' + (s ? s.r : 0);
+  if (lk !== window.__lnKey) { window.__lnKey = lk; fadeIn($('lnBody'), 10); }
+  else { var fb = $('lnBody').querySelector('.ln-fb'); if (fb) fadeIn(fb, 6); }
 }
 $('learn').addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-ln]') : null; if (!b) return; lnAct(b.getAttribute('data-ln'), b);
@@ -4327,7 +4446,7 @@ document.addEventListener('keydown', function (e) {
   var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.nodeName)) return;
   if (document.body.classList.contains('setopen') || document.body.classList.contains('examopen') || document.body.classList.contains('touropen')) return;
   if (!$('pal').hidden || !$('kbd').hidden) return;
-  if (LN.step === 'check' && LN.q && LN.q.kind === 'mc' && !LN.res && /^[1-4]$/.test(e.key)) { var ob = $('lnBody').querySelectorAll('.mcopt')[+e.key - 1]; if (ob) { e.preventDefault(); ob.click(); } return; }
+  if (LN.step === 'run' && LN.q && LN.q.kind === 'mc' && !LN.res && /^[1-4]$/.test(e.key)) { var ob = $('lnBody').querySelectorAll('.mcopt')[+e.key - 1]; if (ob) { e.preventDefault(); ob.click(); } return; }
   if (e.key === 'Enter' || e.key === 'ArrowRight') { var pb = $('lnAct').querySelector('.ln-primary'); if (pb && !(t && t.tagName === 'BUTTON' && t.closest && t.closest('#lnAct'))) { e.preventDefault(); pb.click(); } }
 });
 function learnSync(c) {
