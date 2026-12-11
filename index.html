@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261210-230000">
+<meta name="fc-build" content="20261211-110000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -3426,17 +3426,36 @@ $('settingsBody').addEventListener('click', function (e) {
   if (e.target && e.target.id === 'btnTour') { closeSettings(); setTimeout(function () { openTour(true); }, 450); }
 });
 window.fcWhere = function () {
+  var SUBJ = { lab: 'Applied Business Tools (Lab)', lecture: 'Applied Business Tools (Lecture)', legal: 'Laws', tour: 'Tour and Travel', it: 'IT Era', comm: 'Advanced Communication', micro: 'Micro Perspective' };
+  function cut(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
   try {
+    var cl = document.body.classList;
+    if (typeof gateOpen !== 'undefined' && gateOpen) return 'Name screen';
+    if (TOUR && TOUR.open) return 'Tutorial';
     if (EX && EX.open) {
       var nm = { lec: 'Lecture review exam', legal: 'Law review exam', tour: 'Tour review exam', it: 'IT review exam', comm: 'Advanced Communication review exam', micro: 'Micro Perspective review exam', commx: 'Advanced Communication midterm exam', itmid: 'IT Midterm exam', itq: 'IT quick practice' }[EXG] || 'Exam';
-      return nm + (EX.bot ? ' (Question Bot)' : '') + (EX.view !== 'intro' && EX.qs && EX.qs.length ? ' ' + Math.min(EX.i + 1, EX.qs.length) + '/' + EX.qs.length : '');
+      var pr = (EX.view !== 'intro' && EX.qs && EX.qs.length) ? ' ' + Math.min(EX.i + 1, EX.qs.length) + '/' + EX.qs.length : '';
+      var st = EX.view === 'intro' ? ' (start screen)' : (EX.view && /res|done|sum/i.test(EX.view) ? ' (results)' : '');
+      return nm + (EX.bot ? ' (Question Bot)' : '') + pr + st;
     }
+    if (setOpen) return 'Settings';
+    if (fbOpen) return 'Feedback form';
+    var co = document.getElementById('chatOv'); if (co && !co.hidden) return 'Chat with admin';
+    var pl = document.getElementById('pal'); if (pl && !pl.hidden) return 'Search';
+    if (cl.contains('modeopen')) return 'Choosing Lab or Lecture';
+    if (document.documentElement.getAttribute('data-view') === 'home') return 'Home: ' + (SUBJ[MODE] || 'subjects');
+    var tb = tabIndex(), tn = ['Learn', 'Drill', 'Flashcards', 'Cheat sheet'][tb], extra = '';
+    if (tb === 0 && typeof LN !== 'undefined' && LN && LN.ch) {
+      var cn = LN.ch.length;
+      extra = LN.step === 'intro' ? ' (start)' : LN.step === 'done' ? ' (finished)' : ' card ' + Math.min(LN.i + 1, cn) + '/' + cn + (LN.step === 'check' ? ' quick check' : ' reading');
+    } else if (tb === 1) {
+      extra = S.missMode ? ' (practising misses)' : S.starMode ? ' (starred)' : '';
+    }
+    var SH = { lab: 'Lab', lecture: 'Lecture', legal: 'Laws', tour: 'Tour', it: 'IT', comm: 'Adv Comm', micro: 'Micro' };
+    return (SH[courseMode(CUR)] || '') + ' | ' + cut(CUR.title, 44) + ' - ' + tn + extra;
   } catch (e) {}
-  if (document.documentElement.getAttribute('data-view') === 'home') return 'Topic screen';
-  return CUR.title + ' - ' + ['Learn', 'Drill', 'Flashcards', 'Cheat sheet'][tabIndex()];
+  try { return cut(CUR.title, 50) + ' - ' + ['Learn', 'Drill', 'Flashcards', 'Cheat sheet'][tabIndex()]; } catch (e2) { return ''; }
 };
-
-
 
 /* ---------- first-time tutorial: spotlight tour. The real button glows, the rest dims, and the step moves on only when it is tapped. ---------- */
 var TOUR = { open: false, i: 0 };
@@ -5162,7 +5181,7 @@ window.fcAnnounce = (function () {
     })();
     var started = false, timer = null;
     function name() { try { return (localStorage.getItem('fc-name') || '').trim(); } catch (e) { return ''; } }
-    function where() { try { return String(window.fcWhere ? window.fcWhere() : '').slice(0, 60); } catch (e) { return ''; } }
+    function where() { try { return String(window.fcWhere ? window.fcWhere() : '').slice(0, 100); } catch (e) { return ''; } }
     function visible() { return document.visibilityState !== 'hidden'; }
     function num(k) { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } }
     var awaySince = 0;
@@ -5178,7 +5197,9 @@ window.fcAnnounce = (function () {
     function start() {
       if (started || !name()) return; started = true;
       var wasUp = false, drops = [], pingT = 0;
-      window.fcPing = function () { if (pingT) return; pingT = setTimeout(function () { pingT = 0; beat(false); }, 3000); };
+      window.fcPing = function () { if (pingT) return; pingT = setTimeout(function () { pingT = 0; beat(false); }, 1200); };
+      var lastW = where();
+      setInterval(function () { if (!visible()) return; var w = where(); if (w !== lastW) { lastW = w; window.fcPing(); } }, 1000);
       D.onValue(D.ref(db, '.info/connected'), function (snap) {
         if (snap.val() !== true) {
           if (wasUp) {
