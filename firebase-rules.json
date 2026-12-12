@@ -1,0 +1,67 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || (auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'))"
+      }
+    },
+    "online": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['n','lv','t']) && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('lv').isNumber() && (!newData.child('w').exists() || (newData.child('w').isString() && newData.child('w').val().length <= 40)) && (!newData.child('e').exists() || (newData.child('e').isString() && newData.child('e').val().length <= 8)) && (!newData.child('c').exists() || (newData.child('c').isString() && newData.child('c').val().length <= 7)) && (!newData.child('d').exists() || (newData.child('d').isString() && newData.child('d').val().length <= 12)))"
+      }
+    },
+    "feedback": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+      "$id": {
+        ".write": "auth != null && (!data.exists() || (auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'))"
+      }
+    },
+    "chat": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$mid": {
+          ".write": "auth != null && ((auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com') || (auth.uid === $uid && !data.exists() && newData.child('from').val() === 'user'))",
+          ".validate": "newData.hasChildren(['from','text','at']) && newData.child('text').isString() && newData.child('text').val().length <= 500 && (newData.child('from').val() === 'admin' || newData.child('from').val() === 'user')"
+        }
+      }
+    },
+    "invites": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+        "devices": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && !root.child('invites').child($code).child('devices').exists() && root.child('invites').child($code).child('name').exists() && root.child('invites').child($code).child('revoked').val() !== true"
+          }
+        }
+      }
+    },
+    "access": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+      "$sid": {
+        "$name": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "config": {
+      ".read": "auth != null",
+      "forceRefresh": {
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'"
+      },
+      "announce": {
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'laurenjaycoronel@gmail.com'",
+        ".validate": "!newData.exists() || (newData.hasChildren(['text','at']) && newData.child('text').isString() && newData.child('text').val().length <= 500)"
+      }
+    }
+  }
+}
