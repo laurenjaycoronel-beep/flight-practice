@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261212-230000">
+<meta name="fc-build" content="20261213-070000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -673,6 +673,136 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
 #mascot.m-sleep .pz { animation: pzz 2s ease-in-out infinite; }
 #mascot.m-sleep .mpg { animation-duration: 1.8s; }
 .mfly.arms .mpg { animation: mbob .9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+
+/* Pip peeks in from the side edge (half body), waves with the arm toward the screen */
+#mascot .mfly.peek { right: -42px; bottom: 26%; transform: translateX(108%) rotate(0deg); }
+#mascot .mfly.peek.up { transform: translateX(0) rotate(-9deg); }
+@media (max-width: 520px) { #mascot .mfly.peek { right: -38px; bottom: 24%; } }
+@keyframes pwaveL { from { transform: rotate(122deg); } to { transform: rotate(160deg); } }
+#mascot.m-wave .pwL { animation: pwaveL .46s ease-in-out infinite alternate; }
+#mascot.m-wave .pwR { animation: none; transform: rotate(-4deg); }
+#mascot.m-wave .mpg { animation: mbob 1.1s ease-in-out infinite alternate; }
+@keyframes plook { 0%, 30% { transform: translate(-3px, 0); } 42%, 66% { transform: translate(-4px, -3px); } 78%, 100% { transform: translate(1px, 1px); } }
+#mascot.m-wave .mpup, #mascot.m-thumb .mpup, #mascot.m-cheer .mpup { animation: plook 4.6s ease-in-out infinite; }
+@keyframes pentry { 0% { transform: scale(.86, 1.12); } 45% { transform: scale(1.08, .92); } 100% { transform: none; } }
+
+/* Pip v3 face + life */
+.mbL, .mbR { transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+#mascot.m-sad .mbL { transform: rotate(-18deg) translateY(2px); } #mascot.m-sad .mbR { transform: rotate(18deg) translateY(2px); }
+#mascot.m-think .mbL { transform: translateY(-4px); } #mascot.m-think .mbR { transform: rotate(12deg) translateY(1px); }
+#mascot.m-cheer .mbL, #mascot.m-cheer .mbR, #mascot.m-thumb .mbL, #mascot.m-thumb .mbR { transform: translateY(-4px); }
+#mascot.m-sleep .mbL, #mascot.m-sleep .mbR { transform: translateY(4px); }
+#mascot .mbub.show ~ .mbird .mjaw { animation: pjaw .26s ease-in-out infinite alternate; }
+@keyframes pjaw { to { transform: translateY(3px); } }
+.mbird svg .mjaw { transform-box: fill-box; }
+.mfly.arms .mbL { animation: pbrow 3.4s ease-in-out infinite; }
+@keyframes pbrow { 0%, 80%, 100% { transform: none; } 88% { transform: translateY(-3px); } }
+
+/* Pip flies in with flapping wings, lands, then poses; takes off to leave */
+#mascot .mfly { --rest: none; }
+#mascot .mfly.peek { --rest: translateX(0) rotate(-9deg); }
+@keyframes pflyin {
+  0% { transform: translate(-100vw, -58vh) rotate(18deg) scale(.7); animation-timing-function: cubic-bezier(.3, .1, .5, 1); }
+  28% { transform: translate(-64vw, -64vh) rotate(-10deg) scale(.82); animation-timing-function: cubic-bezier(.45, 0, .45, 1); }
+  52% { transform: translate(-30vw, -36vh) rotate(12deg) scale(.94); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  76% { transform: translate(-7vw, -11vh) rotate(-6deg) scale(1.02); animation-timing-function: ease-out; }
+  90% { transform: translate(0, -9px) rotate(-12deg) scale(1.03); animation-timing-function: ease-in; }
+  100% { transform: var(--rest); } }
+@keyframes pflyout {
+  0% { transform: var(--rest); animation-timing-function: ease-out; }
+  16% { transform: translate(0, -18px) scale(.98, 1.05); animation-timing-function: ease-in-out; }
+  38% { transform: translate(-6vw, -20px) rotate(-10deg) scale(1.02); animation-timing-function: cubic-bezier(.5, 0, .7, .6); }
+  62% { transform: translate(-22vw, -46vh) rotate(8deg) scale(.9); animation-timing-function: cubic-bezier(.4, 0, .8, .7); }
+  100% { transform: translate(-60vw, -112vh) rotate(-14deg) scale(.62); } }
+#mascot .mfly.flyin { animation: pflyin 1.9s linear both; transition: none; }
+#mascot .mfly.flyout { animation: pflyout 1.35s linear both; transition: none; }
+@keyframes pcrouch { 0% { transform: none; } 55% { transform: scale(1.1, .84); } 100% { transform: scale(.97, 1.06); } }
+@keyframes pwind { 0% { transform: rotate(8deg); } 100% { transform: rotate(82deg); } }
+@keyframes pwindR { 0% { transform: rotate(-8deg); } 100% { transform: rotate(-82deg); } }
+#mascot .mfly.crouch .mflip { animation: pcrouch .34s ease-in-out both; transform-origin: 50% 100%; }
+#mascot .mfly.crouch .pwL { animation: pwind .34s ease-out both !important; }
+#mascot .mfly.crouch .pwR { animation: pwindR .34s ease-out both !important; }
+@keyframes pflareL { from { transform: rotate(40deg) scale(1.3, 1.36); } to { transform: rotate(118deg) scale(1.3, 1.36); } }
+@keyframes pflareR { from { transform: rotate(-40deg) scale(1.3, 1.36); } to { transform: rotate(-118deg) scale(1.3, 1.36); } }
+@keyframes pflaretilt { from { transform: rotate(-10deg) translateY(2px); } to { transform: rotate(-4deg) translateY(-3px); } }
+#mascot .mfly.flare .pwL { animation: pflareL .34s ease-in-out infinite alternate !important; }
+#mascot .mfly.flare .pwR { animation: pflareR .34s ease-in-out infinite alternate !important; }
+#mascot .mfly.flare .mflip { animation: pflaretilt .34s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes pflapL { from { transform: rotate(28deg); } to { transform: rotate(138deg); } }
+@keyframes pflapR { from { transform: rotate(-28deg); } to { transform: rotate(-138deg); } }
+@keyframes pflbob { from { transform: translateY(3px); } to { transform: translateY(-6px); } }
+#mascot .mfly.flying .pwL { animation: pflapL .2s ease-in-out infinite alternate !important; }
+#mascot .mfly.flying .pwR { animation: pflapR .2s ease-in-out infinite alternate !important; }
+#mascot .mfly.flying .mpg { animation: pflbob .2s ease-in-out infinite alternate !important; }
+#mascot.m-fly .mopen { opacity: 1; }
+@keyframes pland { 0% { transform: scale(1.1, .86); } 40% { transform: scale(.95, 1.07); } 100% { transform: none; } }
+#mascot .mfly.landing .mflip { animation: pland .6s ease-out; transform-origin: 50% 100%; }
+#mascot .mfly.landing .pwL { animation: pflapL .24s ease-in-out 3 alternate; }
+#mascot .mfly.landing .pwR { animation: pflapR .24s ease-in-out 3 alternate; }
+
+/* Pip v4: feathered wings, new thumbs-up, salute */
+.pthumb2, .pglint { opacity: 0; transition: opacity .2s; }
+#mascot.m-thumb .pwR { opacity: 0; } #mascot.m-thumb .pthumb2 { opacity: 1; animation: mbob .8s ease-in-out infinite alternate; }
+@keyframes pidleL { from { transform: rotate(7deg); } to { transform: rotate(13deg); } }
+@keyframes pidleR { from { transform: rotate(-7deg); } to { transform: rotate(-13deg); } }
+.mbird svg .pwL { animation: pidleL 2.8s ease-in-out infinite alternate; } .mbird svg .pwR { animation: pidleR 2.8s ease-in-out infinite alternate; animation-delay: -1s; }
+@keyframes pflapL { from { transform: rotate(26deg) scale(1.25, 1.32); } to { transform: rotate(140deg) scale(1.25, 1.32); } }
+@keyframes pflapR { from { transform: rotate(-26deg) scale(1.25, 1.32); } to { transform: rotate(-140deg) scale(1.25, 1.32); } }
+@keyframes psalL { 0% { transform: rotate(100deg) scale(1.2, 1.25); } 16% { transform: rotate(7deg); } 40%, 74% { transform: rotate(-150deg); } 100% { transform: rotate(7deg); } }
+@keyframes pglintk { 0%, 48% { opacity: 0; transform: scale(.3) rotate(0); } 62% { opacity: 1; transform: scale(1.25) rotate(25deg); } 100% { opacity: 0; transform: scale(.6) rotate(50deg); } }
+#mascot .mfly.salute .pwL { animation: psalL 1.4s ease-in-out both !important; }
+#mascot .mfly.salute .pglint { animation: pglintk 1.4s ease-out both; }
+#mascot.m-thumb .pglint { }
+
+/* Pip v5: wings bend at the wrist, tip trails the arm */
+.mbird svg .pwtL, .mbird svg .pwtR { transform-box: view-box; transition: transform .25s ease-out; }
+.mbird svg .pwtL { transform-origin: 34px 112px; } .mbird svg .pwtR { transform-origin: 126px 112px; }
+@keyframes ptL { from { transform: rotate(-24deg); } to { transform: rotate(30deg); } }
+@keyframes ptR { from { transform: rotate(24deg); } to { transform: rotate(-30deg); } }
+@keyframes ptidleL { from { transform: rotate(-6deg); } to { transform: rotate(9deg); } }
+@keyframes ptidleR { from { transform: rotate(6deg); } to { transform: rotate(-9deg); } }
+@keyframes ptfoldL { 0% { transform: rotate(-34deg); } 55% { transform: rotate(-34deg); } 100% { transform: rotate(14deg); } }
+@keyframes ptfoldR { 0% { transform: rotate(34deg); } 55% { transform: rotate(34deg); } 100% { transform: rotate(-14deg); } }
+@keyframes ptwaveL { from { transform: rotate(-22deg); } to { transform: rotate(26deg); } }
+@keyframes ptsalL { 0%, 100% { transform: rotate(0); } 28%, 72% { transform: rotate(-52deg); } }
+@keyframes ptwindL { to { transform: rotate(-32deg); } } @keyframes ptwindR { to { transform: rotate(32deg); } }
+@keyframes pthumbk { 0% { transform: rotate(-14deg) scale(.9); } 55% { transform: rotate(8deg) scale(1.1); } 100% { transform: none; } }
+.mbird svg .pwtL { animation: ptidleL 2.8s ease-in-out infinite alternate; animation-delay: -.5s; } .mbird svg .pwtR { animation: ptidleR 2.8s ease-in-out infinite alternate; animation-delay: -1.5s; }
+#mascot.m-wave .pwtL { animation: ptwaveL .46s ease-in-out infinite alternate; animation-delay: -.28s; }
+#mascot.m-cheer .pwtL { animation: ptL .26s ease-in-out infinite alternate; animation-delay: -.2s; } #mascot.m-cheer .pwtR { animation: ptR .26s ease-in-out infinite alternate; animation-delay: -.2s; }
+#mascot .mfly.flying .pwtL { animation: ptfoldL .4s cubic-bezier(.4, 0, .6, 1) infinite alternate !important; } #mascot .mfly.flying .pwtR { animation: ptfoldR .4s cubic-bezier(.4, 0, .6, 1) infinite alternate !important; }
+#mascot .mfly.flare .pwtL { animation: ptfoldL .68s ease-in-out infinite alternate !important; } #mascot .mfly.flare .pwtR { animation: ptfoldR .68s ease-in-out infinite alternate !important; }
+#mascot .mfly.landing .pwtL { animation: ptfoldL .48s ease-in-out 3 alternate; } #mascot .mfly.landing .pwtR { animation: ptfoldR .48s ease-in-out 3 alternate; }
+#mascot .mfly.crouch .pwtL { animation: ptwindL .34s ease-out both !important; } #mascot .mfly.crouch .pwtR { animation: ptwindR .34s ease-out both !important; }
+#mascot .mfly.salute .pwtL { animation: ptsalL 1.4s ease-in-out both !important; }
+#mascot.m-thumb .pthumb2 { transform-box: view-box; transform-origin: 128px 106px; animation: pthumbk .5s cubic-bezier(.3, 1.5, .5, 1) both, mbob .8s .5s ease-in-out infinite alternate !important; }
+
+/* Pip v6: smoother, slower flaps; seamless hand-offs between phases */
+@keyframes pfoldL { from { transform: rotate(112deg) scale(1.2, 1.25); } to { transform: rotate(6deg); } }
+@keyframes pfoldR { from { transform: rotate(-112deg) scale(1.2, 1.25); } to { transform: rotate(-6deg); } }
+@keyframes ptsetL { from { transform: rotate(-30deg); } to { transform: rotate(0); } }
+@keyframes ptsetR { from { transform: rotate(30deg); } to { transform: rotate(0); } }
+@keyframes pwind { 0% { transform: rotate(8deg); } 100% { transform: rotate(138deg) scale(1.25, 1.32); } }
+@keyframes pwindR { 0% { transform: rotate(-8deg); } 100% { transform: rotate(-138deg) scale(1.25, 1.32); } }
+#mascot .mfly.flying .pwL { animation: pflapL .3s cubic-bezier(.45, .05, .55, .95) infinite alternate !important; }
+#mascot .mfly.flying .pwR { animation: pflapR .3s cubic-bezier(.45, .05, .55, .95) infinite alternate !important; }
+#mascot .mfly.flying .pwtL { animation: ptfoldL .6s cubic-bezier(.4, 0, .6, 1) infinite alternate !important; }
+#mascot .mfly.flying .pwtR { animation: ptfoldR .6s cubic-bezier(.4, 0, .6, 1) infinite alternate !important; }
+#mascot .mfly.flying .mpg { animation: pflbob .3s ease-in-out infinite alternate !important; }
+#mascot .mfly.flyout.flying .pwL { animation-direction: alternate-reverse !important; }
+#mascot .mfly.flyout.flying .pwR { animation-direction: alternate-reverse !important; }
+#mascot .mfly.flare .pwL { animation: pflareL .46s ease-in-out infinite alternate !important; }
+#mascot .mfly.flare .pwR { animation: pflareR .46s ease-in-out infinite alternate !important; }
+#mascot .mfly.flare .pwtL { animation: ptfoldL .92s ease-in-out infinite alternate !important; }
+#mascot .mfly.flare .pwtR { animation: ptfoldR .92s ease-in-out infinite alternate !important; }
+#mascot .mfly.flare .mflip { animation-duration: .46s; }
+#mascot .mfly.landing .pwL { animation: pfoldL .6s cubic-bezier(.3, .1, .3, 1) both; }
+#mascot .mfly.landing .pwR { animation: pfoldR .6s cubic-bezier(.3, .1, .3, 1) both; }
+#mascot .mfly.landing .pwtL { animation: ptsetL .6s ease-out both; }
+#mascot .mfly.landing .pwtR { animation: ptsetR .6s ease-out both; }
+#mascot .mfly.crouch .pwL { animation: pwind .34s ease-out both !important; }
+#mascot .mfly.crouch .pwR { animation: pwindR .34s ease-out both !important; }
+#mascot .mfly.flyin, #mascot .mfly.flyout { will-change: transform; }
 /* level rings */
 .prof-av, .profbtn { isolation: isolate; }
 .prof-av::before, .profbtn::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: var(--rg, none); box-shadow: var(--rglow, none); z-index: -1; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); }
@@ -5147,7 +5277,7 @@ try { enhanceSheets(); } catch (e) {}
 /* ---------- Pip, the flying pilot bird ---------- */
 var Mascot = (function () {
   var root, fly, btn, bub, flip, ready = false, raf = 0, st = null, pending = null, hideT = 0, tipN = -1, lastEnd = 0, lastLife = Date.now(), nextAmb = 0, hintedQ = null, lastMsg = {}, tickT = 0, ansLog = [], lastChat = 0;
-  var SVG = '<svg viewBox="0 0 160 150" aria-hidden="true" focusable="false"><g class="mpg"><ellipse cx="80" cy="145" rx="38" ry="4" fill="rgba(0,0,0,.14)"/><ellipse cx="62" cy="139" rx="13" ry="5.5" fill="#ff9a2e"/><ellipse cx="98" cy="139" rx="13" ry="5.5" fill="#ff9a2e"/><ellipse cx="80" cy="92" rx="44" ry="48" fill="#3b9bff"/><path d="M72 46Q68 32 75 28Q78 37 80 45ZM82 45Q82 30 91 27Q91 37 88 46ZM64 49Q56 38 60 33Q67 38 70 47Z" fill="#3b9bff"/><ellipse cx="80" cy="108" rx="28" ry="29" fill="#fff6dc"/><ellipse cx="50" cy="92" rx="6" ry="4" fill="#ff8fa3" opacity=".55"/><ellipse cx="110" cy="92" rx="6" ry="4" fill="#ff8fa3" opacity=".55"/><g class="mhat"><path d="M52 52C50 20 92 4 108 34C111 41 111 47 110 52Z" fill="#d62839" stroke="#a81c2c" stroke-width="1.4" stroke-linejoin="round"/><rect x="47" y="47" width="66" height="11" rx="5.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/><circle cx="108" cy="30" r="6.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/></g><path d="M56 56Q80 42 104 56" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="80" cy="48" r="8.5" fill="#cfe8ff" stroke="#5b6b8a" stroke-width="3.4"/><path d="M75 46q2-4 7-4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><g class="meye"><circle cx="64" cy="74" r="12.5" fill="#fff"/><circle cx="96" cy="74" r="12.5" fill="#fff"/><circle class="mpup" cx="65" cy="76" r="6.8" fill="#1b2433"/><circle class="mpup" cx="95" cy="76" r="6.8" fill="#1b2433"/><circle cx="67.5" cy="73.3" r="2.5" fill="#fff"/><circle cx="97.5" cy="73.3" r="2.5" fill="#fff"/><ellipse class="mlid" cx="64" cy="74" rx="13" ry="13" fill="#3b9bff"/><ellipse class="mlid" cx="96" cy="74" rx="13" ry="13" fill="#3b9bff"/></g><path class="mhap" d="M54 77q10-15 20 0M86 77q10-15 20 0" stroke="#1b2433" stroke-width="3.8" stroke-linecap="round" fill="none"/><path class="mbrow" d="M52 60l22 6M108 60l-22 6" stroke="#2a4a7a" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M69 87Q80 80 91 87Q89 100 80 102Q71 100 69 87Z" fill="#ff9a2e" stroke="#c2570c" stroke-width="1.3" stroke-linejoin="round"/><ellipse class="mopen" cx="80" cy="94" rx="5.5" ry="4.2" fill="#7c2d12"/><path d="M52 112Q80 126 108 112L106 123Q80 136 54 123Z" fill="#e11d48"/><path class="msc" d="M100 118l14 8-4 8-12-6Z" fill="#be123c"/><path class="msweat" d="M116 56q5 8 0 12q-5-4 0-12z" fill="#7dd3fc"/><path class="mspark" d="M20 40l2.6 6.6L29.2 49.2l-6.6 2.6L20 58.4l-2.6-6.6L10.8 49.2l6.6-2.6z"/><path class="mspark" d="M140 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" style="animation-delay:.15s"/><text class="pq" x="124" y="40" font-size="30" font-weight="800" fill="#fbbf24" stroke="#b45309" stroke-width="1.2" font-family="Inter,system-ui,sans-serif">?</text><text class="pz" x="116" y="42" font-size="20" font-weight="800" fill="#93c5fd" font-family="Inter,system-ui,sans-serif">z</text><text class="pz" x="130" y="26" font-size="15" font-weight="800" fill="#93c5fd" font-family="Inter,system-ui,sans-serif" style="animation-delay:.5s">z</text><g class="pwL"><path d="M38 92C26 96 22 112 26 128C30 136 42 134 44 124C46 112 46 98 38 92Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round"/></g><g class="pwR"><path d="M122 92C134 96 138 112 134 128C130 136 118 134 116 124C114 112 114 98 122 92Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round"/><g class="pthumb"><circle cx="125" cy="128" r="9.5" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4"/><path d="M127 121L136 111" stroke="#1f64b0" stroke-width="11" stroke-linecap="round"/><path d="M127 121L136 111" stroke="#2f86e0" stroke-width="6.4" stroke-linecap="round"/></g></g></g></svg>';
+  var SVG = '<svg viewBox="0 0 160 150" aria-hidden="true" focusable="false"><g class="mpg"><ellipse cx="80" cy="146" rx="40" ry="4" fill="rgba(0,0,0,.14)"/><g fill="#ff9a2e" stroke="#c2570c" stroke-width="1.5" stroke-linejoin="round"><path d="M42 141q1-10 14-10t15 4q3 3 0 6q-3 5-15 5t-14-5Z"/><path d="M89 135q2-4 15-4t14 10q-2 5-14 5t-15-5q-3-3 0-6Z"/></g><path d="M52 136v8M60 135v9M82 135v9M90 136v8" stroke="#c2570c" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="80" cy="108" rx="47" ry="35" fill="#3b9bff"/><circle cx="80" cy="64" r="43" fill="#3b9bff"/><ellipse cx="66" cy="34" rx="20" ry="8" fill="#7cc2ff" opacity=".55" transform="rotate(-14 66 34)"/><path d="M72 28Q62 10 77 3Q77 15 82 27Z" fill="#2f86e0"/><path d="M82 27Q84 9 99 8Q95 19 90 29Z" fill="#3b9bff" stroke="#2f86e0" stroke-width="1.2"/><path d="M66 31Q54 20 59 9Q70 16 74 30Z" fill="#3b9bff" stroke="#2f86e0" stroke-width="1.2"/><ellipse cx="80" cy="114" rx="29" ry="26" fill="#fff6dc"/><ellipse cx="46" cy="86" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6"/><ellipse cx="114" cy="86" rx="7" ry="4.5" fill="#ff8fa3" opacity=".6"/><g class="meye"><ellipse cx="63" cy="66" rx="16" ry="17.5" fill="#fff" stroke="#1f64b0" stroke-width="1.2"/><ellipse cx="97" cy="66" rx="16" ry="17.5" fill="#fff" stroke="#1f64b0" stroke-width="1.2"/><circle class="mpup" cx="65" cy="68" r="8.4" fill="#1b2433"/><circle class="mpup" cx="95" cy="68" r="8.4" fill="#1b2433"/><circle cx="68" cy="64.6" r="3.1" fill="#fff"/><circle cx="98" cy="64.6" r="3.1" fill="#fff"/><circle cx="62.4" cy="72.4" r="1.5" fill="#fff"/><circle cx="92.4" cy="72.4" r="1.5" fill="#fff"/><ellipse class="mlid" cx="63" cy="66" rx="17" ry="18.5" fill="#3b9bff"/><ellipse class="mlid" cx="97" cy="66" rx="17" ry="18.5" fill="#3b9bff"/></g><path class="mhap" d="M47 70q16-22 32 0M81 70q16-22 32 0" stroke="#1b2433" stroke-width="4.6" stroke-linecap="round" fill="none"/><path class="mbL" d="M46 47Q62 40 76 46" stroke="#1d4f8f" stroke-width="5" stroke-linecap="round" fill="none"/><path class="mbR" d="M84 46Q98 40 114 47" stroke="#1d4f8f" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M66 82Q80 72 94 82Q92 91 80 93Q68 91 66 82Z" fill="#ffa52e" stroke="#c2570c" stroke-width="1.4" stroke-linejoin="round"/><ellipse class="mopen" cx="80" cy="92" rx="7" ry="5" fill="#7c2d12"/><g class="mjaw"><path d="M69 91Q80 102 91 91Q88 99 80 100Q72 99 69 91Z" fill="#f08a14" stroke="#c2570c" stroke-width="1.2" stroke-linejoin="round"/></g><path d="M42 50Q80 8 118 50" stroke="#7a4d2f" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="62" cy="30" r="10.5" fill="#bfe3ff" stroke="#7a4d2f" stroke-width="4.2"/><circle cx="98" cy="30" r="10.5" fill="#bfe3ff" stroke="#7a4d2f" stroke-width="4.2"/><path d="M56 28q2-5 8-5M92 28q2-5 8-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/><g class="mhat"><g transform="rotate(-5 80 20)"><path d="M49 17C47 5 64 0 82 1C104 2 121 13 129 29C121 25 114 24 113 18Z" fill="#d62839" stroke="#8f1a28" stroke-width="2.2" stroke-linejoin="round"/><path d="M60 9C68 5 80 5 90 7" stroke="#ff7b88" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".85"/><rect x="44" y="11" width="72" height="12" rx="6" fill="#fff" stroke="#b6c4dc" stroke-width="2"/><path d="M52 18q3 3 6 0M66 19q3 3 6 0M82 19q3 3 6 0M98 18q3 3 6 0" stroke="#d3dcec" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="131" cy="31" r="6.8" fill="#fff" stroke="#b6c4dc" stroke-width="2"/><path d="M128 29q2-2 4-1" stroke="#d3dcec" stroke-width="1.6" stroke-linecap="round" fill="none"/></g></g><path d="M44 99Q80 120 116 99L113 112Q80 132 47 112Z" fill="#e11d48"/><path d="M44 99Q80 120 116 99" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M52 106l-3 9M66 111l-2 9M80 113v9M94 111l2 9M108 106l3 9" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".55"/><path class="msc" d="M104 112Q128 112 134 130Q125 127 120 133Q114 124 102 120Z" fill="#be123c"/><path d="M60 130l5-4 5 4-5 1.5ZM75 126l5-4 5 4-5 1.5Z" fill="#ffd447" stroke="#c98a00" stroke-width="1"/><path class="msweat" d="M120 42q5 8 0 12q-5-4 0-12z" fill="#7dd3fc"/><path class="mspark" d="M16 48l2.6 6.6L25.2 57.2l-6.6 2.6L16 66.4l-2.6-6.6L6.8 57.2l6.6-2.6z"/><path class="mspark" d="M142 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" style="animation-delay:.15s"/><text class="pq" x="126" y="40" font-size="30" font-weight="800" fill="#fbbf24" stroke="#b45309" stroke-width="1.2" font-family="Inter,system-ui,sans-serif">?</text><text class="pz" x="118" y="40" font-size="20" font-weight="800" fill="#93c5fd" font-family="Inter,system-ui,sans-serif">z</text><text class="pz" x="132" y="24" font-size="15" font-weight="800" fill="#93c5fd" font-family="Inter,system-ui,sans-serif" style="animation-delay:.5s">z</text><g class="pwL"><g class="pwtL"><path d="M23 102L46 102L46 112Q48 124 44 132Q42 142 36 137Q31 143 28 135Q22 138 21 129Q21 120 23 112Z" fill="#2f86e0"/><path d="M23 112Q21 120 21 129Q22 138 28 135Q31 143 36 137Q42 142 44 132Q48 124 46 112" fill="none" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M27 119q6 5 12 0" stroke="#6bb4ff" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M25 122Q28 131 31 128M32 130Q36 138 39 131M26 116q6 5 12 0" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8"/></g><path d="M38 92C26 94 22 104 23 114L46 114C46 102 44 94 38 92Z" fill="#2f86e0"/><path d="M46 114C46 102 44 94 38 92C26 94 22 104 23 114" fill="none" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 100q5 5 10 0M26 107q5 5 10 0" stroke="#6bb4ff" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><g class="pwR"><g class="pwtR"><path d="M137.0 102.0 L114.0 102.0 L114.0 112.0 Q112.0 124.0 116.0 132.0 Q118.0 142.0 124.0 137.0 Q129.0 143.0 132.0 135.0 Q138.0 138.0 139.0 129.0 Q139.0 120.0 137.0 112.0 Z" fill="#2f86e0"/><path d="M137.0 112.0 Q139.0 120.0 139.0 129.0 Q138.0 138.0 132.0 135.0 Q129.0 143.0 124.0 137.0 Q118.0 142.0 116.0 132.0 Q112.0 124.0 114.0 112.0" fill="none" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.0 119.0 q-6.0 5.0 -12.0 0.0" stroke="#6bb4ff" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M135.0 122.0 Q132.0 131.0 129.0 128.0 M128.0 130.0 Q124.0 138.0 121.0 131.0 M134.0 116.0 q-6.0 5.0 -12.0 0.0" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8"/></g><path d="M122.0 92.0 C134.0 94.0 138.0 104.0 137.0 114.0 L114.0 114.0 C114.0 102.0 116.0 94.0 122.0 92.0 Z" fill="#2f86e0"/><path d="M114.0 114.0 C114.0 102.0 116.0 94.0 122.0 92.0 C134.0 94.0 138.0 104.0 137.0 114.0" fill="none" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M134.0 100.0 q-5.0 5.0 -10.0 0.0 M134.0 107.0 q-5.0 5.0 -10.0 0.0" stroke="#6bb4ff" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><g class="pthumb2"><path d="M119 90C127 86 135 88 140 92L141 108C134 113 126 112 119 106Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round"/><rect x="141" y="64" width="11" height="28" rx="5.5" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4"/><rect x="134" y="86" width="23" height="26" rx="9" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4"/><rect x="142.4" y="84.6" width="8.2" height="6" fill="#2f86e0"/><path d="M142 96h11M142 102h11M142 108h9" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round"/><path d="M144 70v10" stroke="#6bb4ff" stroke-width="2" stroke-linecap="round"/></g><path class="pglint" d="M62 16l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="#fff" stroke="#fbbf24" stroke-width="1"/></g></svg>';
   var TIPS = [
     'Spaces and capitals do not matter when you type a command.',
     'For AN, the order of the options does not matter.',
@@ -5191,13 +5321,13 @@ var Mascot = (function () {
     var bump = function () { lastLife = Date.now(); };
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, bump, true); });
     tickT = setInterval(tick, 4000);
-    nextAmb = Date.now() + rnd(35000, 70000);
+    nextAmb = Date.now() + rnd(150000, 240000);
     sync();
   }
   function sync() { document.documentElement.setAttribute('data-mascot', on() ? 'on' : 'off'); if (root) { root.hidden = !on(); if (!on()) stop(); } }
   function setMood(m, ms) { if (!root) return; root.className = m ? 'm-' + m : ''; clearTimeout(setMood.t); if (m && ms) setMood.t = setTimeout(function () { if (root) root.className = ''; }, ms); }
   function showText(t, ms) { if (!bub || !t) return; bub.textContent = t; bub.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(function () { bub.classList.remove('show'); }, ms || 4200); }
-  function stop() { if (st) { clearTimeout(st.t); clearTimeout(st.t2); } st = null; if (fly) { fly.classList.remove('on'); fly.classList.remove('up'); fly.classList.remove('arms'); } if (bub) bub.classList.remove('show'); setMood(null); }
+  function stop() { if (st) { clearTimeout(st.t); clearTimeout(st.t2); clearTimeout(st.t0); clearTimeout(st.tf); clearTimeout(st.tc); } st = null; if (fly) { fly.classList.remove('on', 'up', 'arms', 'flyin', 'flyout', 'flying', 'landing', 'peek', 'salute', 'flare', 'crouch'); } if (bub) bub.classList.remove('show'); setMood(null); }
   function ease(k) { return k < 0 ? 0 : k > 1 ? 1 : k; }
   function outC(k) { k = ease(k); return 1 - Math.pow(1 - k, 3); }
   function inC(k) { k = ease(k); return k * k * k; }
@@ -5216,14 +5346,18 @@ var Mascot = (function () {
   /* o: { text, mood, hover (ms), ms (bubble time), force } -- Pip pops up from the corner with a pose */
   var POSES_GOOD = ['thumb', 'cheer', 'wave'];
   function poseFor(o) { if (o.mood) return o.mood === 'sad' ? 'sad' : o.mood; if (!o.text) return 'wave'; return POSES_GOOD[Math.floor(Math.random() * POSES_GOOD.length)]; }
-  function leave() { if (!st) return; clearTimeout(st.t); if (bub) bub.classList.remove('show'); fly.classList.remove('up'); st.phase = 'out'; st.t2 = setTimeout(finish, 560); }
+  function leave() {
+    if (!st) return; clearTimeout(st.t); clearTimeout(st.t0); if (bub) bub.classList.remove('show'); st.phase = 'out';
+    if (motionOn()) { fly.classList.remove('landing', 'salute', 'flare'); fly.classList.add('crouch'); setMood('fly'); st.tc = setTimeout(function () { if (!st) return; fly.classList.remove('crouch'); fly.classList.add('flying', 'flyout'); st.t2 = setTimeout(function () { fly.classList.remove('flyout', 'flying'); finish(); }, 1400); }, 340); }
+    else { fly.classList.remove('up'); st.t2 = setTimeout(finish, 560); }
+  }
   function extend(ms) { if (!st || st.phase === 'out') return; clearTimeout(st.t); st.t = setTimeout(leave, ms); }
   function go(o) {
     if (!on() || !ready) return false;
     var pose = poseFor(o);
     if (st) {
       if (o.force && st.phase !== 'out') {
-        setMood(pose, (o.hover || 2800) + 2500);
+        if (st.phase === 'in') { st.pendPose = pose; } else { fly.classList.toggle('peek', pose === 'wave'); setMood(pose, (o.hover || 2800) + 2500); }
         if (o.text) { st.text = o.text; showText(o.text, o.ms || 4000); }
         extend(Math.max(2400, o.hover || 2800) + (o.text ? 1200 : 0));
         return true;
@@ -5232,12 +5366,22 @@ var Mascot = (function () {
       return false;
     }
     var hov = o.hover === undefined ? 2800 : o.hover; if (!hov) hov = 2400;
-    fly.classList.remove('up'); fly.classList.add('on'); setMood(pose, hov + 3000);
+    fly.classList.remove('up', 'flyout', 'landing', 'flyin', 'flying'); fly.classList.toggle('peek', pose === 'wave'); fly.classList.add('on');
     st = { phase: 'in', text: o.text };
     void fly.offsetWidth;
-    requestAnimationFrame(function () { if (st) fly.classList.add('up'); });
-    if (o.text) setTimeout(function () { if (st && st.text) showText(st.text, o.ms || Math.max(3200, hov + 1200)); }, 380);
-    st.t = setTimeout(leave, Math.max(2400, hov) + (o.text ? 1400 : 0));
+    if (motionOn()) {
+      setMood('fly'); fly.classList.add('up', 'flying', 'flyin'); st.tf = setTimeout(function () { if (st && st.phase === 'in') { fly.classList.remove('flying'); fly.classList.add('flare'); } }, 1500);
+      st.t0 = setTimeout(function () {
+        if (!st) return; fly.classList.remove('flyin', 'flying', 'flare'); fly.classList.add('landing'); st.phase = 'sit'; if ((st.pendPose || pose) === 'thumb') { fly.classList.add('salute'); setTimeout(function () { if (fly) fly.classList.remove('salute'); }, 1450); }
+        setMood(st.pendPose || pose, hov + 3000); setTimeout(function () { if (fly) fly.classList.remove('landing'); }, 800);
+        if (st.text) showText(st.text, o.ms || Math.max(3200, hov + 1200));
+      }, 1900);
+      st.t = setTimeout(leave, 1900 + Math.max(2400, hov) + (o.text ? 1400 : 0));
+    } else {
+      setMood(pose, hov + 3000); requestAnimationFrame(function () { if (st) fly.classList.add('up'); });
+      if (o.text) setTimeout(function () { if (st && st.text) showText(st.text, o.ms || Math.max(3200, hov + 1200)); }, 380);
+      st.t = setTimeout(leave, Math.max(2400, hov) + (o.text ? 1400 : 0));
+    }
     return true;
   }
   function finish() { stop(); lastEnd = Date.now(); if (pending) { var p = pending; pending = null; setTimeout(function () { go(p); }, 600); } }
@@ -5261,7 +5405,7 @@ var Mascot = (function () {
     if (idle > 150000 && idle < 600000 && !tick.slept) { tick.slept = true; appear({ text: L('Zzz... still there?', 'Zzz... nandiyan ka pa ba?'), mood: 'sleep', hover: 3600, force: false }); return; }
     if (idle < 60000) tick.slept = false;
     if (now >= nextAmb && idle < 90000 && (!ansLog.length || now - ansLog[ansLog.length - 1] > 120000) && (CFG.pipf || 'some') !== 'rare') {
-      nextAmb = now + rnd(55000, 110000);
+      nextAmb = now + rnd(260000, 420000);
       if (now - lastEnd > 20000) go({ hover: 2600, mood: 'wave', text: Math.random() < 0.4 ? L('Psst! Tap me for a tip.', 'Psst! I-tap mo ako para sa tip.') : '' });
     }
   }
@@ -5281,8 +5425,9 @@ var Mascot = (function () {
     ansLog.push(nowA); while (ansLog.length && nowA - ansLog[0] > 90000) ansLog.shift();
     var rapid = ansLog.length >= 4, big = streak >= 10 && streak % 5 === 0;
     if (rapid && !(ok && big && fq !== 'rare')) return;
-    if (!(ok && !gaveUp && (streak === 5 || streak === 10 || big))) { if (nowA - lastChat < (fq === 'often' ? 25000 : fq === 'rare' ? 120000 : 60000)) return; }
+    if (!(ok && !gaveUp && (streak === 5 || streak === 10 || big))) { if (nowA - lastChat < (fq === 'often' ? 50000 : fq === 'rare' ? 240000 : 140000)) return; }
     if (fq === 'rare' && !(ok && streak >= 10)) { if (!ok || gaveUp || Math.random() > 0.15) return; }
+    if (!(ok && !gaveUp && (streak === 5 || streak === 10 || big)) && Math.random() > (ok ? 0.4 : 0.55)) return;
     lastChat = nowA;
     if (gaveUp) { appear({ text: pick(L(['Now you have seen it. It will stick next time.', 'That is how we learn. On to the next one!'], ['Nakita mo na ngayon. Tatandaan mo na ito sa susunod.', 'Ganyan talaga ang pag-aaral. Susunod naman!']), 'giveup'), mood: 'sad', hover: 2800, chance: 0.4 }); return; }
     if (ok) {
