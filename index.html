@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261211-210000">
+<meta name="fc-build" content="20261212-133000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -274,11 +274,11 @@ html[data-view="home"] #btnHome { visibility: hidden; }
 .gear:hover { border-color: var(--accent); }
 .gear:active { transform: scale(0.92); }
 .gear svg { width: 22px; height: 22px; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
-body.setopen .gear svg { transform: rotate(90deg); }
+body.setopen:not(.profopen) .gear svg { transform: rotate(90deg); }
 .scrim { position: fixed; inset: 0; background: rgba(8, 14, 26, 0.45); opacity: 0; visibility: hidden; z-index: 40; transition: opacity 0.28s ease, visibility 0s linear 0.28s; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(92vw, 400px); background: var(--bg); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(8, 14, 26, 0.18); z-index: 41; display: flex; flex-direction: column; transform: translateX(104%); visibility: hidden; transition: transform 0.34s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.34s; }
 body.setopen .scrim { opacity: 1; visibility: visible; transition-delay: 0s; }
-body.setopen .drawer { transform: none; visibility: visible; transition-delay: 0s; }
+body.setopen #settings, body.profopen #profDrawer { transform: none; visibility: visible; transition-delay: 0s; }
 body.setopen { overflow: hidden; }
 .shead { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .shead h2 { margin: 0; font-size: 1.15rem; }
@@ -539,34 +539,101 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
 .lns-stats div { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 10px; padding: 8px; text-align: center; display: flex; flex-direction: column; }
 .lns-stats b { font-size: 1.1rem; } .lns-stats span { font-size: 0.7rem; color: var(--muted); }
 .lns p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+.ds-nav, .ds-right { display: none; position: fixed; top: 0; bottom: 0; z-index: 30; flex-direction: column; gap: 6px; overflow-y: auto; padding: 18px 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); scrollbar-width: thin; }
+.ds-nav { left: 0; width: 16.5rem; border-right: 1px solid var(--line); }
+.ds-right { right: 0; width: 18.5rem; border-left: 1px solid var(--line); gap: 12px; }
+.ds-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 12px; font-weight: 800; font-size: 1.02rem; letter-spacing: -0.01em; }
+.ds-brand i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; font-style: normal; font-size: 1.1rem; flex: none; }
+.ds-home, .ds-sub, .ds-t { font: inherit; text-align: left; border: 0; background: transparent; color: var(--ink); cursor: pointer; border-radius: 10px; transition: background-color .18s ease, color .18s ease, transform .15s ease; }
+.ds-home { display: flex; align-items: center; gap: 10px; padding: 9px 10px; font-weight: 600; font-size: 0.95rem; }
+.ds-home:hover, .ds-sub:hover, .ds-t:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ds-home.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.ds-lab { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 700; padding: 12px 10px 4px; }
+.ds-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 10px; font-weight: 700; font-size: 0.93rem; }
+.ds-sub .ds-chev { transition: transform .25s ease; opacity: 0.6; font-size: 0.8rem; }
+.ds-sub.open { color: var(--accent); }
+.ds-sub.open .ds-chev { transform: rotate(90deg); }
+.ds-list { display: none; flex-direction: column; gap: 2px; margin: 0 0 6px 10px; padding-left: 8px; border-left: 2px solid var(--line); }
+.ds-list.open { display: flex; animation: rise .25s cubic-bezier(.2,.7,.2,1) both; }
+.ds-grp { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; padding: 6px 8px 2px; }
+.ds-t { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 9px; font-size: 0.86rem; line-height: 1.25; }
+.ds-t span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ds-t b { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.ds-t b.p { background: color-mix(in srgb, var(--accent) 55%, var(--line)); } .ds-t b.g { background: var(--good); }
+.ds-t.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 700; }
+.ds-t[disabled] { opacity: 0.45; cursor: default; }
+.ds-foot { margin-top: auto; padding: 10px 6px 0; font-size: 0.72rem; color: var(--muted); }
+.dsr-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.dsr-card h4 { margin: 0; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.dsr-prof { cursor: pointer; transition: border-color .2s, transform .2s; } .dsr-prof:hover { border-color: var(--accent); }
+.dsr-row { display: flex; align-items: center; gap: 10px; }
+.dsr-row .prof-av { width: 44px; height: 44px; font-size: 1.25rem; flex: none; }
+.dsr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dsr-grid div { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 10px; padding: 8px; text-align: center; display: flex; flex-direction: column; }
+.dsr-grid b { font-size: 1.08rem; } .dsr-grid span { font-size: 0.7rem; color: var(--muted); }
+.dsr-card p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
 @media (min-width: 1100px) and (hover: hover) {
-  html { font-size: 118%; } html[data-size="s"] { font-size: 105%; } html[data-size="l"] { font-size: 135%; }
-  .wrap { max-width: 78rem; padding-left: 32px; padding-right: 32px; gap: 22px; }
-  .hero h1 { font-size: 2.3rem; letter-spacing: -0.02em; }
-  .hero .sub { font-size: 1.05rem; max-width: 720px; }
-  .tgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  html { font-size: 106%; } html[data-size="s"] { font-size: 96%; } html[data-size="l"] { font-size: 120%; }
+  body { padding-left: 17rem; }
+  .wrap { max-width: 60rem; padding-left: 32px; padding-right: 32px; gap: 20px; }
+  .subjbar, .subrow, #xpChip { display: none !important; }
+  .hero h1 { font-size: 2.1rem; letter-spacing: -0.02em; }
+  .hero .sub { font-size: 1rem; max-width: 40rem; }
+  .tgrid { grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 16px; }
   .tgrid .midcard { grid-column: span 2; }
-  .tcard { padding: 22px 20px; min-height: 190px; }
-  .tcard:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14); }
-  #learn .ln { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; grid-template-areas: "top side" "body side" "act side" "kb side"; column-gap: 28px; row-gap: 12px; align-items: start; max-width: none; }
-  #learn .ln-top { grid-area: top; } #learn #lnBody { grid-area: body; } #learn #lnAct { grid-area: act; } #learn #lnKb { grid-area: kb; display: none; }
-  #learn .ln-side { grid-area: side; grid-row: 1 / span 4; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
+  .tcard { padding: 20px 18px; min-height: 170px; }
+  .tcard:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.13); }
   #learn { background: transparent; border: 0; padding: 0; box-shadow: none; }
   #learn .ln-card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 14px; box-shadow: 0 6px 22px rgba(15,23,42,.07); }
   #learn .ln-again { border-left-color: var(--bad); }
   #learn .ln-top { padding: 4px 2px 10px; }
-  .ln-teach .notes { font-size: 1.15rem; line-height: 1.65; }
-  .ln-q { font-size: 1.25rem; }
-  .ln-card { padding: 26px 30px; }
+  #learn .ln-side { display: none; }
+  #learn #lnKb { display: block; }
+  .ln-teach .notes { font-size: 1.1rem; line-height: 1.65; }
+  .ln-q { font-size: 1.2rem; }
+  .ln-card { padding: 24px 28px; }
   .ln-opts { gap: 10px; }
-  #learn .ln-act .btn { padding: 11px 26px; font-size: 1.02rem; }
+  #learn .ln-act .btn { padding: 11px 26px; font-size: 1rem; }
   .exwrap { max-width: 50rem; }
-  #cards .jsonly > #card, #cards .jsonly > .actions, #cards .jsonly > .bar, #cards .jsonly > .progress { max-width: 48rem; margin-left: auto; margin-right: auto; width: 100%; }
+  #cards .jsonly > #card, #cards .jsonly > .actions, #cards .jsonly > .bar, #cards .jsonly > .progress { max-width: 44rem; margin-left: auto; margin-right: auto; width: 100%; }
   #cards .jsonly > #card { min-height: 240px; text-align: center; display: flex; flex-direction: column; justify-content: center; font-size: 1.15rem; }
   #cards .jsonly > .actions { justify-content: center; }
   #cards .jsonly > .progress { text-align: center; }
+  .ds-nav { display: flex; }
 }
-@media (min-width: 1600px) and (hover: hover) { html { font-size: 137.5%; } html[data-size="s"] { font-size: 120%; } html[data-size="l"] { font-size: 155%; } .wrap { max-width: 78rem; } .tgrid { gap: 24px; } }
+@media (min-width: 1380px) and (hover: hover) { body { padding-right: 19rem; } .ds-right { display: flex; } .wrap { max-width: 62rem; } }
+@media (min-width: 1700px) and (hover: hover) { html { font-size: 112.5%; } html[data-size="s"] { font-size: 100%; } html[data-size="l"] { font-size: 125%; } }
+
+/* mobile profile button */
+.profbtn { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent); padding: 0; cursor: pointer; display: grid; place-items: center; font-size: 1.05rem; font-weight: 800; color: #fff; background-color: var(--accent); background-size: cover; background-position: center; position: relative; flex: none; transition: transform .15s ease; }
+/* level rings */
+.prof-av, .profbtn { isolation: isolate; }
+.prof-av::before, .profbtn::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: var(--rg, conic-gradient(var(--accent), var(--accent))); box-shadow: var(--rglow, none); z-index: -1; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); animation: rgspin var(--rs, 8s) linear infinite; }
+.prof-av { position: relative; }
+.profbtn { border: 0 !important; margin: 3px; }
+@keyframes rgspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .prof-av::before, .profbtn::before { animation: none; } }
+.profbtn:active { transform: scale(.92); }
+.profbtn em { position: absolute; right: -4px; bottom: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: var(--surface); color: var(--accent); border: 1px solid var(--accent); font-style: normal; font-size: 0.62rem; font-weight: 800; display: grid; place-items: center; line-height: 1; }
+@media (min-width: 1100px) and (hover: hover) { .profbtn { display: none; } }
+
+/* less clutter */
+#xpChip { display: none !important; }
+@media (max-width: 1099px), (hover: none) { #btnMusic, #btnLang, #btnTheme, #btnKbd { display: none !important; } }
+.getapp { position: relative; }
+.getapp.dismissed { display: none !important; }
+.gaclose { position: absolute; top: -9px; right: -7px; width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); z-index: 2; color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.gaclose:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+
+.prof-badges { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.prof-b { position: relative; padding: 10px 2px 8px; border-radius: 14px; border: 2px dashed var(--line); opacity: 0.6; }
+.prof-b small { display: block; font-size: 0.56rem; opacity: 0.8; line-height: 1.15; margin-top: 2px; }
+.prof-b.on { opacity: 1; border: 2px solid hsl(var(--hue) 60% 48%); background: hsl(var(--hue) 70% 50% / 0.1); transform: rotate(var(--rot)); box-shadow: 0 2px 8px hsl(var(--hue) 60% 40% / 0.18); }
+.prof-b.on i { font-size: 1.6rem; filter: none; color: inherit; }
+.prof-b.on span { font-weight: 700; color: hsl(var(--hue) 55% 34%); }
+html[data-theme="dark"] .prof-b.on span { color: hsl(var(--hue) 70% 75%); }
+.prof-b i { font-size: 1.4rem; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .jsonly { display: contents; }
@@ -1062,10 +1129,13 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
 
 <div id="sky" aria-hidden="true"><div class="orb"></div><div class="stars"></div><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><div id="scene"></div></div>
 <svg id="fly" aria-hidden="true" focusable="false"></svg>
+<nav class="ds-nav" id="dsNav" aria-label="Subjects and topics"></nav>
+<aside class="ds-right" id="dsRight" aria-label="Your progress"></aside>
 <div class="wrap">
 <div class="topbar">
   <button class="btn jsonly-btn" type="button" id="btnHome">&larr; Topics</button>
   <div class="tools jsonly-btn">
+  <button class="profbtn" type="button" id="btnProf" aria-label="Your profile"></button>
   <button class="langbtn musicbtn" type="button" id="btnMusic" aria-label="Lofi music: off" aria-pressed="false" data-on="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
   <button class="langbtn" type="button" id="btnLang" aria-label="Language: English. Tap to switch to Tagalog.">EN</button>
   <button class="themebtn" type="button" id="btnTheme" aria-label="Switch to dark mode"><svg class="sun" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path fill="none" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
@@ -1241,6 +1311,11 @@ html[data-theme="dark"] #splash .sp-sub{color:#a8acb3}
 <aside class="drawer" id="settings" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
   <div class="shead"><h2>Settings</h2><button class="sclose" type="button" id="btnCloseSet" aria-label="Close settings">&times;</button></div>
   <div class="sbody" id="settingsBody"></div>
+</aside>
+
+<aside class="drawer" id="profDrawer" role="dialog" aria-modal="true" aria-label="Profile" aria-hidden="true">
+  <div class="shead"><h2 id="profTitle">Profile</h2><button class="sclose" type="button" id="btnCloseProf" aria-label="Close profile">&times;</button></div>
+  <div class="sbody" id="profBody"><div class="setgroup" id="profGroup"></div></div>
 </aside>
 
 <script>
@@ -2366,7 +2441,7 @@ var SET_UI = [
     { key: 'notes', label: '"From your notes" labels', sw: true } ] }
 ];
 function renderSettings() {
-  var h = '<div class="setgroup" id="profGroup">' + profileHtml() + '</div>';
+  var h = '';
   SET_UI.forEach(function (g) {
     if (g.custom) { h += '<div class="setgroup"><h2>' + TR(g.title) + '</h2><div class="setcard">' + g.custom() + '</div></div>'; return; }
     h += '<div class="setgroup"><h2>' + TR(g.title) + '</h2><div class="setcard">';
@@ -2747,7 +2822,7 @@ function celebrate(host) {
 function advance() { if (S.sessionEnd) showSummary(); else nextQ(); }
 function progKey(id) { return 'fc-prog-' + id; }
 function loadProg(id) { var o = { d: 0, r: 0, b: 0 }; try { var v = JSON.parse(store.get(progKey(id)) || '{}'); if (v && typeof v === 'object') { o.d = v.d | 0; o.r = v.r | 0; o.b = v.b | 0; } } catch (e) {} return o; }
-function bumpProg(ok) { if (ok) { try { xpAdd(3); lnStreakTouch(); } catch (e) {} } var g = loadProg(CUR.id); g.d++; if (ok) g.r++; if (S.streak > g.b) g.b = S.streak; store.set(progKey(CUR.id), JSON.stringify(g)); try { window.fcPing && window.fcPing(); } catch (e) {} }
+function bumpProg(ok) { try { statHit(ok, false); } catch (e) {} if (ok) { try { xpAdd(3); lnStreakTouch(); } catch (e) {} } var g = loadProg(CUR.id); g.d++; if (ok) g.r++; if (S.streak > g.b) g.b = S.streak; store.set(progKey(CUR.id), JSON.stringify(g)); try { window.fcPing && window.fcPing(); } catch (e) {} }
 var MOD_TOPIC = { m1: 'i1', m2: 'i1', m3: 'i2', m5: 'i3', m4: 'i4', m6: 'i4' };
 function examTopic(q) {
   var m = /^([a-z]\d+)-/.exec(String(q.id)), t = m ? m[1] : (q.l ? MOD_TOPIC[q.l] : '');
@@ -3292,7 +3367,7 @@ function exResHtml() {
 function exFinish() {
   var r = exScore(); EX.view = 'res'; store.set(EX_KEY, '');
   if (!EX.review && !EX.bot) { var b = exBest(); if (!b || r.s > b.s) store.set(EXC[EXG].best, JSON.stringify({ s: r.s, t: r.t, at: Date.now() })); }
-  if (!EX.review && !EX.bot && r.t) { try { xpAdd(r.s / r.t >= 0.8 ? 25 : 10); lnStreakTouch(); } catch (e) {} }
+  if (!EX.review && !EX.bot && r.t) { try { xpAdd(r.s / r.t >= 0.8 ? 25 : 10); lnStreakTouch(); statExam(r.s / r.t); } catch (e) {} }
   exRender(true); $('exam').scrollTop = 0;
   Array.prototype.forEach.call($('exBody').querySelectorAll('.exbr .bar i'), function (el, i) { var w = el.style.width; anim(el, [{ width: '0%' }, { width: w }], { duration: 700, delay: 250 + i * 80, easing: EASE, fill: 'backwards' }); });
   var big = document.querySelector('.exscore .big');
@@ -3303,7 +3378,7 @@ function exPick(k) {
   try { catTap(); } catch (e) {}
   var q = EX.qs[EX.i]; if (!q || k < 0 || k >= q.o.length) return;
   if (EX.mode === 'practice' && EX.ans.hasOwnProperty(q.id)) return;
-  if (!EX.ans.hasOwnProperty(q.id) && !EX.review) { try { bumpExamProg(q, q.o[k] === q.a); if (q.o[k] === q.a) xpAdd(2); } catch (e) {} }
+  if (!EX.ans.hasOwnProperty(q.id) && !EX.review) { try { bumpExamProg(q, q.o[k] === q.a); if (q.o[k] === q.a) xpAdd(2); statHit(q.o[k] === q.a, false); } catch (e) {} }
   EX.ans[q.id] = q.o[k];
   if (EX.mode === 'practice') playSound(q.o[k] === q.a ? 'ok' : 'no'); else playSound('mid');
   exSaveRun(); exPickUI(q, q.o[k]);
@@ -3454,17 +3529,28 @@ function openSettings() {
   if (setOpen) return;
   setOpen = true; setReturn = document.activeElement;
   PROF_EDIT = false;
-  try { var pgp = $('profGroup'); if (pgp) pgp.innerHTML = profileHtml(); } catch (e) {}
   document.body.classList.add('setopen');
   $('settings').setAttribute('aria-hidden', 'false');
   try { wrapEl().inert = true; } catch (e) {}
   setTimeout(function () { try { $('btnCloseSet').focus(); } catch (e) {} }, 60);
 }
+function openProfile() {
+  if (setOpen) return;
+  setOpen = true; setReturn = document.activeElement;
+  PROF_EDIT = false;
+  try { $('profTitle').textContent = L('Profile', 'Profile'); $('profGroup').innerHTML = profileHtml(); $('profDrawer').scrollTop = 0; $('profBody').scrollTop = 0; } catch (e) {}
+  document.body.classList.add('setopen', 'profopen');
+  $('profDrawer').setAttribute('aria-hidden', 'false');
+  try { wrapEl().inert = true; } catch (e) {}
+  setTimeout(function () { try { $('btnCloseProf').focus(); } catch (e) {} }, 60);
+}
+$('btnCloseProf').addEventListener('click', function () { closeSettings(); });
 function closeSettings(snd) {
   if (!setOpen) return;
   setOpen = false;
   document.body.classList.remove('setopen');
-  $('settings').setAttribute('aria-hidden', 'true');
+  $('settings').setAttribute('aria-hidden', 'true'); $('profDrawer').setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('profopen');
   try { wrapEl().inert = false; } catch (e) {}
   try { (setReturn && setReturn.focus ? setReturn : $('btnGear')).focus(); } catch (e) {}
   if (snd) playSound('back');
@@ -3476,7 +3562,7 @@ document.addEventListener('keydown', function (e) {
   if (!setOpen) return;
   if (e.key === 'Escape') { closeSettings(); return; }
   if (e.key === 'Tab') {
-    var f = Array.prototype.slice.call($('settings').querySelectorAll('button,input,select')).filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+    var f = Array.prototype.slice.call((document.body.classList.contains('profopen') ? $('profDrawer') : $('settings')).querySelectorAll('button,input,select')).filter(function (x) { return !x.disabled && x.offsetParent !== null; });
     if (!f.length) return;
     var first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -4356,11 +4442,9 @@ function learnChunks(lid) {
   LN_CACHE[lid] = chunks; return chunks;
 }
 /* ---------- profile: XP, level, streak, badges ---------- */
-var LVL_T = ['Passenger', 'Check-in Agent', 'Navigator', 'First Officer', 'Captain', 'Ace of the Skies'];
 function xpGet() { return parseInt(store.get('fc-xp') || '0', 10) || 0; }
 function xpLevel(xp) { return Math.floor(Math.sqrt(Math.max(0, xp) / 50)) + 1; }
 function xpFloor(lv) { return 50 * (lv - 1) * (lv - 1); }
-function lvTitle(lv) { return LVL_T[Math.min(LVL_T.length - 1, Math.floor((lv - 1) / 2))]; }
 function xpAdd(n) {
   if (!n) return; var before = xpLevel(xpGet());
   store.set('fc-xp', String(xpGet() + n));
@@ -4372,25 +4456,58 @@ function xpAdd(n) {
 function profStreak() { var o; try { o = JSON.parse(store.get('fc-streak') || 'null') || {}; } catch (e) { o = {}; } return { now: lnStreakGet(), best: Math.max(o.best || 0, o.n || 0) }; }
 function profTotals() { var d = 0, r = 0; try { var p = window.fcProgress(); Object.keys(p).forEach(function (k) { d += p[k].d; r += p[k].r; }); } catch (e) {} return { d: d, r: r }; }
 function profLessons() { var done = 0, perfect = 0, all = 0; COURSE.forEach(function (c) { if (!c.ready || !learnOK(c)) return; all++; var s = lnLoad(c.id); if (s.done) { done++; if (s.total && s.right >= s.total) perfect++; } }); return { done: done, perfect: perfect, all: all }; }
+var LVL_NAMES = ['Passenger', 'Backpacker', 'Tour Guide', 'Travel Agent', 'Flight Attendant', 'Concierge', 'Navigator', 'First Officer', 'Captain', 'Station Manager', 'Airline Director', 'Tourism Legend'];
+function lvTitle(lv) { return LVL_NAMES[Math.min(LVL_NAMES.length, Math.max(1, lv)) - 1]; }
+function lvRing(lv) { return lv >= 10 ? '#8b5cf6' : lv >= 7 ? '#e8a317' : lv >= 4 ? '#94a3b8' : '#b07a4a'; }
+function pstGet() { var o; try { o = JSON.parse(store.get('fc-pst') || 'null') || {}; } catch (e) { o = {}; } o.subj = o.subj || {}; return o; }
+function pstSave(o) { store.set('fc-pst', JSON.stringify(o)); }
+function statHit(ok, retry) {
+  var o = pstGet(), h = new Date().getHours();
+  o.run = ok ? (o.run || 0) + 1 : 0; o.best = Math.max(o.best || 0, o.run);
+  if (ok && retry) o.cb = (o.cb || 0) + 1;
+  if (h >= 22 || h < 4) o.night = 1; if (h >= 4 && h < 7) o.early = 1;
+  if (typeof MODE !== 'undefined' && MODE) o.subj[dsSubjOf(MODE)] = 1;
+  pstSave(o); try { badgeCheck(); } catch (e) {}
+}
+function statExam(pct) { var o = pstGet(); o.ex = (o.ex || 0) + 1; if (pct >= 0.8) o.ex80 = (o.ex80 || 0) + 1; pstSave(o); try { badgeCheck(); } catch (e) {} }
 function profBadges() {
-  var t = profTotals(), ls = profLessons(), st = profStreak(), lv = xpLevel(xpGet());
+  var t = profTotals(), ls = profLessons(), st = profStreak(), lv = xpLevel(xpGet()), o = pstGet(), sj = Object.keys(o.subj).length;
   return [
-    ['First lesson', 'Finish any Learn lesson', ls.done >= 1], ['Three lessons', 'Finish 3 Learn lessons', ls.done >= 3], ['Perfect lesson', 'Get every answer right in a lesson', ls.perfect >= 1],
-    ['100 answers', 'Answer 100 questions', t.d >= 100], ['500 answers', 'Answer 500 questions', t.d >= 500],
-    ['3-day streak', 'Study 3 days in a row', st.best >= 3], ['7-day streak', 'Study 7 days in a row', st.best >= 7], ['Level 5', 'Reach level 5', lv >= 5]
+    ['First Flight', 'Finish your first Learn lesson', ls.done >= 1, '✈️'], ['Frequent Flyer', 'Finish 5 Learn lessons', ls.done >= 5, '🎫'], ['Perfect Landing', 'Get every answer right in a lesson', ls.perfect >= 1, '🛬'],
+    ['Sharpshooter', '10 correct answers in a row', (o.best || 0) >= 10, '🎯'], ['Unstoppable', '25 correct answers in a row', (o.best || 0) >= 25, '⚡'], ['Comeback Kid', 'Get 5 retried questions right', (o.cb || 0) >= 5, '🔄'],
+    ['Century', 'Answer 100 questions', t.d >= 100, '💯'], ['Passport Full', 'Answer 500 questions', t.d >= 500, '📘'], ['Globetrotter', 'Practice in all 6 subjects', sj >= 6, '🌍'],
+    ['Night Owl', 'Study after 10 pm', !!o.night, '🦉'], ['Early Bird', 'Study before 7 am', !!o.early, '🐦'], ['Test Taker', 'Finish a practice exam', (o.ex || 0) >= 1, '📝'],
+    ['Honor Roll', 'Score 80% or higher in an exam', (o.ex80 || 0) >= 1, '🏅'], ['On a Roll', 'Study 3 days in a row', st.best >= 3, '🔥'], ['Week Warrior', 'Study 7 days in a row', st.best >= 7, '🏆'], ['Captain Material', 'Reach level 9', lv >= 9, '👑']
   ];
+}
+function badgeCheck() {
+  var bd = profBadges(), had; try { had = JSON.parse(store.get('fc-bd') || 'null'); } catch (e) { had = null; }
+  var now = bd.filter(function (b) { return b[2]; }).map(function (b) { return b[0]; });
+  if (had === null) { store.set('fc-bd', JSON.stringify(now)); return; }
+  var nw = now.filter(function (n) { return had.indexOf(n) < 0; });
+  if (!nw.length) return;
+  store.set('fc-bd', JSON.stringify(now));
+  var b = bd.filter(function (x) { return x[0] === nw[0]; })[0];
+  try { playSound('win'); Mascot.say(L('New stamp: ', 'Bagong stamp: ') + b[3] + ' ' + TR(b[0]) + '!', 'wave', { ms: 4200, chance: 1 }); } catch (e) {}
+}
+function ringCss(lv) {
+  var t = lv >= 10 ? ['conic-gradient(#8b5cf6,#22d3ee,#34d399,#fbbf24,#f472b6,#8b5cf6)', '2.4s', '0 0 14px 2px rgba(139,92,246,.55)'] :
+    lv >= 7 ? ['conic-gradient(#e8a317,#fff3b0,#e8a317,#b97c0a,#ffe27a,#e8a317)', '4s', '0 0 12px 1px rgba(232,163,23,.5)'] :
+    lv >= 4 ? ['conic-gradient(#94a3b8,#f8fafc,#94a3b8,#64748b,#e2e8f0,#94a3b8)', '6s', '0 0 8px rgba(148,163,184,.45)'] :
+    ['conic-gradient(#b07a4a,#f0c192,#b07a4a,#7a4f2a,#b07a4a)', '9s', '0 0 6px rgba(176,122,74,.35)'];
+  return '--rg:' + t[0] + ';--rs:' + t[1] + ';--rglow:' + t[2];
 }
 var PROF_EDIT = false, PF_EMO = ['\u2708\uFE0F', '\uD83C\uDF0D', '\uD83C\uDFDD\uFE0F', '\uD83C\uDFE8', '\uD83D\uDDFA\uFE0F', '\uD83E\uDDF3', '\uD83C\uDF1F', '\uD83D\uDE80', '\uD83D\uDC26', '\uD83C\uDF34', '\u2615', '\uD83C\uDFAF'], PF_COL = ['#2f5bd8', '#16a34a', '#e11d48', '#9333ea', '#ea580c', '#0891b2'];
 function profGet() { var o; try { o = JSON.parse(store.get('fc-prof') || 'null') || {}; } catch (e) { o = {}; } return { e: o.e || '', c: o.c || PF_COL[0], n: String(o.n || '').slice(0, 20) }; }
 function profSet(k, v) { var o = profGet(); o[k] = v; store.set('fc-prof', JSON.stringify(o)); }
-function profRefresh() { var g = $('profGroup'); if (g) g.innerHTML = profileHtml(); }
+function profRefresh() { var g = $('profGroup'); if (g) g.innerHTML = profileHtml(); try { profBtnUpdate(); } catch (e) {} }
 function profileHtml() {
   var xp = xpGet(), lv = xpLevel(xp), lo = xpFloor(lv), hi = xpFloor(lv + 1), pc = Math.round((xp - lo) / (hi - lo) * 100), t = profTotals(), st = profStreak(), ls = profLessons(), pimg = store.get('fc-pfimg') || '', pf = profGet(), nm = pf.n || savedName() || L('Student', 'Student');
   var bd = profBadges(), got = bd.filter(function (b) { return b[2]; }).length;
-  return '<h2>' + L('Your profile', 'Iyong profile') + '</h2><div class="setcard prof"><div class="prof-top"><div class="prof-av' + (pimg ? ' has-img' : '') + '" style="background:' + pf.c + (pimg ? ';background-image:url(' + pimg + ')' : '') + '">' + (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '</div><div class="prof-id"><div class="prof-nm">' + esc(nm) + '</div><div class="prof-lv">' + L('Level ', 'Level ') + lv + ' · ' + esc(lvTitle(lv)) + '</div></div><button type="button" class="btn sm prof-edit" data-pf="edit">' + (PROF_EDIT ? L('Done', 'Tapos') : L('Edit', 'I-edit')) + '</button></div>' + (PROF_EDIT ? profEditHtml(pf) : '') +
+  return '<h2>' + L('Your profile', 'Iyong profile') + '</h2><div class="setcard prof"><div class="prof-top"><div class="prof-av' + (pimg ? ' has-img' : '') + '" style="background:' + pf.c + (pimg ? ';background-image:url(' + pimg + ')' : '') + ';' + ringCss(lv) + '">' + (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '</div><div class="prof-id"><div class="prof-nm">' + esc(nm) + '</div><div class="prof-lv">' + L('Level ', 'Level ') + lv + ' · ' + esc(lvTitle(lv)) + '</div></div><button type="button" class="btn sm prof-edit" data-pf="edit">' + (PROF_EDIT ? L('Done', 'Tapos') : L('Edit', 'I-edit')) + '</button></div>' + (PROF_EDIT ? profEditHtml(pf) : '') +
     '<div class="prof-bar"><i style="width:' + pc + '%"></i></div><div class="prof-sub">' + xp + ' XP · ' + (hi - xp) + L(' XP to level ', ' XP papunta sa level ') + (lv + 1) + '</div>' +
     '<div class="prof-grid"><div><b>' + xp + '</b><span>XP</span></div><div><b>' + st.now + '</b><span>' + L('day streak', 'araw streak') + '</span></div><div><b>' + ls.done + '/' + ls.all + '</b><span>' + L('lessons', 'lessons') + '</span></div><div><b>' + (t.d ? Math.round(t.r / t.d * 100) + '%' : '–') + '</b><span>' + L('accuracy', 'accuracy') + '</span></div></div>' +
-    '<div class="prof-bh">' + L('Badges', 'Badges') + ' ' + got + '/' + bd.length + '</div><div class="prof-badges">' + bd.map(function (b) { return '<div class="prof-b' + (b[2] ? ' on' : '') + '" title="' + esc(TR(b[1])) + '"><i>' + (b[2] ? '★' : '☆') + '</i><span>' + esc(TR(b[0])) + '</span></div>'; }).join('') + '</div></div>';
+    '<div class="prof-bh">' + L('Passport stamps', 'Passport stamps') + ' ' + got + '/' + bd.length + '</div><div class="prof-badges">' + bd.map(function (b, i) { return '<div class="prof-b' + (b[2] ? ' on' : '') + '" style="--rot:' + (((i * 7) % 9) - 4) + 'deg;--hue:' + ((i * 47) % 360) + '" title="' + esc(TR(b[1])) + '"><i>' + (b[2] ? b[3] : '?') + '</i><span>' + esc(TR(b[0])) + '</span>' + (b[2] ? '' : '<small>' + esc(TR(b[1])) + '</small>') + '</div>'; }).join('') + '</div></div>';
 }
 function profPick() {
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none'; document.body.appendChild(inp);
@@ -4427,10 +4544,19 @@ document.addEventListener('click', function (e) {
   profRefresh();
 });
 document.addEventListener('change', function (e) { if (e.target && e.target.id === 'pfNick') { profSet('n', e.target.value.trim().slice(0, 20)); profRefresh(); } });
+function profBtnUpdate() {
+  var b = $('btnProf'); if (!b) return;
+  var pf = profGet(), nm = pf.n || savedName() || 'S', pimg = store.get('fc-pfimg') || '';
+  b.style.cssText += ';' + ringCss(xpLevel(xpGet())); b.style.backgroundColor = pf.c; b.style.backgroundImage = pimg ? 'url(' + pimg + ')' : 'none';
+  b.innerHTML = (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '<em>' + xpLevel(xpGet()) + '</em>';
+  b.setAttribute('aria-label', L('Your profile, level ', 'Iyong profile, level ') + xpLevel(xpGet()));
+}
 function xpChipUpdate() {
+  try { profBtnUpdate(); } catch (e) {}
   var c = $('xpChip'); if (!c) return; var xp = xpGet(), lv = xpLevel(xp), sk = lnStreakGet();
   c.textContent = (sk ? '🔥 ' + sk + '  ·  ' : '') + 'Lv ' + lv + ' · ' + xp + ' XP';
 }
+try { badgeCheck(); } catch (e) {}
 window.fcProfile = function () { var xp = xpGet(); return { xp: xp, lv: xpLevel(xp), st: lnStreakGet() }; };
 function lnKey(id) { return 'fc-learn3-' + id; }
 function lnLoad(id) { try { return JSON.parse(store.get(lnKey(id)) || 'null') || {}; } catch (e) { return {}; } }
@@ -4508,7 +4634,7 @@ function lnPrep() {
   }
 }
 function lnAnswer(typed, ok) {
-  var q = LN.q, s = LN.steps[LN.s]; LN.res = { ok: ok, typed: typed }; LN.total++;
+  var q = LN.q, s = LN.steps[LN.s]; LN.res = { ok: ok, typed: typed }; LN.total++; try { statHit(ok, !!s.r); } catch (e) {}
   lnStreakTouch();
   if (ok) { LN.right++; lnXpAdd(s.r ? 5 : 10); S.misses = S.misses.filter(function (m) { return !sameQ(m, q); }); }
   else {
@@ -4560,7 +4686,7 @@ function lnSide() {
   var el = $('lnSide'); if (!el || !LN) return;
   var xp = xpGet(), lv = xpLevel(xp), lo = xpFloor(lv), hi = xpFloor(lv + 1), pc = Math.round((xp - lo) / (hi - lo) * 100), pf = profGet(), nm = pf.n || savedName() || L('Student', 'Student'), pimg = store.get('fc-pfimg') || '', sk = lnStreakGet();
   var acc = LN.total ? Math.round(LN.right / LN.total * 100) + '%' : '\u2013';
-  el.innerHTML = '<div class="lns"><div class="lns-row"><div class="prof-av' + (pimg ? ' has-img' : '') + '" style="background:' + pf.c + (pimg ? ';background-image:url(' + pimg + ')' : '') + '">' + (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '</div><div><b>' + esc(nm) + '</b><div class="prof-lv">' + L('Level ', 'Level ') + lv + ' \u00B7 ' + esc(lvTitle(lv)) + '</div></div></div>' +
+  el.innerHTML = '<div class="lns"><div class="lns-row"><div class="prof-av' + (pimg ? ' has-img' : '') + '" style="background:' + pf.c + (pimg ? ';background-image:url(' + pimg + ')' : '') + ';' + ringCss(lv) + '">' + (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '</div><div><b>' + esc(nm) + '</b><div class="prof-lv">' + L('Level ', 'Level ') + lv + ' \u00B7 ' + esc(lvTitle(lv)) + '</div></div></div>' +
     '<div class="prof-bar"><i style="width:' + pc + '%"></i></div><div class="prof-sub">' + (hi - xp) + L(' XP to level ', ' XP papunta sa level ') + (lv + 1) + '</div></div>' +
     '<div class="lns"><h4>' + L('This lesson', 'Ang lesson na ito') + '</h4><div class="lns-stats"><div><b>+' + (LN.xp || 0) + '</b><span>XP</span></div><div><b>' + acc + '</b><span>' + L('accuracy', 'accuracy') + '</span></div><div><b>' + Math.min(LN.bdone, LN.base) + '/' + LN.base + '</b><span>' + L('steps', 'steps') + '</span></div><div><b>' + sk + '</b><span>' + L('day streak', 'araw streak') + '</span></div></div></div>' +
     '<div class="lns"><h4>' + L('Shortcuts', 'Shortcuts') + '</h4><p>' + L('Press 1\u20134 to pick an answer and Enter to continue.', 'Pindutin ang 1\u20134 para sumagot at Enter para magpatuloy.') + '</p></div>';
@@ -4642,9 +4768,77 @@ function learnSync(c) {
   if (!ok) { if ($('r-learn').checked) selectTab('drill', true); return; }
   if (!LN || LN.id !== c.id) learnStart(c.id);
 }
+$('btnProf').addEventListener('click', function () { playSound('open'); if (setOpen) closeSettings(); else openProfile(); });
 $('xpChip').addEventListener('click', function () { playSound('open'); openSettings(); });
 xpChipUpdate();
 var _rhX = renderHome; renderHome = function () { var r = _rhX.apply(this, arguments); try { xpChipUpdate(); } catch (e) {} return r; };
+
+/* ---------- desktop sidebar + right panel ---------- */
+var DS_SUBJ = [['amadeus', 'Applied Business Tools', 'Applied Business Tools', ['lab', 'lecture']], ['legal', 'Laws', 'Batas', ['legal']], ['tour', 'Tour & Travel', 'Tour at Travel', ['tour']], ['it', 'IT Era', 'IT Era', ['it']], ['comm', 'Advanced Communication', 'Advanced Communication', ['comm']], ['micro', 'Micro Perspective', 'Micro Perspective', ['micro']]];
+var DS_OPEN = '', DS_KEY = '', DS_RKEY = '';
+function dsSubjOf(mode) { return (mode === 'lab' || mode === 'lecture') ? 'amadeus' : mode; }
+function dsOn() { try { return window.matchMedia('(min-width: 1100px) and (hover: hover)').matches; } catch (e) { return false; } }
+function dsTopicState(c) { var g = loadProg(c.id); try { var sv = lnLoad(c.id); if (sv.done || (g.d && g.r / g.d >= 0.9 && g.d >= 10)) return 'g'; } catch (e) {} return g.d ? 'p' : ''; }
+function dsNavHtml() {
+  var inTopic = document.documentElement.getAttribute('data-view') === 'topic', cur = inTopic && CUR ? CUR.id : '', curS = dsSubjOf(MODE);
+  if (!DS_OPEN) DS_OPEN = curS;
+  var h = '<div class="ds-brand"><i>\u2708</i><span>Tourism Reviewer Hub</span></div><button type="button" class="ds-home' + (!inTopic ? ' on' : '') + '" data-ds="home">\u2302 ' + L('Home', 'Home') + '</button><div class="ds-lab">' + L('Subjects', 'Mga subject') + '</div>';
+  DS_SUBJ.forEach(function (s) {
+    if (s[0] === 'micro' && typeof PRIV_OK !== 'undefined' && !PRIV_OK) return;
+    var open = DS_OPEN === s[0];
+    h += '<button type="button" class="ds-sub' + (open ? ' open' : '') + '" data-ds="subj" data-s="' + s[0] + '"><span>' + esc(L(s[1], s[2])) + '</span><span class="ds-chev">\u25B6</span></button><div class="ds-list' + (open ? ' open' : '') + '">';
+    s[3].forEach(function (m) {
+      var cs = COURSE.filter(function (c) { return courseMode(c) === m && c.ready; });
+      if (!cs.length) return;
+      if (s[3].length > 1) h += '<div class="ds-grp">' + (m === 'lab' ? 'Lab' : 'Lecture') + '</div>';
+      cs.forEach(function (c) { h += '<button type="button" class="ds-t' + (c.id === cur ? ' on' : '') + '" data-ds="topic" data-id="' + c.id + '"><b class="' + dsTopicState(c) + '"></b><span>' + esc(TR(c.name)) + '</span></button>'; });
+    });
+    h += '</div>';
+  });
+  return h + '<div class="ds-foot">' + L('Tip: press Esc to go back to Home.', 'Tip: pindutin ang Esc para bumalik sa Home.') + '</div>';
+}
+function dsRightHtml() {
+  var xp = xpGet(), lv = xpLevel(xp), lo = xpFloor(lv), hi = xpFloor(lv + 1), pc = Math.round((xp - lo) / (hi - lo) * 100), pf = profGet(), nm = pf.n || savedName() || L('Student', 'Student'), pimg = store.get('fc-pfimg') || '', sk = lnStreakGet(), ls = profLessons();
+  var h = '<div class="dsr-card dsr-prof" data-ds="prof"><div class="dsr-row"><div class="prof-av' + (pimg ? ' has-img' : '') + '" style="background:' + pf.c + (pimg ? ';background-image:url(' + pimg + ')' : '') + ';' + ringCss(lv) + '">' + (pimg ? '' : (pf.e || esc(nm.charAt(0).toUpperCase()))) + '</div><div><b>' + esc(nm) + '</b><div class="prof-lv">' + L('Level ', 'Level ') + lv + ' \u00B7 ' + esc(lvTitle(lv)) + '</div></div></div><div class="prof-bar"><i style="width:' + pc + '%"></i></div><div class="prof-sub">' + xp + ' XP \u00B7 ' + (hi - xp) + L(' to level ', ' papunta sa level ') + (lv + 1) + '</div></div>';
+  var inL = typeof LN !== 'undefined' && LN && LN.step === 'run' && $('learn') && $('learn').offsetParent !== null;
+  if (inL) h += '<div class="dsr-card"><h4>' + L('This lesson', 'Ang lesson na ito') + '</h4><div class="dsr-grid"><div><b>+' + (LN.xp || 0) + '</b><span>XP</span></div><div><b>' + (LN.total ? Math.round(LN.right / LN.total * 100) + '%' : '\u2013') + '</b><span>' + L('accuracy', 'accuracy') + '</span></div><div><b>' + Math.min(LN.bdone, LN.base) + '/' + LN.base + '</b><span>' + L('steps', 'steps') + '</span></div><div><b>' + (LN.missed ? LN.missed.length : 0) + '</b><span>' + L('to retry', 'uulitin') + '</span></div></div></div>';
+  return h;
+}
+function dsRefresh(force) {
+  if (!dsOn() || document.hidden) return;
+  var nav = $('dsNav'), rt = $('dsRight'); if (!nav || !rt) return;
+  var inTopic = document.documentElement.getAttribute('data-view') === 'topic';
+  var k = [MODE, inTopic ? (CUR && CUR.id) : '', DS_OPEN, CFG.lang, PRIV_OK, COURSE.length].join('|');
+  if (force || k !== DS_KEY) { DS_KEY = k; nav.innerHTML = dsNavHtml(); }
+  var rk = dsRightHtml();
+  if (force || rk !== DS_RKEY) { DS_RKEY = rk; rt.innerHTML = rk; }
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-ds]') : null; if (!b || !dsOn()) return;
+  var a = b.getAttribute('data-ds');
+  if (a === 'home') { goHome(); }
+  else if (a === 'subj') {
+    var sid = b.getAttribute('data-s'), s = DS_SUBJ.filter(function (x) { return x[0] === sid; })[0];
+    if (DS_OPEN === sid) { DS_OPEN = ''; }
+    else { DS_OPEN = sid; var m = s[3].indexOf(MODE) >= 0 ? MODE : s[3][0]; if (dsSubjOf(MODE) !== sid) { setMode(m, true); if (document.documentElement.getAttribute('data-view') === 'topic') goHome(); } }
+  }
+  else if (a === 'topic') { openTopic(b.getAttribute('data-id')); }
+  else if (a === 'prof') { playSound('open'); openProfile(); }
+  try { playSound('up'); } catch (x) {}
+  dsRefresh(true);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || !dsOn()) return;
+  if (document.documentElement.getAttribute('data-view') !== 'topic') return;
+  if (document.querySelector('.gate:not([hidden]), .chatov:not([hidden]), .scrim.on, .drawer.on') || (typeof setOpen !== 'undefined' && setOpen)) return;
+  var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+  goHome();
+});
+setInterval(function () { try { dsRefresh(false); } catch (e) {} }, 500);
+setTimeout(function () { try { dsRefresh(true); } catch (e) {} }, 300);
+
+document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('.gaclose'); if (!x) return; e.stopPropagation(); store.set('fc-gadismiss', '1'); var g = $('getApp'); if (g) g.classList.add('dismissed'); }, true);
+(function gaInit(n) { var g = $('getApp'); if (!g) { if (n < 40) setTimeout(function () { gaInit(n + 1); }, 250); return; } if (store.get('fc-gadismiss')) g.classList.add('dismissed'); })(0);
 var _alLn = applyLang; applyLang = function () { var r = _alLn.apply(this, arguments); try { learnRender(); } catch (e) {} return r; };
 
 /* ---------- phone helpers ---------- */
@@ -5252,7 +5446,7 @@ setTimeout(showInstBar, 9000);
   function renderCard() {
     if (standalone()) { card.hidden = true; return; }
     card.hidden = false;
-    card.innerHTML = '<img src="icon-192.png" alt="" width="44" height="44"><div class="gx"><b>' + L('Get the app', 'Kunin ang app') + '</b>' + L('Opens like an app, works with no signal.', 'Bubukas na parang app, gumagana kahit walang signal.') + '</div><button type="button" class="gbtn" id="gaOpen">' + L('Get it', 'Kunin') + '</button>';
+    card.innerHTML = '<img src="icon-192.png" alt="" width="44" height="44"><div class="gx"><b>' + L('Get the app', 'Kunin ang app') + '</b>' + L('Opens like an app, works with no signal.', 'Bubukas na parang app, gumagana kahit walang signal.') + '</div><button type="button" class="gbtn" id="gaOpen">' + L('Get it', 'Kunin') + '</button>' + '<button type="button" class="gaclose" aria-label="Dismiss">\u00D7</button>';
   }
   function steps() {
     var s = [], note = '';
