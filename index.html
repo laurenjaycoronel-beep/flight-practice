@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261212-200000">
+<meta name="fc-build" content="20261212-230000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -630,6 +630,49 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
 .cr-faces { display: flex; gap: 10px; align-items: center; padding: 6px 4px; }
 .cr-faces .cr-av { display: grid; place-items: center; font-weight: 800; color: #fff; flex: none; margin: 4px; }
 .cr-more { font-size: .8rem; font-weight: 700; color: var(--muted); }
+
+.prof-av.has-img, .profbtn { background-size: cover !important; background-position: center !important; }
+.pcrop { position: fixed; inset: 0; z-index: 90; background: rgba(8,14,26,.7); display: grid; place-items: center; padding: 16px; animation: exfade .2s ease; }
+.pcrop-box { background: var(--surface); color: var(--ink, inherit); border: 1px solid var(--line); border-radius: 18px; padding: 18px; width: min(92vw, 340px); display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+.pcrop-box h3 { margin: 0; font-size: 1.05rem; }
+.pcrop-box p { margin: 0; font-size: .82rem; color: var(--muted); }
+.pcrop-view { width: 260px; height: 260px; max-width: 100%; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--accent); touch-action: none; background: #fff; }
+.pcrop-view canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.pcrop-z { width: 100%; }
+.pcrop-btns { display: flex; gap: 10px; width: 100%; } .pcrop-btns .btn { flex: 1; }
+/* Pip v2: pops up from the corner with poses */
+#mascot .mfly { display: none; position: fixed; left: auto; top: auto; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: 112px; height: 105px; transform: translateY(130%) scale(.9); transition: transform .5s cubic-bezier(.2, 1.5, .4, 1); will-change: transform; }
+#mascot .mfly.on { display: block; }
+#mascot .mfly.up { transform: none; }
+#mascot .mbub { left: auto !important; right: calc(100% - 4px); bottom: 54%; top: auto; max-width: min(230px, 60vw); transform-origin: 100% 100%; }
+@media (max-width: 520px) { #mascot .mfly { width: 96px; height: 90px; } }
+@media (prefers-reduced-motion: reduce) { #mascot .mfly { transition: none; } }
+.mbird svg .pwL, .mbird svg .pwR { transform-box: view-box; transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.mbird svg .pwR { transform-origin: 122px 92px; transform: rotate(-6deg); }
+.mbird svg .pwL { transform-origin: 38px 92px; transform: rotate(6deg); }
+.pthumb, .pq, .pz, .mopen { opacity: 0; transition: opacity .2s; }
+.mfly.arms .pwR { animation: pwave .5s ease-in-out infinite alternate; }
+@keyframes pwave { from { transform: rotate(-128deg); } to { transform: rotate(-162deg); } }
+@keyframes pcheerR { from { transform: rotate(-150deg); } to { transform: rotate(-172deg); } }
+@keyframes pcheerL { from { transform: rotate(150deg); } to { transform: rotate(172deg); } }
+@keyframes pzz { 0% { opacity: 0; transform: translateY(6px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+#mascot.m-wave .pwR { animation: pwave .5s ease-in-out infinite alternate; }
+#mascot.m-cheer .pwR { animation: pcheerR .26s ease-in-out infinite alternate; }
+#mascot.m-cheer .pwL { animation: pcheerL .26s ease-in-out infinite alternate; }
+#mascot.m-cheer .mopen { opacity: 1; }
+#mascot.m-cheer .mpg { animation: pjump .5s cubic-bezier(.3, 0, .5, 1) infinite alternate; }
+@keyframes pjump { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+#mascot.m-thumb .pwR { animation: none; transform: rotate(-60deg); }
+#mascot.m-thumb .pthumb { opacity: 1; }
+#mascot.m-thumb .mhap { opacity: 1; } #mascot.m-thumb .meye { opacity: 0; }
+#mascot.m-think .pwR { animation: none; transform: rotate(96deg); }
+#mascot.m-think .pq { opacity: 1; animation: mbob .9s ease-in-out infinite alternate; }
+#mascot.m-think .mpup { transform: translate(-3px, -5px); }
+#mascot.m-sad .pwR { animation: none; transform: rotate(-3deg); } #mascot.m-sad .pwL { transform: rotate(3deg); }
+#mascot.m-sleep .mlid { animation: none; transform: scaleY(1); }
+#mascot.m-sleep .pz { animation: pzz 2s ease-in-out infinite; }
+#mascot.m-sleep .mpg { animation-duration: 1.8s; }
+.mfly.arms .mpg { animation: mbob .9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
 /* level rings */
 .prof-av, .profbtn { isolation: isolate; }
 .prof-av::before, .profbtn::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: var(--rg, none); box-shadow: var(--rglow, none); z-index: -1; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); }
@@ -642,6 +685,8 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
 .profbtn .deco { inset: -20%; }
 .profbtn { overflow: visible; }
 .dsw2 { transform-origin: 50px 22px; animation: dsway 4s ease-in-out infinite; }
+.dpb { transform-box: fill-box; transform-origin: center; animation: dpbob 2.2s ease-in-out infinite; }
+@keyframes dpbob { 0%,100% { transform: rotate(-7deg) translateY(.6px); } 50% { transform: rotate(7deg) translateY(-.6px); } }
 .dtag { transform-origin: 82px 74px; animation: dtagsw 2.4s ease-in-out infinite; }
 @keyframes dtagsw { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
 .dfg { transform-origin: 83px 14px; animation: dwave 1.6s ease-in-out infinite; }
@@ -4578,6 +4623,28 @@ function profileHtml() {
     '<div class="prof-grid"><div><b>' + xp + '</b><span>XP</span></div><div><b>' + st.now + '</b><span>' + L('day streak', 'araw streak') + '</span></div><div><b>' + ls.done + '/' + ls.all + '</b><span>' + L('lessons', 'lessons') + '</span></div><div><b>' + (t.d ? Math.round(t.r / t.d * 100) + '%' : '–') + '</b><span>' + L('accuracy', 'accuracy') + '</span></div></div>' +
     '<div class="prof-bh">' + L('Passport stamps', 'Passport stamps') + ' ' + got + '/' + bd.length + '</div><div class="prof-badges">' + bd.map(function (b, i) { return '<div class="prof-b' + (b[2] ? ' on' : '') + '" style="--rot:' + (((i * 7) % 9) - 4) + 'deg;--hue:' + ((i * 47) % 360) + '" title="' + esc(TR(b[1])) + '"><i>' + (b[2] ? b[3] : '?') + '</i><span>' + esc(TR(b[0])) + '</span>' + (b[2] ? '' : '<small>' + esc(TR(b[1])) + '</small>') + '</div>'; }).join('') + '</div></div>';
 }
+function profCrop(im) {
+  var P = 260, ov = document.createElement('div'); ov.className = 'pcrop';
+  ov.innerHTML = '<div class="pcrop-box" role="dialog" aria-modal="true" aria-label="Adjust photo"><h3>' + L('Adjust your photo', 'Ayusin ang litrato') + '</h3><p>' + L('Drag to move. Use the slider to zoom.', 'I-drag para igalaw. Gamitin ang slider para mag-zoom.') + '</p><div class="pcrop-view"><canvas width="' + P + '" height="' + P + '"></canvas></div><input type="range" class="pcrop-z" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><div class="pcrop-btns"><button type="button" class="btn" data-pc="no">' + L('Cancel', 'Kanselahin') + '</button><button type="button" class="btn primary" data-pc="ok">' + L('Save photo', 'I-save') + '</button></div></div>';
+  document.body.appendChild(ov);
+  var cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), z = ov.querySelector('.pcrop-z'), base = P / Math.min(im.width, im.height), zoom = 1, ox = 0, oy = 0;
+  function clamp() { var w = im.width * base * zoom, h = im.height * base * zoom, mx = Math.max(0, (w - P) / 2), my = Math.max(0, (h - P) / 2); ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy)); }
+  function draw(ctx, S) { var k = S / P, w = im.width * base * zoom * k, h = im.height * base * zoom * k; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, S, S); ctx.drawImage(im, S / 2 - w / 2 + ox * k, S / 2 - h / 2 + oy * k, w, h); }
+  function paint() { clamp(); draw(cx, P); }
+  paint();
+  var drag = null;
+  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  cv.addEventListener('pointermove', function (e) { if (!drag) return; ox = drag.ox + (e.clientX - drag.x); oy = drag.oy + (e.clientY - drag.y); paint(); });
+  cv.addEventListener('pointerup', function () { drag = null; }); cv.addEventListener('pointercancel', function () { drag = null; });
+  cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom = Math.max(1, Math.min(4, zoom - e.deltaY * 0.002)); z.value = zoom; paint(); }, { passive: false });
+  z.addEventListener('input', function () { zoom = +z.value; paint(); });
+  function close() { try { document.body.removeChild(ov); } catch (e) {} }
+  ov.addEventListener('click', function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute('data-pc');
+    if (a === 'no' || e.target === ov) close();
+    else if (a === 'ok') { var c = document.createElement('canvas'); c.width = c.height = 160; draw(c.getContext('2d'), 160); store.set('fc-pfimg', c.toDataURL('image/jpeg', 0.85)); close(); profRefresh(); try { playSound('ok'); } catch (e2) {} }
+  });
+}
 function profPick() {
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none'; document.body.appendChild(inp);
   inp.addEventListener('change', function () {
@@ -4585,12 +4652,7 @@ function profPick() {
     var rd = new FileReader();
     rd.onload = function () {
       var im = new Image();
-      im.onload = function () {
-        try {
-          var S2 = 160, c = document.createElement('canvas'); c.width = c.height = S2; var x = c.getContext('2d'), m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2;
-          x.drawImage(im, sx, sy, m, m, 0, 0, S2, S2); store.set('fc-pfimg', c.toDataURL('image/jpeg', 0.82)); profRefresh(); try { playSound('ok'); } catch (e2) {}
-        } catch (e) {}
-      };
+      im.onload = function () { try { profCrop(im); } catch (e) {} };
       im.onerror = function () { try { Mascot.say(L('That file did not open as a photo. Try a JPG or PNG.', 'Hindi nabuksan ang file. Subukan ang JPG o PNG.'), 'wave', { ms: 3200, chance: 1 }); } catch (e) {} };
       im.src = rd.result;
     };
@@ -4635,7 +4697,7 @@ function dRays() {
 }
 var DECOS = [
   { id: 'plane', lv: 1, n: ['Paper plane', 'Eroplanong papel'], svg: function () {
-    return '<circle cx="50" cy="50" r="43" fill="none" stroke="#93c5fd" stroke-width="1" stroke-dasharray="2 3"/><g class="dor"><path d="M56 7 L44 2.5 L47 7 L44 11.5Z" fill="#fff" stroke="#3b82f6" stroke-width="1" stroke-linejoin="round"/></g><g class="dtag"><g transform="translate(82 74)"><path d="M0 0 L0 4" stroke="#6b7280" stroke-width=".8"/><rect x="-5" y="4" width="10" height="14" rx="2" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/><circle cx="0" cy="7.5" r="1.3" fill="#fff"/><path d="M-3 12 H3 M-3 15 H2" stroke="#b45309" stroke-width=".8"/></g></g>'; } },
+    return '<circle cx="50" cy="50" r="43" fill="none" stroke="#93c5fd" stroke-width="1" stroke-dasharray="2 3"/><g class="dor"><g transform="translate(50 7) scale(1.55)"><g class="dpb"><path d="M10 0 L-9 -7 L-4 0Z" fill="#fff" stroke="#6b8fd6" stroke-width=".7" stroke-linejoin="round"/><path d="M10 0 L-4 0 L-9 7Z" fill="#dbe7fb" stroke="#6b8fd6" stroke-width=".7" stroke-linejoin="round"/><path d="M-4 0 L-9 7 L-5.2 4.4Z" fill="#aac2ec" stroke="#6b8fd6" stroke-width=".6" stroke-linejoin="round"/><path d="M10 0 L-4 0" stroke="#6b8fd6" stroke-width=".7"/></g></g></g><g class="dtag"><g transform="translate(82 74)"><path d="M0 0 L0 4" stroke="#6b7280" stroke-width=".8"/><rect x="-5" y="4" width="10" height="14" rx="2" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/><circle cx="0" cy="7.5" r="1.3" fill="#fff"/><path d="M-3 12 H3 M-3 15 H2" stroke="#b45309" stroke-width=".8"/></g></g>'; } },
   { id: 'bucket', lv: 3, n: ['Explorer hat', 'Sumbrero'], svg: function () {
     return '<g class="dsw2"><path d="M32 22 C31 6 69 6 68 22Z" fill="#d9b26f" stroke="#8a6a2c" stroke-width="1.1"/><path d="M31.6 18 C40 21 60 21 68.4 18" fill="none" stroke="#6b4f1d" stroke-width="2.6"/><ellipse cx="50" cy="23" rx="25" ry="5.2" fill="#c49a52" stroke="#8a6a2c" stroke-width="1.1"/><path d="M60 15 q6 -8 11 -6 q-3 6 -11 6Z" fill="#ef4444" stroke="#991b1b" stroke-width=".6"/></g>'; } },
   { id: 'flag', lv: 5, n: ['Guide flag', 'Bandila'], svg: function () {
@@ -5085,7 +5147,7 @@ try { enhanceSheets(); } catch (e) {}
 /* ---------- Pip, the flying pilot bird ---------- */
 var Mascot = (function () {
   var root, fly, btn, bub, flip, ready = false, raf = 0, st = null, pending = null, hideT = 0, tipN = -1, lastEnd = 0, lastLife = Date.now(), nextAmb = 0, hintedQ = null, lastMsg = {}, tickT = 0, ansLog = [], lastChat = 0;
-  var SVG = '<svg viewBox="0 0 120 100" aria-hidden="true" focusable="false"><g class="mpg"><path class="mwF" d="M60 60C54 42 42 36 28 40C30 48 36 54 42 56C44 62 52 66 60 66Z" fill="#256fc0"/><path class="mtail" d="M32 64L6 56L12 66L4 76L32 74Z" fill="#2f86e0"/><path d="M52 84l-3 9M64 85l-2 8" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="56" cy="64" rx="31" ry="25" fill="#4aa8ff"/><ellipse cx="63" cy="72" rx="19" ry="14" fill="#fff6dc"/><path class="msc" d="M66 68C56 64 44 74 26 68L31 80C46 82 58 78 70 75Z" fill="#e11d48"/><circle cx="80" cy="44" r="27" fill="#4aa8ff"/><ellipse cx="74" cy="22" rx="3" ry="6" transform="rotate(-20 74 22)" fill="#4aa8ff"/><circle cx="92" cy="56" r="5" fill="#ff8fa3" opacity=".5"/><path d="M103 45Q119 46 117 51Q114 57 103 55Z" fill="#ff9a2e"/><path d="M104 50.5Q112 50 116 51" stroke="#c2570c" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M54 44C50 10 106 8 106 38Q94 30 80 31Q64 31 54 44Z" fill="#8a5a3c"/><path d="M55 45Q80 27 106 39" stroke="#6f452b" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="62" cy="52" rx="6" ry="10" fill="#8a5a3c"/><circle cx="82" cy="22" r="9" fill="#cfe8ff" stroke="#5b6b8a" stroke-width="3.4"/><path d="M76 20q2-4 7-4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><g class="meye"><circle cx="89" cy="46" r="11" fill="#fff"/><circle class="mpup" cx="92" cy="47" r="6.6" fill="#1b2433"/><circle cx="94.4" cy="44.4" r="2.4" fill="#fff"/><circle cx="90" cy="50" r="1.1" fill="#fff"/><ellipse class="mlid" cx="89" cy="46" rx="11.6" ry="11.6" fill="#4aa8ff"/></g><path class="mhap" d="M81 49q8-13 16 0" stroke="#1b2433" stroke-width="3.6" stroke-linecap="round" fill="none"/><path class="mbrow" d="M80 37l19-7" stroke="#6f452b" stroke-width="3.4" stroke-linecap="round" fill="none"/><path class="msweat" d="M102 30q4 6 0 9q-4-3 0-9z" fill="#7dd3fc"/><path class="mspark" d="M14 22l2.4 6.2L22.6 30.6l-6.2 2.4L14 39.2l-2.4-6.2L5.4 30.6l6.2-2.4z"/><path class="mspark" d="M108 6l1.8 4.6L114.4 12.4l-4.6 1.8L108 18.8l-1.8-4.6L101.6 12.4l4.6-1.8z" style="animation-delay:.15s"/><g class="mhat" transform="rotate(-10 80 22)"><path d="M60 24C60 8 76 -1 92 3C101 6 105 15 104 24Z" fill="#d62839" stroke="#a81c2c" stroke-width="1.4" stroke-linejoin="round"/><path d="M62 14C52 4 38 4 30 14C29 18 31 21 34 20C40 14 50 16 60 22Z" fill="#d62839" stroke="#a81c2c" stroke-width="1.4" stroke-linejoin="round"/><circle cx="30" cy="17" r="5.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/><rect x="55" y="20" width="53" height="11" rx="5.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/></g><g class="mwN"><path d="M60 62C54 44 42 38 28 42C30 50 36 56 42 58C44 64 52 68 60 68Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2" stroke-linejoin="round"/><path d="M50 56Q42 48 34 46" stroke="#1f64b0" stroke-width="1.6" stroke-linecap="round" fill="none"/></g></g></svg>';
+  var SVG = '<svg viewBox="0 0 160 150" aria-hidden="true" focusable="false"><g class="mpg"><ellipse cx="80" cy="145" rx="38" ry="4" fill="rgba(0,0,0,.14)"/><ellipse cx="62" cy="139" rx="13" ry="5.5" fill="#ff9a2e"/><ellipse cx="98" cy="139" rx="13" ry="5.5" fill="#ff9a2e"/><ellipse cx="80" cy="92" rx="44" ry="48" fill="#3b9bff"/><path d="M72 46Q68 32 75 28Q78 37 80 45ZM82 45Q82 30 91 27Q91 37 88 46ZM64 49Q56 38 60 33Q67 38 70 47Z" fill="#3b9bff"/><ellipse cx="80" cy="108" rx="28" ry="29" fill="#fff6dc"/><ellipse cx="50" cy="92" rx="6" ry="4" fill="#ff8fa3" opacity=".55"/><ellipse cx="110" cy="92" rx="6" ry="4" fill="#ff8fa3" opacity=".55"/><g class="mhat"><path d="M52 52C50 20 92 4 108 34C111 41 111 47 110 52Z" fill="#d62839" stroke="#a81c2c" stroke-width="1.4" stroke-linejoin="round"/><rect x="47" y="47" width="66" height="11" rx="5.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/><circle cx="108" cy="30" r="6.5" fill="#fff" stroke="#e3e8f0" stroke-width="1.2"/></g><path d="M56 56Q80 42 104 56" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="80" cy="48" r="8.5" fill="#cfe8ff" stroke="#5b6b8a" stroke-width="3.4"/><path d="M75 46q2-4 7-4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/><g class="meye"><circle cx="64" cy="74" r="12.5" fill="#fff"/><circle cx="96" cy="74" r="12.5" fill="#fff"/><circle class="mpup" cx="65" cy="76" r="6.8" fill="#1b2433"/><circle class="mpup" cx="95" cy="76" r="6.8" fill="#1b2433"/><circle cx="67.5" cy="73.3" r="2.5" fill="#fff"/><circle cx="97.5" cy="73.3" r="2.5" fill="#fff"/><ellipse class="mlid" cx="64" cy="74" rx="13" ry="13" fill="#3b9bff"/><ellipse class="mlid" cx="96" cy="74" rx="13" ry="13" fill="#3b9bff"/></g><path class="mhap" d="M54 77q10-15 20 0M86 77q10-15 20 0" stroke="#1b2433" stroke-width="3.8" stroke-linecap="round" fill="none"/><path class="mbrow" d="M52 60l22 6M108 60l-22 6" stroke="#2a4a7a" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M69 87Q80 80 91 87Q89 100 80 102Q71 100 69 87Z" fill="#ff9a2e" stroke="#c2570c" stroke-width="1.3" stroke-linejoin="round"/><ellipse class="mopen" cx="80" cy="94" rx="5.5" ry="4.2" fill="#7c2d12"/><path d="M52 112Q80 126 108 112L106 123Q80 136 54 123Z" fill="#e11d48"/><path class="msc" d="M100 118l14 8-4 8-12-6Z" fill="#be123c"/><path class="msweat" d="M116 56q5 8 0 12q-5-4 0-12z" fill="#7dd3fc"/><path class="mspark" d="M20 40l2.6 6.6L29.2 49.2l-6.6 2.6L20 58.4l-2.6-6.6L10.8 49.2l6.6-2.6z"/><path class="mspark" d="M140 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" style="animation-delay:.15s"/><text class="pq" x="124" y="40" font-size="30" font-weight="800" fill="#fbbf24" stroke="#b45309" stroke-width="1.2" font-family="Inter,system-ui,sans-serif">?</text><text class="pz" x="116" y="42" font-size="20" font-weight="800" fill="#93c5fd" font-family="Inter,system-ui,sans-serif">z</text><text class="pz" x="130" y="26" font-size="15" font-weight="800" fill="#93c5fd" font-family="Inter,system-ui,sans-serif" style="animation-delay:.5s">z</text><g class="pwL"><path d="M38 92C26 96 22 112 26 128C30 136 42 134 44 124C46 112 46 98 38 92Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round"/></g><g class="pwR"><path d="M122 92C134 96 138 112 134 128C130 136 118 134 116 124C114 112 114 98 122 92Z" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4" stroke-linejoin="round"/><g class="pthumb"><circle cx="125" cy="128" r="9.5" fill="#2f86e0" stroke="#1f64b0" stroke-width="2.4"/><path d="M127 121L136 111" stroke="#1f64b0" stroke-width="11" stroke-linecap="round"/><path d="M127 121L136 111" stroke="#2f86e0" stroke-width="6.4" stroke-linecap="round"/></g></g></g></svg>';
   var TIPS = [
     'Spaces and capitals do not matter when you type a command.',
     'For AN, the order of the options does not matter.',
@@ -5124,8 +5186,7 @@ var Mascot = (function () {
       e.stopPropagation(); if (!st) return; lastLife = Date.now();
       tipN = (tipN + 1) % TIPS.length;
       if (typeof playSound === 'function') playSound('hi');
-      showText(L(TIPS[tipN], TIPS_TL[tipN]), 5200); st.spin = performance.now(); setMood('cheer', 1500);
-      if (st.phase === 'hover') st.hoverEnd = Math.max(st.hoverEnd, performance.now() + 3600);
+      showText(L(TIPS[tipN], TIPS_TL[tipN]), 5200); setMood(['cheer', 'thumb', 'wave'][tipN % 3], 4800); extend(5600);
     });
     var bump = function () { lastLife = Date.now(); };
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, bump, true); });
@@ -5136,7 +5197,7 @@ var Mascot = (function () {
   function sync() { document.documentElement.setAttribute('data-mascot', on() ? 'on' : 'off'); if (root) { root.hidden = !on(); if (!on()) stop(); } }
   function setMood(m, ms) { if (!root) return; root.className = m ? 'm-' + m : ''; clearTimeout(setMood.t); if (m && ms) setMood.t = setTimeout(function () { if (root) root.className = ''; }, ms); }
   function showText(t, ms) { if (!bub || !t) return; bub.textContent = t; bub.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(function () { bub.classList.remove('show'); }, ms || 4200); }
-  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } st = null; if (fly) { fly.classList.remove('on'); fly.classList.remove('arms'); fly.style.transform = ''; } if (bub) bub.classList.remove('show'); setMood(null); }
+  function stop() { if (st) { clearTimeout(st.t); clearTimeout(st.t2); } st = null; if (fly) { fly.classList.remove('on'); fly.classList.remove('up'); fly.classList.remove('arms'); } if (bub) bub.classList.remove('show'); setMood(null); }
   function ease(k) { return k < 0 ? 0 : k > 1 ? 1 : k; }
   function outC(k) { k = ease(k); return 1 - Math.pow(1 - k, 3); }
   function inC(k) { k = ease(k); return k * k * k; }
@@ -5152,68 +5213,31 @@ var Mascot = (function () {
       var d = y < (bh + 12); if (d !== st.bd) { st.bd = d; bub.classList.toggle('d', d); }
     }
   }
-  /* o: { text, mood, hover (ms; 0 = just fly past), ms (bubble time) } */
+  /* o: { text, mood, hover (ms), ms (bubble time), force } -- Pip pops up from the corner with a pose */
+  var POSES_GOOD = ['thumb', 'cheer', 'wave'];
+  function poseFor(o) { if (o.mood) return o.mood === 'sad' ? 'sad' : o.mood; if (!o.text) return 'wave'; return POSES_GOOD[Math.floor(Math.random() * POSES_GOOD.length)]; }
+  function leave() { if (!st) return; clearTimeout(st.t); if (bub) bub.classList.remove('show'); fly.classList.remove('up'); st.phase = 'out'; st.t2 = setTimeout(finish, 560); }
+  function extend(ms) { if (!st || st.phase === 'out') return; clearTimeout(st.t); st.t = setTimeout(leave, ms); }
   function go(o) {
     if (!on() || !ready) return false;
+    var pose = poseFor(o);
     if (st) {
-      if (o.force) {
-        if (st.phase === 'in' || st.phase === 'hover' || st.phase === 'still') {
-          var nw = performance.now(); setMood(o.mood || null, (o.hover || 2800) + 2500);
-          if (o.text) { st.text = o.text; showText(o.text, o.ms || 4000); }
-          if (st.phase === 'hover') st.hoverEnd = Math.max(st.hoverEnd, nw + (o.hover || 2800));
-          else if (st.phase === 'in') st.hov = Math.max(st.hov, o.hover || 2800);
-          if (o.spin) st.spin = nw;
-          return true;
-        }
-        pending = o;
+      if (o.force && st.phase !== 'out') {
+        setMood(pose, (o.hover || 2800) + 2500);
+        if (o.text) { st.text = o.text; showText(o.text, o.ms || 4000); }
+        extend(Math.max(2400, o.hover || 2800) + (o.text ? 1200 : 0));
+        return true;
       }
+      if (o.force) pending = o;
       return false;
     }
-    var W = window.innerWidth, H = window.innerHeight, dir = Math.random() < 0.5 ? 1 : -1, w = fly.offsetWidth || 116, h = fly.offsetHeight || 97;
-    var hov = o.hover === undefined ? 2800 : o.hover;
-    var hx = dir > 0 ? rnd(0.12, 0.36) * W : rnd(0.64, 0.88) * W - w, hy = rnd(0.14, 0.34) * H;
-    hx = Math.max(6, Math.min(W - w - 6, hx));
-    var sx = dir > 0 ? -w - 20 : W + 20, ex = dir > 0 ? W + 30 : -w - 30;
-    var sy = Math.max(10, Math.min(H - h - 10, hy + rnd(-110, 90))), ey = rnd(0.04, 0.3) * H;
-    fly.classList.add('on'); setMood(o.mood || null, hov + 3000);
-    if (!motionOn()) {
-      st = { phase: 'still' }; place(hx, hy, 0, dir, 0);
-      if (o.text) showText(o.text, o.ms || 3600);
-      var t = setTimeout(function () { stop(); lastEnd = Date.now(); }, Math.max(2200, hov));
-      st.t = t; return true;
-    }
-    var now0 = performance.now(), ambient = !hov;
-    st = { phase: 'in', dir: dir, t0: now0, hx: hx, hy: hy, sx: sx, sy: sy, ex: ex, ey: ey, hoverEnd: 0, spin: 0, px: sx, py: sy, text: o.text, ms: o.ms, hov: hov };
-    if (ambient) { st.phase = 'pass'; st.sy = rnd(0.12, 0.62) * H; st.ey = st.sy + rnd(-90, 90); st.dur = Math.max(5200, W * 6); if (o.text) showText(o.text, 3800); }
-    else { st.dur = 1500; if (o.text) setTimeout(function () { if (st && st.text) showText(st.text, o.ms || Math.max(3200, hov + 1200)); }, 900); }
-    if (o.spin) st.spin = now0 + 900;
-    var loop = function (now) {
-      if (!st) return;
-      var x, y, rot = 0, ph = st.phase;
-      if (ph === 'pass') {
-        var k = (now - st.t0) / st.dur; x = st.sx + (st.ex - st.sx) * ease(k); y = st.sy + (st.ey - st.sy) * ease(k) + Math.sin(k * Math.PI * 5) * 22;
-        if (k >= 1) { finish(); return; }
-      } else if (ph === 'in') {
-        var k2 = (now - st.t0) / st.dur, e = outC(k2);
-        x = st.sx + (st.hx - st.sx) * e; y = st.sy + (st.hy - st.sy) * e + Math.sin(k2 * Math.PI * 3) * 14 * (1 - e);
-        if (k2 >= 1) { fly.classList.add('arms'); st.phase = 'hover'; st.t1 = now; st.hoverEnd = now + st.hov; if (st.spin === now0 + 900 || st.spin) {} }
-      } else if (ph === 'hover') {
-        var tt = now - st.t1, ra = Math.min(1, tt / 600); ra = ra * ra * (3 - 2 * ra); st.ox = Math.sin(tt / 520) * 7 * ra; st.oy = Math.sin(tt / 380) * 6 * ra; x = st.hx + st.ox; y = st.hy + st.oy;
-        if (now >= st.hoverEnd) { fly.classList.remove('arms'); st.phase = 'out'; st.t2 = now; if (bub) bub.classList.remove('show'); }
-      } else {
-        var k3 = (now - st.t2) / 1700, e3 = inC(k3);
-        var dec = 1 - Math.min(1, k3 * 4); x = st.hx + (st.ox || 0) * dec + (st.ex - st.hx) * e3; y = st.hy + (st.oy || 0) * dec + (st.ey - st.hy) * e3 + Math.sin(k3 * Math.PI * 2) * 10 * Math.min(1, k3 * 3);
-        if (k3 >= 1) { finish(); return; }
-      }
-      var dtm = Math.min(50, Math.max(8, now - (st.pn || now - 16))); st.pn = now;
-      var dx = x - st.px, dy = y - st.py; st.px = x; st.py = y;
-      var sp = Math.abs(dx) > 0.15 ? Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI * 0.5 : 0;
-      var tgt = Math.max(-16, Math.min(16, sp));
-      st.rs = (st.rs || 0) + (tgt - (st.rs || 0)) * (1 - Math.exp(-dtm / 140)); rot = st.rs;
-      place(x, y, rot, st.dir, now);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+    var hov = o.hover === undefined ? 2800 : o.hover; if (!hov) hov = 2400;
+    fly.classList.remove('up'); fly.classList.add('on'); setMood(pose, hov + 3000);
+    st = { phase: 'in', text: o.text };
+    void fly.offsetWidth;
+    requestAnimationFrame(function () { if (st) fly.classList.add('up'); });
+    if (o.text) setTimeout(function () { if (st && st.text) showText(st.text, o.ms || Math.max(3200, hov + 1200)); }, 380);
+    st.t = setTimeout(leave, Math.max(2400, hov) + (o.text ? 1400 : 0));
     return true;
   }
   function finish() { stop(); lastEnd = Date.now(); if (pending) { var p = pending; pending = null; setTimeout(function () { go(p); }, 600); } }
@@ -5232,11 +5256,13 @@ var Mascot = (function () {
     var now = Date.now(), idle = now - lastLife;
     var r = document.getElementById('r-drill');
     if (typeof S !== 'undefined' && S.q && !S.answered && hintedQ !== S.q && document.documentElement.getAttribute('data-view') === 'topic' && r && r.checked && idle > 35000 && idle < 120000) {
-      hintedQ = S.q; appear({ text: L('Stuck? The Hint button can help.', 'Nahihirapan? Makakatulong ang Hint button.'), mood: 'wave', hover: 3200, force: true }); return;
+      hintedQ = S.q; appear({ text: L('Stuck? The Hint button can help.', 'Nahihirapan? Makakatulong ang Hint button.'), mood: 'think', hover: 3200, force: true }); return;
     }
+    if (idle > 150000 && idle < 600000 && !tick.slept) { tick.slept = true; appear({ text: L('Zzz... still there?', 'Zzz... nandiyan ka pa ba?'), mood: 'sleep', hover: 3600, force: false }); return; }
+    if (idle < 60000) tick.slept = false;
     if (now >= nextAmb && idle < 90000 && (!ansLog.length || now - ansLog[ansLog.length - 1] > 120000) && (CFG.pipf || 'some') !== 'rare') {
       nextAmb = now + rnd(55000, 110000);
-      if (now - lastEnd > 20000) go({ hover: 0, text: Math.random() < 0.25 ? L('Psst! Tap me for a tip.', 'Psst! I-tap mo ako para sa tip.') : '' });
+      if (now - lastEnd > 20000) go({ hover: 2600, mood: 'wave', text: Math.random() < 0.4 ? L('Psst! Tap me for a tip.', 'Psst! I-tap mo ako para sa tip.') : '' });
     }
   }
   function hello() {
