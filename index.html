@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261212-180000">
+<meta name="fc-build" content="20261212-200000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -541,7 +541,8 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
 .lns p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
 .ds-nav, .ds-right { display: none; position: fixed; top: 0; bottom: 0; z-index: 30; flex-direction: column; gap: 6px; overflow-y: auto; padding: 18px 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); scrollbar-width: thin; }
 .ds-nav { left: 0; width: 16.5rem; border-right: 1px solid var(--line); }
-.ds-right { right: 0; width: 18.5rem; border-left: 1px solid var(--line); gap: 12px; }
+.ds-right { right: 0; width: 18.5rem; border: 0; gap: 12px; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; bottom: auto; max-height: 100vh; pointer-events: none; }
+.ds-right > * { pointer-events: auto; }
 .ds-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 12px; font-weight: 800; font-size: 1.02rem; letter-spacing: -0.01em; }
 .ds-brand i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; font-style: normal; font-size: 1.1rem; flex: none; }
 .ds-home, .ds-sub, .ds-t { font: inherit; text-align: left; border: 0; background: transparent; color: var(--ink); cursor: pointer; border-radius: 10px; transition: background-color .18s ease, color .18s ease, transform .15s ease; }
@@ -677,6 +678,7 @@ html[data-device="tablet"] .wrap { max-width: 900px; }
 .pf-dprev { width: 34px; height: 34px; display: block; position: relative; margin-bottom: 4px; }
 .pf-dprev .prof-av { width: 34px; height: 34px; font-size: 1rem; display: block; position: relative; }
 @media (prefers-reduced-motion: reduce) { .deco * { animation: none !important; } }
+.cr-list .deco *, .cr-faces .deco *, .pf-decos .deco * { animation: none !important; }
 @keyframes rgspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .prof-av::before, .profbtn::before { animation: none; } }
 .profbtn:active { transform: scale(.92); }
@@ -5877,7 +5879,7 @@ window.fcAnnounce = (function () {
     var pub = D.ref(db, 'online/' + cu.uid), pubWas = true, rawOn = {};
     function pubBeat() { try { var p = window.fcPub && window.fcPub(); if (p && name()) { p.t = D.serverTimestamp(); pubWas = true; D.set(pub, p).catch(function () {}); D.onDisconnect(pub).remove().catch(function () {}); } else if (pubWas) { pubWas = false; D.remove(pub).catch(function () {}); } } catch (e) {} }
     window.fcPubNow = pubBeat;
-    function pushCrowd() { var now = Date.now(), arr = []; Object.keys(rawOn || {}).forEach(function (k) { var v = rawOn[k]; if (k !== cu.uid && v && typeof v.t === 'number' && now - v.t < 120000 && typeof v.n === 'string') arr.push(v); }); arr.sort(function (a, b) { return (b.lv || 0) - (a.lv || 0); }); try { window.fcCrowdUpdate && window.fcCrowdUpdate(arr); } catch (e) {} }
+    function pushCrowd() { var now = Date.now(), arr = []; Object.keys(rawOn || {}).forEach(function (k) { var v = rawOn[k]; if (k !== cu.uid && v && typeof v.t === 'number' && now - v.t < 120000 && typeof v.n === 'string') arr.push(v); }); arr.sort(function (a, b) { return (b.lv || 0) - (a.lv || 0); }); arr = arr.slice(0, 30); try { window.fcCrowdUpdate && window.fcCrowdUpdate(arr); } catch (e) {} }
     function name() { try { return (localStorage.getItem('fc-name') || '').trim(); } catch (e) { return ''; } }
     function where() { try { return String(window.fcWhere ? window.fcWhere() : '').slice(0, 100); } catch (e) { return ''; } }
     function visible() { return document.visibilityState !== 'hidden'; }
