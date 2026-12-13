@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261213-131500">
+<meta name="fc-build" content="20261213-131000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -5024,7 +5024,7 @@ function decoPicker(pf) {
 var CROWD = [];
 function crowdSubj() { try { if (document.documentElement.getAttribute('data-view') !== 'topic') return ''; var k = dsSubjOf(MODE), r = ''; DS_SUBJ.forEach(function (s) { if (s[0] === k) r = s[1]; }); return r; } catch (e) { return ''; } }
 window.fcPub = function () {
-  if (store.get('fc-share') !== '1') return null;
+  if (store.get('fc-share') === '0') return null;
   var pf = profGet(), nm = pf.n || String(savedName() || '').trim().split(' ')[0] || 'Student';
   return { n: nm.slice(0, 20), e: String(pf.e || '').slice(0, 8), c: pf.c, d: decoActive(), lv: xpLevel(xpGet()), w: crowdSubj().slice(0, 40) };
 };
@@ -5032,10 +5032,10 @@ function crowdAv(p, px) {
   var c = /^#[0-9a-fA-F]{6}$/.test(String(p.c)) ? p.c : '#2f5bd8';
   return '<div class="prof-av cr-av" style="background:' + c + ';width:' + px + 'px;height:' + px + 'px;font-size:' + Math.round(px * 0.42) + 'px">' + esc(p.e || String(p.n || '?').charAt(0).toUpperCase()) + decoHtml(String(p.d || '')) + '</div>';
 }
-function crowdCount() { return CROWD.length + (store.get('fc-share') === '1' ? 1 : 0); }
+function crowdCount() { return CROWD.length + (store.get('fc-share') !== '0' ? 1 : 0); }
 function crowdHtml() {
   if (!window.FC_FIREBASE) return '';
-  var on = store.get('fc-share') === '1';
+  var on = store.get('fc-share') !== '0';
   var h = '<h2>' + L('Online now', 'Online ngayon') + '</h2><div class="setcard crowd"><div class="cr-tog"><div><b>' + L('Show me in Online now', 'Ipakita ako sa Online ngayon') + '</b><small>' + L('Others only see your nickname, avatar, level and the subject you are in.', 'Nickname, avatar, level at subject lang ang makikita ng iba.') + '</small></div><input type="checkbox" class="switch" data-cr="toggle"' + (on ? ' checked' : '') + ' aria-label="' + esc(L('Show me in Online now', 'Ipakita ako')) + '"></div>';
   if (!CROWD.length) h += '<div class="cr-empty">' + L('No one else is online right now.', 'Walang ibang online ngayon.') + '</div>';
   else h += '<div class="cr-list">' + CROWD.map(function (p) {
@@ -5053,7 +5053,7 @@ function dsCrowdCard() {
   if (!window.FC_FIREBASE) return '';
   var n = crowdCount(), h = '<div class="dsr-card" data-ds="crowd" style="cursor:pointer"><h4>' + L('Online now', 'Online ngayon') + ' · ' + n + '</h4>';
   if (CROWD.length) h += '<div class="cr-faces">' + CROWD.slice(0, 5).map(function (p) { return crowdAv(p, 34); }).join('') + (CROWD.length > 5 ? '<span class="cr-more">+' + (CROWD.length - 5) + '</span>' : '') + '</div><p>' + CROWD.slice(0, 2).map(function (p) { return esc(p.n); }).join(', ') + (CROWD.length > 2 ? L(' and others', ' at iba pa') : '') + '</p>';
-  else h += '<p>' + (store.get('fc-share') === '1' ? L('You are the only one here right now.', 'Ikaw lang ang online ngayon.') : L('Tap to show yourself and see who is studying.', 'I-tap para makita kung sino ang nag-aaral.')) + '</p>';
+  else h += '<p>' + (store.get('fc-share') !== '0' ? L('You are the only one here right now.', 'Ikaw lang ang online ngayon.') : L('Tap to show yourself and see who is studying.', 'I-tap para makita kung sino ang nag-aaral.')) + '</p>';
   return h + '</div>';
 }
 window.fcCrowdUpdate = function (list) { CROWD = list || []; crowdRender(); };
