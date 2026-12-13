@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261213-130000">
+<meta name="fc-build" content="20261213-131500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -4387,10 +4387,6 @@ function renderResume() {
   var due = 0, first = null;
   COURSE.forEach(function (x) { if (!x.ready) return; var n = dueCount(x.id); if (n) { due += n; if (!first) first = x.id; } });
   if (due) h += '<button type="button" class="btn due" data-act="due" data-id="' + first + '">' + L('Review ' + due + ' due question' + (due === 1 ? '' : 's'), 'I-review ang ' + due + ' na due') + '</button>';
-  var wk = [];
-  COURSE.forEach(function (x) { if (!x.ready) return; var g = loadProg(x.id), mc = missCount(x.id); if (g.d >= 5) { var ac = Math.round(100 * g.r / g.d); if (ac < 80 || mc >= 5) wk.push({ c: x, ac: ac, mc: mc }); } });
-  wk.sort(function (a, b) { return a.ac - b.ac; });
-  wk.slice(0, 3).forEach(function (w) { h += '<button type="button" class="btn weak" data-act="weak" data-id="' + w.c.id + '" data-mc="' + w.mc + '">' + L('Weak spot: ', 'Mahina pa: ') + esc(TR(w.c.tag) + ' · ' + TR(w.c.name)) + ' · ' + w.ac + '%</button>'; });
   bar.innerHTML = h; bar.hidden = !h;
 }
 document.addEventListener('click', function (e) {
