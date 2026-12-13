@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261213-185500">
+<meta name="fc-build" content="20261213-190500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -1419,6 +1419,20 @@ var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 var go=/[?&#]go=|#topic-/.test(location.search+location.hash);
 if(n&&(!window.FC_REQUIRE_CODE||localStorage.getItem('fc-code'))&&!rm&&c.motion!==false&&!c.saver&&!go&&!sessionStorage.getItem('fc-opened')&&(!navigator.webdriver||window.__fcSplash)){d.classList.add('spl');window.__fcPlay=1;setTimeout(function(){d.classList.remove('spl')},5000)}
 sessionStorage.setItem('fc-opened','1')}catch(e){}})();</script>
+<style id="homeTrim">
+.tbar{display:block;height:5px;border-radius:5px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:8px;overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:5px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.getapp{padding:9px 12px;margin-bottom:10px}.getapp img{width:34px;height:34px;border-radius:9px}.getapp .gx{font-size:.8rem;line-height:1.3}.getapp .gx b{font-size:.92rem}
+@media (max-width:699px){
+.hero .sub{display:none}.hero h1{font-size:1.45rem}
+.subjbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -2px 8px;padding:2px}
+.subjbar::-webkit-scrollbar{display:none}
+.subjbar button{white-space:nowrap;flex:none;min-height:36px;padding:6px 12px;font-size:.84rem}
+.subrow{gap:8px}
+.getapp .gx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.searchwrap{margin-bottom:2px}
+}
+</style>
 <style id="splashCss">
 #splash{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,#bcd8ff 0%,#e4eefc 55%,#fdeedd 100%);color:#12306b;transition:opacity .6s ease,transform .8s cubic-bezier(.5,0,.2,1);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -3815,7 +3829,7 @@ function renderHome() {
     if (c.ready) {
       var n = missCount(c.id), g = loadProg(c.id);
       pills = (/^[icp]\d$/.test(c.id) && LECT[c.id] ? '<span class="tpill">' + LECT[c.id].sections.length + L(' sections', ' na seksyon') + '</span>' : '<span class="tpill">' + c.cards().length + (courseMode(c) !== 'lab' ? L(' questions', ' na tanong') : ' flashcards') + '</span>') + (n ? '<span class="tpill">' + n + L(' to review', ' na ire-review') + '</span>' : '');
-      if (g.d) prog = '<span class="tprog">' + L('Best streak ', 'Pinakamahabang streak ') + g.b + ' &middot; ' + Math.round(100 * g.r / g.d) + L('% accuracy', '% katumpakan') + '</span>';
+      if (g.d) { var pa = Math.round(100 * g.r / g.d); prog = '<span class="tprog">' + L('Best streak ', 'Pinakamahabang streak ') + g.b + ' &middot; ' + pa + L('% accuracy', '% katumpakan') + '</span><span class="tbar" aria-hidden="true"><i style="width:' + pa + '%;background:' + (pa < 60 ? '#d64545' : pa < 80 ? '#d99a1e' : '#2e9d5b') + '"></i></span>'; }
       if (c.id === last) extra = '<span class="tgo">' + L('Continue', 'Ituloy') + '</span>';
     } else {
       b.setAttribute('aria-disabled', 'true');
@@ -5319,7 +5333,7 @@ function learnSync(c) {
 $('btnProf').addEventListener('click', function () { playSound('open'); if (setOpen) closeSettings(); else openProfile(); });
 $('xpChip').addEventListener('click', function () { playSound('open'); openSettings(); });
 xpChipUpdate();
-var _rhX = renderHome; renderHome = function () { var r = _rhX.apply(this, arguments); try { xpChipUpdate(); } catch (e) {} return r; };
+var _rhX = renderHome; renderHome = function () { var r = _rhX.apply(this, arguments); try { xpChipUpdate(); } catch (e) {} try { var sb = $('subjBar'), ac = sb && sb.querySelector('[aria-pressed="true"]'); if (ac && sb.scrollWidth > sb.clientWidth) sb.scrollLeft = Math.max(0, ac.offsetLeft - 16); } catch (e) {} return r; };
 
 /* ---------- desktop sidebar + right panel ---------- */
 var DS_SUBJ = [['amadeus', 'Applied Business Tools', 'Applied Business Tools', ['lab', 'lecture']], ['legal', 'Laws', 'Batas', ['legal']], ['tour', 'Tour & Travel', 'Tour at Travel', ['tour']], ['it', 'IT Era', 'IT Era', ['it']], ['comm', 'Advanced Communication', 'Advanced Communication', ['comm']], ['micro', 'Micro Perspective', 'Micro Perspective', ['micro']]];
