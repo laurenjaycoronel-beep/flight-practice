@@ -50,6 +50,12 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lbl { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
 .msg { color: var(--muted); margin: 0; } .err { color: var(--bad); }
+.more > summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font-weight: 600; list-style: none; }
+.more[open] > summary { border-color: var(--accent); }
+.slim { padding-top: 12px !important; padding-bottom: 12px !important; }
+.slim h2 { margin: 0 0 4px; font-size: 15px; }
+.slim .sub { display: none; }
+.stat[hidden] { display: none !important; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
 .stat b { display: block; font-size: 1.8rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
@@ -157,31 +163,25 @@ label.row.chk input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; ac
     <div class="chatov" id="chatov" hidden role="dialog" aria-modal="true" aria-label="Chat"><div class="chatbox"><div class="chathd"><b id="chatTitle">Chat</b><small id="chatSt"></small><button class="btn sm" type="button" id="chatClose">Close</button></div><div class="chatth" id="chatTh"></div><div class="chatnote" id="chatNote"></div><div class="chatft"><textarea id="chatIn" rows="1" maxlength="500" placeholder="Write a message…" aria-label="Message"></textarea><button class="btn primary" type="button" id="chatSend">Send</button></div></div></div>
 <div class="stats">
       <div class="stat on"><b id="nOnline">0</b><span class="lbl">Online now</span></div>
-      <div class="stat away"><b id="nAway">0</b><span class="lbl">Away</span></div>
-      <div class="stat"><b id="nToday">0</b><span class="lbl">Seen today</span></div>
+      <div class="stat away" hidden><b id="nAway">0</b><span class="lbl">Away</span></div>
+      <div class="stat" hidden><b id="nToday">0</b><span class="lbl">Seen today</span></div>
       <div class="stat"><b id="nWeek">0</b><span class="lbl">Active 7 days</span></div>
       <div class="stat"><b id="nTotal">0</b><span class="lbl">Total people</span></div>
       <div class="stat"><b id="nAcc">-</b><span class="lbl">Avg accuracy</span></div>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabOv" aria-selected="true" data-tab="ov">Overview</button>
-      <button class="tab" role="tab" id="tabLive" aria-selected="false" data-tab="live">Live</button>
       <button class="tab" role="tab" id="tabAll" aria-selected="false" data-tab="all">People</button>
-      <button class="tab" role="tab" id="tabInv" aria-selected="false" data-tab="inv">Invites</button>
-      <button class="tab" role="tab" id="tabTools" aria-selected="false" data-tab="tools">Tools</button>
       <button class="tab" role="tab" id="tabFb" aria-selected="false" data-tab="fb">Feedback <span class="badge" id="fbBadge" hidden>0</span></button>
+      <button class="tab" role="tab" id="tabSet" aria-selected="false" data-tab="set">Settings</button>
     </div>
     <section id="paneOv" role="tabpanel" style="display:flex;flex-direction:column;gap:16px">
-      <div class="card"><h2>Subjects</h2><div class="grid2" id="subjGrid"></div><p class="empty" id="emptySubj">No one has answered a question yet.</p></div>
-      <div class="grid2">
-        <div class="card"><h2>Top learners</h2><div id="topList"></div><p class="empty" id="emptyTop">No activity yet.</p></div>
-        <div class="card"><h2>Needs attention</h2><p class="sub" style="margin:-6px 0 8px">Accuracy under 60% after 20+ answers, or no visit in 7+ days.</p><div id="attList"></div><p class="empty" id="emptyAtt">Everyone is doing fine.</p></div>
-      </div>
+      <div class="card" id="attCard"><h2>Needs attention</h2><p class="sub" style="margin:-6px 0 8px">Accuracy under 60% after 20+ answers, or no visit in 7+ days.</p><div id="attList"></div><p class="empty" id="emptyAtt">Everyone is doing fine.</p></div>
       <div class="card"><h2>Weakest topics</h2><p class="sub" style="margin:-6px 0 8px">Lowest average accuracy, at least 20 answers across all people.</p><div id="weakList"></div><p class="empty" id="emptyWeak">Not enough answers yet.</p></div>
-    </section>
-    <section class="card" id="paneLive" role="tabpanel" hidden>
-      <div class="lbl">Online now</div><ul id="listOn"></ul><p class="empty" id="emptyOn">Nobody is online right now.</p>
-      <div class="lbl" style="margin-top:14px">Away (tab in the background)</div><ul id="listAway"></ul><p class="empty" id="emptyAway">Nobody is away.</p>
+      <details class="more"><summary>More: subjects and top learners</summary><div style="display:flex;flex-direction:column;gap:16px;margin-top:12px">
+      <div class="card"><h2>Subjects</h2><div class="grid2" id="subjGrid"></div><p class="empty" id="emptySubj">No one has answered a question yet.</p></div>
+      <div class="card"><h2>Top learners</h2><div id="topList"></div><p class="empty" id="emptyTop">No activity yet.</p></div>
+      </div></details>
     </section>
     <section class="card" id="paneTools" role="tabpanel" hidden>
       <h2>Install on this device</h2>
@@ -207,17 +207,21 @@ label.row.chk input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; ac
       <div class="tool"><button class="btn danger" type="button" id="btnForce">Force refresh everyone</button><span class="lbl" id="forceMsg"></span></div>
     </section>
     <section class="card" id="paneAll" role="tabpanel" hidden>
+      <div class="lbl">Online now</div><ul id="listOn"></ul><p class="empty" id="emptyOn">Nobody is online right now.</p>
+      <div class="lbl" style="margin-top:14px">Away (tab in the background)</div><ul id="listAway"></ul><p class="empty" id="emptyAway">Nobody is away.</p>
+      <div class="lbl" style="margin-top:18px">Everyone else (search to find anyone)</div>
       <div class="tool">
         <input type="search" id="q" placeholder="Search by name" aria-label="Search by name">
-        <select id="subjF" aria-label="Filter by subject"><option value="">All subjects</option></select>
+        <details class="more" style="flex-basis:100%"><summary>More filters</summary><div class="tool" style="margin-top:8px"><select id="subjF" aria-label="Filter by subject"><option value="">All subjects</option></select>
         <select id="statF" aria-label="Filter by status"><option value="">Any status</option><option value="on">Online</option><option value="away">Away</option><option value="off">Offline</option><option value="idle">Inactive 7+ days</option></select>
         <select id="sort" aria-label="Sort by"><option value="last">Recent</option><option value="name">Name</option><option value="acc">Accuracy</option><option value="done">Most answered</option><option value="streak">Best streak</option></select>
-        <span class="spacer"></span><button class="btn" id="btnCsv">Export CSV</button>
+        <span class="spacer"></span><button class="btn" id="btnCsv">Export CSV</button></div></details>
       </div>
       <ul id="listAll"></ul><p class="empty" id="emptyAll">Nobody matches.</p>
       <div class="row" style="margin-top:10px"><span class="lbl" id="countAll"></span><button class="btn danger" id="btnClear">Clear offline people</button></div>
     </section>
     <section class="card" id="paneInv" role="tabpanel" hidden>
+      <h2>Invites</h2>
       <p class="lbl" style="margin:0 0 10px">Type a person's name to make their invite code. They need the code and that exact name to get in, and it locks to the first device they use.</p>
       <form class="invform" id="invForm"><input id="invName" type="text" maxlength="30" placeholder="Person's name, e.g. Maria Santos" aria-label="Person's name"><button class="btn primary" type="submit">Create code</button></form>
       <div class="tool"><button class="btn" type="button" id="btnInvAll">Create codes for everyone already on the list</button></div>
@@ -281,7 +285,7 @@ function people() {
     /* short connection drops (bad wifi / data) flip online:false for a few seconds: keep the last live status for HOLD_MS so the list does not flicker */
     if (st !== 'off') HOLD[k] = { st: st, t: now };
     else if (r.online === false && HOLD[k] && now - HOLD[k].t < HOLD_MS) st = HOLD[k].st;
-    rows.push({ k: k, name: r.name, where: r.where || '', last: seen, first: r.first || 0, visits: r.visits | 0, dv: String(r.dv || '').slice(0, 30), xp: r.xp | 0, lv: r.lv | 0, sk: r.sk | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, status: st });
+    rows.push({ k: k, name: r.name, where: r.where || '', last: seen, first: r.first || 0, visits: r.visits | 0, dv: String(r.dv || '').slice(0, 30), xp: r.xp | 0, lv: r.lv | 0, sk: r.sk | 0, prog: r.prog && typeof r.prog === 'object' ? r.prog : {}, rc: Array.isArray(r.rc) ? r.rc.slice(0, 8) : [], status: st });
   });
   if (obsDirty) { try { localStorage.setItem('hub-obs', JSON.stringify(OBS)); } catch (e) {} }
   return mergeByName(rows, now);
@@ -291,15 +295,18 @@ function mergeByName(rows, now) {
   var map = {}, order = [], rank = { on: 3, away: 2, off: 1 };
   rows.forEach(function (p) {
     var key = p.name.trim().toLowerCase(), m = map[key];
-    if (!m) { map[key] = m = { keys: [], name: p.name.trim(), where: '', last: 0, first: 0, visits: 0, xp: 0, lv: 0, sk: 0, dv: '', prog: {}, status: 'off', devices: 0 }; order.push(key); }
+    if (!m) { map[key] = m = { keys: [], name: p.name.trim(), where: '', last: 0, first: 0, visits: 0, xp: 0, lv: 0, sk: 0, dv: '', prog: {}, rc: [], status: 'off', devices: 0 }; order.push(key); }
     m.devices++; m.keys.push(p.k);
     if (p.last >= m.last) { m.last = p.last; if (p.dv) m.dv = p.dv; if (rank[p.status] >= rank[m.status] || !m.where) m.where = p.where; }
     if (rank[p.status] > rank[m.status]) { m.status = p.status; m.where = p.where; }
     if (p.first && (!m.first || p.first < m.first)) m.first = p.first;
-    m.visits += p.visits; m.xp = Math.max(m.xp, p.xp); m.lv = Math.max(m.lv, p.lv); m.sk = Math.max(m.sk, p.sk);
+    (p.rc || []).forEach(function (x) { m.rc.push(x); });
+    m.visits = Math.max(m.visits, p.visits); m.xp = Math.max(m.xp, p.xp); m.lv = Math.max(m.lv, p.lv); m.sk = Math.max(m.sk, p.sk);
     Object.keys(p.prog).forEach(function (t) {
       var g = p.prog[t] || {}, c = m.prog[t] || (m.prog[t] = { d: 0, r: 0, b: 0 });
-      c.d += g.d | 0; c.r += g.r | 0; if ((g.b | 0) > c.b) c.b = g.b | 0;
+      /* one device keeps one record; take the fuller one so a browser plus an installed app are not counted twice */
+      if ((g.d | 0) > c.d) { c.d = g.d | 0; c.r = Math.min(g.r | 0, g.d | 0); }
+      if ((g.b | 0) > c.b) c.b = g.b | 0;
     });
   });
   return order.map(function (key) {
@@ -323,21 +330,25 @@ function groupProg(p) {
 }
 function subjectOf(p, id) { return Object.keys(p.prog).some(function (t) { return (TSUBJ[t] ? TSUBJ[t].id : 'other') === id; }); }
 
+var ACTK = { open: 'Opened', drill: 'Drill', learn: 'Learn', exam: 'Exam' };
+function recent(p) { var seen = {}, out = []; (p.rc || []).slice().sort(function (a, b) { return (+b.at || 0) - (+a.at || 0); }).forEach(function (x) { var key = x.k + x.t; if (seen[key]) return; seen[key] = 1; out.push(x); }); return out; }
+function actText(x) { return (ACTK[x.k] || x.k) + ' · ' + (TNAME[x.t] || x.t) + (x.k === 'open' ? '' : ' · ' + x.n + ' answered') + ' · ' + ago(Date.now() - (+x.at || 0)); }
+function accBar(v) { var b = el('div', 'bar'), f = document.createElement('i'); f.style.width = v + '%'; f.style.background = v < 60 ? '#d64545' : v < 80 ? '#d99a1e' : '#2e9d5b'; b.appendChild(f); b.style.margin = '6px 0 2px'; return b; }
 function personRow(p, now) {
   var li = el('li', 'person s-' + p.status + (state.open[p.name.toLowerCase()] ? ' open' : '')); li.setAttribute('data-n', p.name.toLowerCase());
   var h = el('div', 'ph'); h.appendChild(el('i', 'dot')); h.appendChild(el('span', 'nm', p.name));
   var st = el('span', 'pill st', p.status === 'on' ? 'Online' : p.status === 'away' ? 'Away' : ago(now - p.last)); h.appendChild(st);
   h.appendChild(el('span', 'chev', '›')); li.appendChild(h);
   var meta = el('div', 'meta');
-  if (p.where && p.status !== 'off') meta.appendChild(el('span', '', p.where));
-  if (p.tot.d) { var a = el('span', 'pill ' + accCls(p.acc), pct(p.tot.r, p.tot.d) + '% accuracy'); meta.appendChild(a); meta.appendChild(el('span', '', p.tot.d + ' answered')); if (p.tot.b) meta.appendChild(el('span', '', 'best streak ' + p.tot.b)); }
+  if (p.tot.d) { var a = el('span', 'pill ' + accCls(p.acc), pct(p.tot.r, p.tot.d) + '% accuracy'); meta.appendChild(a); meta.appendChild(el('span', '', p.tot.d + ' answered')); }
   else meta.appendChild(el('span', '', 'No answers yet'));
-  if (p.dv && p.status !== 'off') meta.appendChild(el('span', 'pill', p.dv));
-  if (p.xp) meta.appendChild(el('span', 'pill', 'Lv ' + p.lv + ' \u00B7 ' + p.xp + ' XP' + (p.sk ? ' \u00B7 ' + p.sk + '-day streak' : '')));
+  var rcl = recent(p); if (!p.tot.d && rcl.length) meta.appendChild(el('span', '', 'Last: ' + (ACTK[rcl[0].k] || rcl[0].k) + ' ' + (TNAME[rcl[0].t] || rcl[0].t)));
+  if (p.xp) meta.appendChild(el('span', 'pill', 'Lv ' + p.lv + ' \u00B7 ' + p.xp + ' XP'));
   if (p.idle) meta.appendChild(el('span', '', 'inactive'));
   var mb = el('button', 'btn sm', 'Message'); mb.type = 'button'; mb.setAttribute('data-act', 'msg'); mb.setAttribute('data-n', p.name.toLowerCase()); var un = chatUnread(p.name.toLowerCase()); if (un) mb.appendChild(el('span', 'msgdot', String(un))); var pa = el('div', 'pacts'); pa.appendChild(mb);
-  var mu = isMuted(p.name), mt = el('button', 'btn sm', mu ? 'Muted' : 'Mute alerts'); mt.type = 'button'; mt.setAttribute('data-act', 'mute'); mt.setAttribute('data-n', p.name.toLowerCase()); mt.setAttribute('aria-pressed', mu ? 'true' : 'false'); mt.title = mu ? 'Alerts for this person are off. Tap to turn them on.' : 'Stop alerts when this person uses the site'; if (mu) mt.style.opacity = '0.6'; pa.appendChild(mt); var ak = String(p.name).trim().toLowerCase().replace(/[.$#\[\]\/]/g, '_'), mo = state.access && state.access[ak] === true, mcb = el('button', 'btn sm', mo ? 'Micro: on' : 'Micro: off'); mcb.type = 'button'; mcb.setAttribute('data-act', 'micro'); mcb.setAttribute('data-k', ak); mcb.setAttribute('aria-pressed', mo ? 'true' : 'false'); mcb.title = 'Show the hidden Micro Perspective subject to this person'; meta.appendChild(pa);
+  var mu = isMuted(p.name), mt = el('button', 'btn sm', mu ? 'Muted' : 'Mute alerts'); mt.type = 'button'; mt.setAttribute('data-act', 'mute'); mt.setAttribute('data-n', p.name.toLowerCase()); mt.setAttribute('aria-pressed', mu ? 'true' : 'false'); mt.title = mu ? 'Alerts for this person are off. Tap to turn them on.' : 'Stop alerts when this person uses the site'; if (mu) mt.style.opacity = '0.6'; pa.appendChild(mt); var ak = String(p.name).trim().toLowerCase().replace(/[.$#\[\]\/]/g, '_'), mo = state.access && state.access[ak] === true, mcb = el('button', 'btn sm', mo ? 'Micro: on' : 'Micro: off'); mcb.type = 'button'; mcb.setAttribute('data-act', 'micro'); mcb.setAttribute('data-k', ak); mcb.setAttribute('aria-pressed', mo ? 'true' : 'false'); mcb.title = 'Show the hidden Micro Perspective subject to this person'; if (un) meta.appendChild(el('span', 'pill', 'New message'));
   li.appendChild(meta);
+  if (p.tot.d) li.appendChild(accBar(pct(p.tot.r, p.tot.d)));
   var det = el('div', 'det');
   var gs = groupProg(p);
   gs.forEach(function (g) {
@@ -349,14 +360,18 @@ function personRow(p, now) {
     });
     det.appendChild(box);
   });
+  if (rcl.length) { var rb = el('div', 'subj'); rb.appendChild(el('div', 'sn', 'Recent activity')); rcl.slice(0, 5).forEach(function (x) { var row = el('div', 'pr'); row.appendChild(el('span', '', actText(x))); rb.appendChild(row); }); det.appendChild(rb); }
   var info = el('div', 'meta'); info.style.paddingLeft = '0';
+  if (p.where && p.status !== 'off') info.appendChild(el('span', '', 'Now: ' + p.where));
+  if (p.dv) info.appendChild(el('span', '', p.dv));
+  if (p.sk) info.appendChild(el('span', '', p.sk + '-day streak'));
+  if (p.tot.b) info.appendChild(el('span', '', 'best streak ' + p.tot.b));
   if (p.first) info.appendChild(el('span', '', 'First seen ' + dt(p.first)));
   if (p.devices > 1) info.appendChild(el('span', '', p.devices + ' devices'));
   if (p.last) info.appendChild(el('span', '', 'Last seen ' + dt(p.last)));
   info.appendChild(el('span', '', p.visits + (p.visits === 1 ? ' visit' : ' visits')));
-  if (p.devices > 1) info.appendChild(el('span', '', p.devices + ' devices'));
   det.appendChild(info);
-  var acts = el('div', 'acts'), rm = el('button', 'btn sm danger', 'Remove person'); rm.setAttribute('data-act', 'rm'); rm.setAttribute('data-n', p.name.toLowerCase()); acts.appendChild(rm); det.appendChild(acts);
+  var acts = el('div', 'acts'), rm = el('button', 'btn sm danger', 'Remove person'); rm.setAttribute('data-act', 'rm'); rm.setAttribute('data-n', p.name.toLowerCase()); acts.appendChild(rm); acts.insertBefore(pa, acts.firstChild); det.appendChild(acts);
   li.appendChild(det); return li;
 }
 function fill(ul, arr, now) { ul.innerHTML = ''; arr.forEach(function (p) { ul.appendChild(personRow(p, now)); }); }
@@ -386,11 +401,11 @@ function renderOverview(all) {
   // needs attention
   var att = all.filter(function (p) { return (p.tot.d >= 20 && p.acc < .6) || p.idle; }).sort(function (a, b) { return a.last - b.last; }).slice(0, 8), al = $('attList'); al.innerHTML = '';
   att.forEach(function (p) { var r = el('div', 'rank'); r.appendChild(el('span', 'n', '•')); r.appendChild(el('span', '', p.name)); r.appendChild(el('small', '', (p.tot.d >= 20 && p.acc < .6 ? pct(p.tot.r, p.tot.d) + '% accuracy' : '') + (p.idle ? (p.tot.d >= 20 && p.acc < .6 ? ' · ' : '') + 'last seen ' + ago(Date.now() - p.last) : ''))); al.appendChild(r); });
-  $('emptyAtt').hidden = att.length > 0;
+  $('emptyAtt').hidden = att.length > 0; $('attCard').classList.toggle('slim', !att.length);
   // weakest topics
   var agg = {}; all.forEach(function (p) { Object.keys(p.prog).forEach(function (t) { var g = p.prog[t], c = agg[t] || (agg[t] = { d: 0, r: 0 }); c.d += g.d; c.r += g.r; }); });
   var weak = Object.keys(agg).filter(function (t) { return agg[t].d >= 20; }).sort(function (a, b) { return agg[a].r / agg[a].d - agg[b].r / agg[b].d; }).slice(0, 5), wl = $('weakList'); wl.innerHTML = '';
-  weak.forEach(function (t, i) { var r = el('div', 'rank'); r.appendChild(el('span', 'n', i + 1)); r.appendChild(el('span', '', TNAME[t] || t)); r.appendChild(el('small', '', pct(agg[t].r, agg[t].d) + '% · ' + agg[t].d + ' answers')); wl.appendChild(r); });
+  weak.forEach(function (t, i) { var r = el('div', 'rank'); r.appendChild(el('span', 'n', i + 1)); r.appendChild(el('span', '', TNAME[t] || t)); r.appendChild(el('small', '', pct(agg[t].r, agg[t].d) + '% · ' + agg[t].d + ' answers')); wl.appendChild(r); wl.appendChild(accBar(pct(agg[t].r, agg[t].d))); });
   $('emptyWeak').hidden = weak.length > 0;
 }
 function feedbackList() {
@@ -411,6 +426,7 @@ function render() {
   renderOverview(all);
   var q = $('q').value.trim().toLowerCase(), sort = $('sort').value, sf = $('subjF').value, stf = $('statF').value;
   var list = all.filter(function (p) {
+    if (!q && !sf && !stf && p.status !== 'off') return false;
     if (q && p.name.toLowerCase().indexOf(q) < 0) return false;
     if (sf && !subjectOf(p, sf)) return false;
     if (stf === 'idle') return p.idle; if (stf && p.status !== stf) return false; return true;
@@ -431,7 +447,14 @@ function render() {
     h.appendChild(el('b', '', f.name || 'Anonymous'));
     if (f.rating >= 1 && f.rating <= 5) { var st = el('span', 'stars', '★'.repeat(f.rating) + '☆'.repeat(5 - f.rating)); st.setAttribute('aria-label', f.rating + ' out of 5'); h.appendChild(st); }
     h.appendChild(el('span', 'pill', f.at ? dt(f.at) : '')); if (f.where) h.appendChild(el('span', 'pill', f.where));
-    d.appendChild(h); d.appendChild(el('p', '', f.msg));
+    d.appendChild(h);
+    if (f.kind === 'report') {
+      d.className += ' report'; h.appendChild(el('span', 'pill', 'Wrong answer report'));
+      var tn = (TSUBJ[f.topic] ? TSUBJ[f.topic].name + ' · ' : '') + (f.topic || '');
+      d.appendChild(el('p', '', 'Question: ' + (f.q || '')));
+      d.appendChild(el('p', '', 'Site says the answer is: ' + (f.a || '') + (tn ? '  (' + tn + ')' : '')));
+    }
+    if (f.msg && f.msg !== '(no comment)') d.appendChild(el('p', '', f.msg));
     var a = el('div', 'acts'), rb = el('button', 'btn sm', f.read ? 'Mark unread' : 'Mark read'), db = el('button', 'btn sm danger', 'Delete');
     rb.setAttribute('data-act', 'read'); rb.setAttribute('data-k', f.k); db.setAttribute('data-act', 'del'); db.setAttribute('data-k', f.k);
     a.appendChild(rb); a.appendChild(db); d.appendChild(a); box.appendChild(d);
@@ -516,7 +539,8 @@ $('listInv').addEventListener('click', function (e) {
 
 function setTab(t) {
   state.tab = t;
-  [['ov', 'Ov'], ['live', 'Live'], ['all', 'All'], ['inv', 'Inv'], ['tools', 'Tools'], ['fb', 'Fb']].forEach(function (x) { $('pane' + x[1]).hidden = x[0] !== t; $('tab' + x[1]).setAttribute('aria-selected', x[0] === t ? 'true' : 'false'); });
+  if (t === 'live') t = 'all'; if (t === 'inv' || t === 'tools') t = 'set';
+  [['ov', 'Ov'], ['all', 'All'], ['fb', 'Fb'], ['set', 'Set']].forEach(function (x) { var on = x[0] === t; if (x[0] === 'set') { $('paneInv').hidden = !on; $('paneTools').hidden = !on; } else $('pane' + x[1]).hidden = !on; $('tab' + x[1]).setAttribute('aria-selected', on ? 'true' : 'false'); });
 }
 SUBJ.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('subjF').appendChild(o); });
 document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab'); if (b) { setTab(b.getAttribute('data-tab')); try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (er) {} } });
