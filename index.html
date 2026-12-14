@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="fc-build" content="20261213-190500">
+<meta name="fc-build" content="20261214-213500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a4f7a">
@@ -178,6 +178,11 @@ body.gatefirst .wrap { visibility: hidden; }
 @media print { .ltrtabs { display: none; } .ltrbox[data-focus] .lpart { opacity: 1 !important; } }
 
 .sheet ul.notes b { font-weight: 700; color: var(--accent); }
+.sheet ul.notes li.lecli:not([data-lg]) { margin-bottom: 9px; line-height: 1.55; }
+.sheet ul.notes li.lecli:not([data-lg]) b { font-weight: 650; color: var(--ink); }
+.sheet ul.notes li.lecli:not([data-lg]) b.lh { font-weight: 700; color: var(--accent); }
+.sheet ul.notes li.lecli:not([data-lg]) .lhd { display: block; margin-bottom: 1px; }
+.sheet ul.notes li.lecli:not([data-lg]) .lbd { display: block; color: var(--ink); }
 .mcards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 @media (max-width: 520px) { .mcards { grid-template-columns: 1fr; } }
 .mchoice { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
@@ -2288,13 +2293,13 @@ function lecBold(t, lg) {
   if (lg) return legBold(t);
   if (LEC_OVR.hasOwnProperty(t)) { var o = esc(t); LEC_OVR[t].forEach(function (ph) { var e = esc(ph); o = o.replace(e, '<b>' + e + '</b>'); }); return o; }
   if (!LEC_RX) LEC_RX = new RegExp('(' + LEC_KEYS.slice().sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }).join('|') + ')', 'gi');
-  if (t.length < 50 && t.indexOf(':') < 0) return '<b>' + esc(t) + '</b>';
-  var c = t.indexOf(':'), head = '', rest = t;
-  if (c > 0 && c <= 58 && t.charAt(c + 1) === ' ') { head = '<b>' + esc(t.slice(0, c + 1)) + '</b>'; rest = t.slice(c + 1); }
-  var out = '', last = 0, m; LEC_RX.lastIndex = 0;
-  while ((m = LEC_RX.exec(rest))) { out += esc(rest.slice(last, m.index)) + '<b>' + esc(m[0]) + '</b>'; last = m.index + m[0].length; if (m[0].length === 0) LEC_RX.lastIndex++; }
+  var c = t.indexOf(':'), head = '', rest = t, split = false;
+  if (c > 0 && c <= 58 && t.charAt(c + 1) === ' ') { head = '<b class="lh">' + esc(t.slice(0, c + 1)) + '</b>'; rest = t.slice(c + 1).replace(/^\s+/, ''); split = rest.length > 34; }
+  var out = '', last = 0, m, nb = 0; LEC_RX.lastIndex = 0;
+  while ((m = LEC_RX.exec(rest))) { if (nb >= 3) break; out += esc(rest.slice(last, m.index)) + '<b>' + esc(m[0]) + '</b>'; nb++; last = m.index + m[0].length; if (m[0].length === 0) LEC_RX.lastIndex++; }
   out += esc(rest.slice(last));
-  return head + out.replace(/<\/b>(\s*)<b>/g, '$1');
+  out = out.replace(/<\/b>(\s*)<b>/g, '$1');
+  return split ? '<span class="lhd">' + head + '</span><span class="lbd">' + out + '</span>' : head + (head ? ' ' : '') + out;
 }
 
 function commLetter() {
@@ -2315,7 +2320,7 @@ document.addEventListener('click', function (e) {
 });
 function lecSheet(lid) {
   var d = LECT[lid], h = '<div class="sheetblock" data-topic="' + lid + '" hidden><h2 class="topichead">' + esc(d.tag + ': ' + d.name) + '</h2>' + (lid === 'c2' ? commLetter() : '');
-  d.notes.forEach(function (n) { h += '<h2>' + esc(n[0]) + '</h2><ul class="notes">' + n[1].map(function (x) { return '<li class="lecli"' + (d.legal ? ' data-lg="1"' : '') + ' data-en="' + esc(x[0]).replace(/"/g, '&quot;') + '" data-tl="' + esc(x[1] || x[0]).replace(/"/g, '&quot;') + '">' + lecBold(x[0], d.legal) + '</li>'; }).join('') + '</ul>'; });
+  d.notes.forEach(function (n) { if (LEC_IDS.indexOf(lid) >= 0 && n[0] === 'Learning objectives') return; h += '<h2>' + esc(n[0]) + '</h2><ul class="notes">' + n[1].map(function (x) { return '<li class="lecli"' + (d.legal ? ' data-lg="1"' : '') + ' data-en="' + esc(x[0]).replace(/"/g, '&quot;') + '" data-tl="' + esc(x[1] || x[0]).replace(/"/g, '&quot;') + '">' + lecBold(x[0], d.legal) + '</li>'; }).join('') + '</ul>'; });
   return h + '</div>';
 }
 
